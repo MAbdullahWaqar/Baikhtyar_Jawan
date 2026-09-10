@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), var(--font-geist-mono), ui-sans-serif, system-ui, sans-serif;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/**
+ * RTL + readable Urdu line-height. Latin uses Geist (same as English mode); Arabic uses
+ * Noto Nastaliq via variable when Geist has no glyph.
+ *
+ * Urdu mode uses a larger base plus zoom so inherited text and Tailwind utilities
+ * (text-sm, md:text-lg, etc.) all read noticeably larger without editing every page.
+ */
+.urdu-text {
+  direction: rtl;
+  text-align: right;
+  line-height: 2.1;
+  font-size: 1.35rem;
+  zoom: 1.18;
+  font-family: var(--font-geist-sans), var(--font-geist-mono), ui-sans-serif, system-ui, sans-serif,
+    var(--font-urdu-nastaliq), "Noto Nastaliq Urdu", serif;
+}
+
+.urdu-text p,
+.urdu-text li,
+.urdu-text h1,
+.urdu-text h2,
+.urdu-text h3,
+.urdu-text h4,
+.urdu-text h5,
+.urdu-text h6,
+.urdu-text span,
+.urdu-text label,
+.urdu-text button {
+  line-height: 2.1;
+}
+
+/** Latin snippets: same sans stack as English mode; extra horizontal air only inside Urdu layout. */
+.english-in-urdu {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.urdu-text .english-in-urdu {
+  font-size: 0.92em;
+  padding-inline: 0.2em;
+}
+
+.urdu-text code,
+.urdu-text pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.9em;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  padding-inline: 0.2em;
+}
+
+.urdu-text pre {
+  padding: 0.5em 0.35em;
+}

@@ -1,0 +1,25 @@
+# Python / env
+env/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Data / large files
+Data/
+*.pdf
+
+# system
+.DS_Store
+
+__pycache__/
+*.pyc
