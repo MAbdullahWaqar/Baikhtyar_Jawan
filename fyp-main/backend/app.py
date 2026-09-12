@@ -1778,26 +1778,33 @@ def migrate_user_subtopics():
 
 
 # =====================================================================
-# MODULE 2: PEDAGOGICAL REASONING AGENT ENDPOINTS (M. Abdullah Waqar)
+# MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH ORCHESTRATED)
+# Lead: Muhammad Abdullah Waqar
 # =====================================================================
-_pedagogical_agent = None
+_langgraph_instance = None
 
-def get_pedagogical_agent():
-    global _pedagogical_agent
-    if _pedagogical_agent is None:
-        from pedagogical_agent import PedagogicalReasoningAgent
-        _pedagogical_agent = PedagogicalReasoningAgent()
-    return _pedagogical_agent
+def get_pedagogical_workflow():
+    global _langgraph_instance
+    if _langgraph_instance is None:
+        from pedagogical_langgraph import build_pedagogical_graph, get_rag, MODEL_NAME, OLLAMA_BASE_URL
+        _langgraph_instance = {
+            "graph": build_pedagogical_graph(),
+            "rag": get_rag(),
+            "model_name": MODEL_NAME,
+            "ollama_url": OLLAMA_BASE_URL
+        }
+    return _langgraph_instance
 
 @app.route("/api/pedagogical/status", methods=["GET"])
 def pedagogical_status():
     try:
-        agent = get_pedagogical_agent()
-        count = agent.rag.count()
+        wf = get_pedagogical_workflow()
+        count = wf["rag"].count()
         return jsonify({
             "status": "online",
-            "model": agent.model_name,
-            "ollama_url": agent.ollama_url,
+            "orchestrator": "LangGraph StateGraph (7-stage pipeline)",
+            "model": wf["model_name"],
+            "ollama_url": wf["ollama_url"],
             "rag_document_count": count,
             "rag_collection": "auto_electrician_kb"
         }), 200
@@ -1810,16 +1817,30 @@ def pedagogical_lesson_plan():
     topic = data.get("topic")
     if not topic:
         return jsonify({"error": "topic is required"}), 400
-    student_profile = data.get("student_profile") or {
-        "skillLevel": data.get("skillLevel", "Beginner"),
-        "strengths": data.get("strengths", []),
-        "weaknesses": data.get("weaknesses", []),
-        "preferredLanguage": data.get("preferredLanguage", "roman_urdu")
+    profile = data.get("student_profile") or {}
+    
+    state_input = {
+        "student_id": profile.get("studentId", "stu_guest"),
+        "topic": topic,
+        "query": "",
+        "skill_level": profile.get("skillLevel", "Beginner"),
+        "strengths": profile.get("strengths", []),
+        "weaknesses": profile.get("weaknesses", []),
+        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
     }
     try:
-        agent = get_pedagogical_agent()
-        result = agent.generate_lesson_plan(topic, student_profile)
-        return jsonify(result), 200
+        wf = get_pedagogical_workflow()
+        result = wf["graph"].invoke(state_input)
+        return jsonify({
+            "topic": topic,
+            "skill_level": result.get("skill_level"),
+            "language": result.get("preferred_language"),
+            "intent": result.get("intent"),
+            "lesson_plan": result.get("lesson_plan"),
+            "retrieved_sources": result.get("retrieved_sources", []),
+            "recommended_resources": result.get("recommended_resources", []),
+            "status": result.get("status")
+        }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -1829,15 +1850,30 @@ def pedagogical_explain():
     query = data.get("query")
     if not query:
         return jsonify({"error": "query is required"}), 400
-    student_profile = data.get("student_profile") or {
-        "skillLevel": data.get("skillLevel", "Beginner"),
-        "weaknesses": data.get("weaknesses", []),
-        "preferredLanguage": data.get("preferredLanguage", "roman_urdu")
+    profile = data.get("student_profile") or {}
+    
+    state_input = {
+        "student_id": profile.get("studentId", "stu_guest"),
+        "query": query,
+        "topic": "",
+        "skill_level": profile.get("skillLevel", "Beginner"),
+        "strengths": profile.get("strengths", []),
+        "weaknesses": profile.get("weaknesses", []),
+        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
     }
     try:
-        agent = get_pedagogical_agent()
-        result = agent.explain_concept(query, student_profile)
-        return jsonify(result), 200
+        wf = get_pedagogical_workflow()
+        result = wf["graph"].invoke(state_input)
+        return jsonify({
+            "query": query,
+            "skill_level": result.get("skill_level"),
+            "language": result.get("preferred_language"),
+            "intent": result.get("intent"),
+            "response": result.get("response"),
+            "retrieved_sources": result.get("retrieved_sources", []),
+            "recommended_resources": result.get("recommended_resources", []),
+            "status": result.get("status")
+        }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
