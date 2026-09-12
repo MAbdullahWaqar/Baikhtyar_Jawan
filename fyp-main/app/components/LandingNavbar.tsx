@@ -38,6 +38,9 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
 
   const navLinks = (
     <>
+      <Link href="/pedagogical-demo" className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+        {urdu ? "پیڈاگوگیکل ایجنٹ" : "Pedagogical Agent (Demo)"}
+      </Link>
       <Link href="/sparky" className={linkClassDesktop}>
         {urdu ? "اسپارکی" : "Sparky"}
       </Link>
@@ -55,6 +58,9 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
 
   const mobileNavLinks = (
     <>
+      <Link href="/pedagogical-demo" className="text-sm font-semibold text-indigo-600 py-2.5 px-2 rounded-lg hover:bg-gray-50 transition-colors" onClick={() => setMenuOpen(false)}>
+        {urdu ? "پیڈاگوگیکل ایجنٹ" : "Pedagogical Agent (Demo)"}
+      </Link>
       <Link href="/sparky" className={linkClass} onClick={() => setMenuOpen(false)}>
         {urdu ? "اسپارکی" : "Sparky"}
       </Link>

@@ -1,0 +1,559 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import { 
+  BookOpen, 
+  Cpu, 
+  Wrench, 
+  CheckCircle2, 
+  Sparkles, 
+  Layers, 
+  Database, 
+  ArrowRight,
+  ExternalLink,
+  RefreshCw,
+  HelpCircle
+} from "lucide-react";
+import { getBackendBaseUrl } from "@/lib/backendUrl";
+
+interface AgentStatus {
+  status: string;
+  model: string;
+  rag_document_count: number;
+  rag_collection: string;
+}
+
+interface RetrievedSource {
+  source: string;
+  topic: string;
+}
+
+interface RecommendedResource {
+  type: string;
+  title: string;
+  source: string;
+  url: string;
+}
+
+export default function PedagogicalDemoPage() {
+  const [status, setStatus] = useState<AgentStatus | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+
+  // Student Profile Inputs (Simulating Module 1 handoff)
+  const [skillLevel, setSkillLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Beginner");
+  const [preferredLanguage, setPreferredLanguage] = useState<"roman_urdu" | "en" | "ur">("roman_urdu");
+  const [weaknesses, setWeaknesses] = useState("Multimeter settings, Voltage drop testing");
+  const [strengths, setStrengths] = useState("Basic safety, Tool identification");
+
+  // Interaction State
+  const [mode, setMode] = useState<"lesson" | "explain">("lesson");
+  const [topic, setTopic] = useState("Testing Car Battery Voltage and State of Charge");
+  const [query, setQuery] = useState("Starter motor sirf click karta hai lekin engine crank nahi hota. Multimeter se kaise troubleshoot karein?");
+  
+  const [isLoading, setIsLoading] = useState(false);
+  const [resultText, setResultText] = useState<string | null>(null);
+  const [sources, setSources] = useState<RetrievedSource[]>([]);
+  const [resources, setResources] = useState<RecommendedResource[]>([]);
+  const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources">("content");
+
+  const API_BASE = getBackendBaseUrl();
+
+  // Fetch backend agent status
+  const checkStatus = async () => {
+    setLoadingStatus(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/pedagogical/status`);
+      if (res.ok) {
+        const data = await res.json();
+        setStatus(data);
+      } else {
+        setStatus(null);
+      }
+    } catch {
+      setStatus(null);
+    } finally {
+      setLoadingStatus(false);
+    }
+  };
+
+  useEffect(() => {
+    checkStatus();
+  }, [API_BASE]);
+
+  // Handle Generation
+  const handleGenerate = async () => {
+    setIsLoading(true);
+    setResultText(null);
+    setSources([]);
+    setResources([]);
+    setActiveTab("content");
+
+    const profile = {
+      skillLevel,
+      preferredLanguage,
+      weaknesses: weaknesses.split(",").map(w => w.trim()).filter(Boolean),
+      strengths: strengths.split(",").map(s => s.trim()).filter(Boolean)
+    };
+
+    try {
+      if (mode === "lesson") {
+        const res = await fetch(`${API_BASE}/api/pedagogical/lesson-plan`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, student_profile: profile })
+        });
+        const data = await res.json();
+        if (data.lesson_plan) {
+          setResultText(data.lesson_plan);
+          setSources(data.retrieved_sources || []);
+          setResources(data.recommended_resources || []);
+        } else {
+          setResultText("Error generating lesson plan: " + (data.error || "Unknown error"));
+        }
+      } else {
+        const res = await fetch(`${API_BASE}/api/pedagogical/explain`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, student_profile: profile })
+        });
+        const data = await res.json();
+        if (data.response) {
+          setResultText(data.response);
+          setSources(data.retrieved_sources || []);
+        } else {
+          setResultText("Error generating explanation: " + (data.error || "Unknown error"));
+        }
+      }
+    } catch (err: any) {
+      setResultText("Network error: " + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      {/* Top Header */}
+      <header className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 shadow-sm">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-indigo-600 text-white rounded-lg shadow-md">
+              <Cpu className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                Pedagogical Reasoning Agent <span className="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded-full ml-2">Module 2</span>
+              </h1>
+              <p className="text-xs text-slate-500">
+                FYP Prototype Demo — Muhammad Abdullah Waqar
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Status pill */}
+            <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">
+              <span className={`w-2.5 h-2.5 rounded-full ${status ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`} />
+              {loadingStatus ? (
+                <span>Checking Engine...</span>
+              ) : status ? (
+                <span>
+                  {status.model} • RAG: {status.rag_document_count} chunks (BTEC + NAVTTC)
+                </span>
+              ) : (
+                <span>Engine Offline (Start backend)</span>
+              )}
+              <button 
+                onClick={checkStatus} 
+                className="hover:text-indigo-600 p-0.5 ml-1"
+                title="Refresh Status"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <Link
+              href="/"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Container */}
+      <main className="max-w-7xl mx-auto p-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        {/* Left Column: Student Profile & Request Controls (4 cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          
+          {/* Module 1 Context Handoff Card */}
+          <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <Layers className="w-4 h-4 text-indigo-600" />
+                1. Student Profile (Module 1)
+              </h2>
+              <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">
+                Simulated Handoff
+              </span>
+            </div>
+
+            {/* Skill Level Selection */}
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                Cognitive Skill Level (Bloom&apos;s)
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(["Beginner", "Intermediate", "Advanced"] as const).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setSkillLevel(lvl)}
+                    className={`py-1.5 px-2 text-xs font-medium rounded-lg border transition-all ${
+                      skillLevel === lvl
+                        ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Language Selection */}
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                Preferred Instructional Language
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: "roman_urdu", label: "Roman Urdu" },
+                  { id: "en", label: "English" },
+                  { id: "ur", label: "Urdu (اردو)" }
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setPreferredLanguage(item.id as any)}
+                    className={`py-1.5 px-2 text-xs font-medium rounded-lg border transition-all ${
+                      preferredLanguage === item.id
+                        ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">
+                {preferredLanguage === "roman_urdu"
+                  ? "Code-switched Urdu in Latin script with English automotive terms."
+                  : preferredLanguage === "en"
+                  ? "Formal automotive technical English."
+                  : "Standard Urdu script (اردو)."}
+              </p>
+            </div>
+
+            {/* Weaknesses */}
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">
+                Identified Weaknesses (To address)
+              </label>
+              <input
+                type="text"
+                value={weaknesses}
+                onChange={(e) => setWeaknesses(e.target.value)}
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="e.g. Multimeter settings, Voltage drop"
+              />
+            </div>
+
+            {/* Strengths */}
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">
+                Identified Strengths (To build upon)
+              </label>
+              <input
+                type="text"
+                value={strengths}
+                onChange={(e) => setStrengths(e.target.value)}
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="e.g. Safety, Tool identification"
+              />
+            </div>
+          </div>
+
+          {/* Action / Intent Selection Card */}
+          <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-indigo-600" />
+              2. Pedagogical Action
+            </h2>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMode("lesson")}
+                className={`p-3 text-left rounded-lg border text-xs transition-all ${
+                  mode === "lesson"
+                    ? "border-indigo-600 bg-indigo-50/50 text-indigo-950 font-semibold"
+                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                }`}
+              >
+                <div className="font-bold flex items-center gap-1.5 mb-1">
+                  <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
+                  9-Section Lesson
+                </div>
+                <div className="text-[11px] text-slate-500 font-normal leading-tight">
+                  Generates full curriculum lesson with practical steps & self-check.
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode("explain")}
+                className={`p-3 text-left rounded-lg border text-xs transition-all ${
+                  mode === "explain"
+                    ? "border-indigo-600 bg-indigo-50/50 text-indigo-950 font-semibold"
+                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                }`}
+              >
+                <div className="font-bold flex items-center gap-1.5 mb-1">
+                  <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
+                  Diagnostic Q&A
+                </div>
+                <div className="text-[11px] text-slate-500 font-normal leading-tight">
+                  Step-by-step automotive fault isolation grounded in RAG.
+                </div>
+              </button>
+            </div>
+
+            {/* Input Prompt */}
+            {mode === "lesson" ? (
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Lesson Topic (Curriculum Target)
+                </label>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Enter vocational topic..."
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Student Workshop Query
+                </label>
+                <textarea
+                  rows={3}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Ask a technical or diagnostic question..."
+                />
+              </div>
+            )}
+
+            {/* Trigger Button */}
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={handleGenerate}
+              className={`w-full py-2.5 px-4 rounded-lg font-medium text-xs text-white shadow flex items-center justify-center gap-2 transition-all ${
+                isLoading 
+                  ? "bg-slate-400 cursor-not-allowed" 
+                  : "bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99]"
+              }`}
+            >
+              {isLoading ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  Reasoning with Gemma 4B + RAG...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  {mode === "lesson" ? "Generate 9-Section Lesson Plan" : "Explain & Troubleshoot"}
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Architecture Callout */}
+          <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs space-y-2">
+            <div className="font-bold text-indigo-900 flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-indigo-600" />
+              Unified Knowledge Base Active
+            </div>
+            <p className="text-[11px] text-indigo-800 leading-relaxed">
+              Grounds outputs using BTEC Level 1/2 &amp; 3 Vehicle Technology specifications and curated NAVTTC datasets (1,898+ vectors indexed).
+            </p>
+          </div>
+
+        </div>
+
+        {/* Right Column: Output Viewer & Traceability (8 cols) */}
+        <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          
+          {/* Tabs */}
+          <div className="border-b border-slate-200 px-6 pt-3 flex items-center gap-6 bg-slate-50/50">
+            <button
+              onClick={() => setActiveTab("content")}
+              className={`pb-3 text-xs font-bold transition-all border-b-2 ${
+                activeTab === "content"
+                  ? "border-indigo-600 text-indigo-600"
+                  : "border-transparent text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Generated Pedagogical Output
+            </button>
+
+            <button
+              onClick={() => setActiveTab("sources")}
+              className={`pb-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 ${
+                activeTab === "sources"
+                  ? "border-indigo-600 text-indigo-600"
+                  : "border-transparent text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Retrieved Sources (RAG)
+              {sources.length > 0 && (
+                <span className="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                  {sources.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab("resources")}
+              className={`pb-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 ${
+                activeTab === "resources"
+                  ? "border-indigo-600 text-indigo-600"
+                  : "border-transparent text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Recommended Resources (Uswa Hook)
+              {resources.length > 0 && (
+                <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                  {resources.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Tab Content Body */}
+          <div className="p-6 flex-1 overflow-y-auto max-h-[750px]">
+            {isLoading ? (
+              <div className="h-96 flex flex-col items-center justify-center text-center space-y-3">
+                <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin" />
+                <div className="font-semibold text-slate-700 text-sm">
+                  Pedagogical Agent is synthesizing content...
+                </div>
+                <div className="text-xs text-slate-400 max-w-sm">
+                  Retrieving BTEC curriculum passages, aligning with Bloom&apos;s level ({skillLevel}), and formatting in {preferredLanguage}.
+                </div>
+              </div>
+            ) : resultText ? (
+              activeTab === "content" ? (
+                <div className="prose prose-sm max-w-none text-slate-800 space-y-4">
+                  <ReactMarkdown>{resultText}</ReactMarkdown>
+                </div>
+              ) : activeTab === "sources" ? (
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Grounded Knowledge Passages Used by Gemma
+                  </h3>
+                  {sources.length === 0 ? (
+                    <p className="text-xs text-slate-400">No sources retrieved.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {sources.map((s, idx) => (
+                        <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
+                          <div className="font-bold text-indigo-900 flex items-center gap-2">
+                            <span className="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded">
+                              Source {idx + 1}
+                            </span>
+                            {s.source}
+                          </div>
+                          <div className="text-slate-600 text-[11px]">
+                            <span className="font-medium text-slate-700">Topic:</span> {s.topic}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Teammate Hook: Resource Agent Integration (Uswa Khan)
+                    </h3>
+                    <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">
+                      MMR Top-3 Output
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    The Pedagogical Agent dispatches query summaries to the Resource Agent, which retrieves and ranks educational supplementary materials.
+                  </p>
+                  <div className="grid grid-cols-1 gap-3">
+                    {resources.map((r, idx) => (
+                      <div key={idx} className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg flex items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <span className="text-[10px] uppercase font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                            {r.type}
+                          </span>
+                          <h4 className="text-xs font-bold text-slate-900 pt-1">{r.title}</h4>
+                          <p className="text-[11px] text-slate-500">{r.source}</p>
+                        </div>
+                        <a 
+                          href={r.url} 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="p-2 text-indigo-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            ) : (
+              <div className="h-96 flex flex-col items-center justify-center text-center space-y-3 text-slate-400">
+                <BookOpen className="w-12 h-12 stroke-[1.5] text-slate-300" />
+                <div className="text-sm font-semibold text-slate-600">
+                  Ready to test your Pedagogical Agent
+                </div>
+                <p className="text-xs max-w-sm">
+                  Select a student profile on the left and click &quot;Generate 9-Section Lesson Plan&quot; to inspect real-time personalized instruction.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Footer */}
+          <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Gemma E4B-IT Q4_K_M • Bloom&apos;s Personalization • Roman Urdu Support</span>
+            </div>
+            <div>
+              <span>FYP Supervisor Demo Ready</span>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  );
+}

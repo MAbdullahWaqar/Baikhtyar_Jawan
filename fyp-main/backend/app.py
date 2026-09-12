@@ -4,7 +4,8 @@ import random
 import traceback
 from pathlib import Path
 from typing import Tuple, Any
-from datetime import datetime, UTC
+from datetime import datetime, timezone
+UTC = timezone.utc
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -52,9 +53,9 @@ CORS(
 )
 print(f"[CORS] Allowed origins ({len(cors_origins)}): {cors_origins}")
 
-# MongoDB (configured in code per deployment — not read from environment)
-MONGO_URI = "mongodb+srv://abdullahmalhi361_db_user:EtKklr72IwZMLkNC@teachus1.pw2lfiw.mongodb.net/?appName=Teachus1"
-MONGO_DB = "Teachus1"
+# MongoDB configuration (reads from environment variables)
+MONGO_URI = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
+MONGO_DB = os.getenv("MONGODB_DB", "teachus_fyp")
 
 mongo_client = MongoClient(MONGO_URI)
 db = mongo_client[MONGO_DB]
@@ -1774,6 +1775,72 @@ def migrate_user_subtopics():
     "migratedContentDocs": migrated_content,
     "migratedQuizDocs": migrated_quiz,
   }), 200 
+
+
+# =====================================================================
+# MODULE 2: PEDAGOGICAL REASONING AGENT ENDPOINTS (M. Abdullah Waqar)
+# =====================================================================
+_pedagogical_agent = None
+
+def get_pedagogical_agent():
+    global _pedagogical_agent
+    if _pedagogical_agent is None:
+        from pedagogical_agent import PedagogicalReasoningAgent
+        _pedagogical_agent = PedagogicalReasoningAgent()
+    return _pedagogical_agent
+
+@app.route("/api/pedagogical/status", methods=["GET"])
+def pedagogical_status():
+    try:
+        agent = get_pedagogical_agent()
+        count = agent.rag.count()
+        return jsonify({
+            "status": "online",
+            "model": agent.model_name,
+            "ollama_url": agent.ollama_url,
+            "rag_document_count": count,
+            "rag_collection": "auto_electrician_kb"
+        }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+@app.route("/api/pedagogical/lesson-plan", methods=["POST"])
+def pedagogical_lesson_plan():
+    data = request.get_json() or {}
+    topic = data.get("topic")
+    if not topic:
+        return jsonify({"error": "topic is required"}), 400
+    student_profile = data.get("student_profile") or {
+        "skillLevel": data.get("skillLevel", "Beginner"),
+        "strengths": data.get("strengths", []),
+        "weaknesses": data.get("weaknesses", []),
+        "preferredLanguage": data.get("preferredLanguage", "roman_urdu")
+    }
+    try:
+        agent = get_pedagogical_agent()
+        result = agent.generate_lesson_plan(topic, student_profile)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/pedagogical/explain", methods=["POST"])
+def pedagogical_explain():
+    data = request.get_json() or {}
+    query = data.get("query")
+    if not query:
+        return jsonify({"error": "query is required"}), 400
+    student_profile = data.get("student_profile") or {
+        "skillLevel": data.get("skillLevel", "Beginner"),
+        "weaknesses": data.get("weaknesses", []),
+        "preferredLanguage": data.get("preferredLanguage", "roman_urdu")
+    }
+    try:
+        agent = get_pedagogical_agent()
+        result = agent.explain_concept(query, student_profile)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 
 if __name__ == "__main__":
   port = int(os.getenv("PORT", "5000"))
