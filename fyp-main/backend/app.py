@@ -92,11 +92,13 @@ def normalize_email(email: str) -> str:
 
 
 def _wanted_content_language(user: dict | None) -> str:
-  """Match dashboard / login: 'urdu' -> Urdu lesson text; anything else -> English."""
+  """Match dashboard / login: 'urdu' -> 'ur', 'roman_urdu' -> 'roman_urdu', else 'en'."""
   if not user:
     return "en"
   pl = str(user.get("preferredLanguage") or "english").strip().lower()
-  return "ur" if pl == "urdu" else "en"
+  if pl in ["roman_urdu", "roman", "roman urdu"]:
+    return "roman_urdu"
+  return "ur" if pl in ["urdu", "ur"] else "en"
 
 
 def _infer_content_language_from_text(body: str | None) -> str | None:
@@ -1292,12 +1294,30 @@ def personalize_content():
         "\n\nThe retrieved context may be in English; extract facts and write the **full** personalized lesson in Urdu (Arabic script) for the learner."
       )
 
-    # Wait up to 60s for Gemini. If it exceeds this,
-    # we fall back to local personalization and still compute recommendations.
-    if (not GEMINI_AVAILABLE) or gemini_personalize is None:
-      content = ""
-      print("[Personalize] Gemini unavailable (missing key), using local personalization fallback.")
-    else:
+    content = ""
+    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Gemma 4B + Unified RAG)
+    try:
+      wf = get_pedagogical_workflow()
+      mapped_level = "Beginner" if user_level in ["easy", "beginner"] else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")
+      state_input = {
+        "student_id": resolved_user_id,
+        "topic": subtopic_name,
+        "query": "",
+        "skill_level": mapped_level,
+        "strengths": user.get("strengths", ["General electrical principles"]),
+        "weaknesses": [previous_quiz_feedback] if previous_quiz_feedback else ["Multimeter usage"],
+        "preferred_language": wanted_lang
+      }
+      print(f"[Personalize] Running LangGraph Pedagogical Agent for '{subtopic_name}' ({mapped_level}, {wanted_lang})...")
+      graph_res = wf["graph"].invoke(state_input)
+      if graph_res.get("lesson_plan"):
+        content = graph_res["lesson_plan"]
+        print(f"[Personalize] Generated via LangGraph ({len(content)} chars)")
+    except Exception as lg_err:
+      print(f"[Personalize] LangGraph execution fallback: {lg_err}")
+
+    # 2. Secondary Engine: Gemini Cloud if LangGraph produced empty content
+    if not content and GEMINI_AVAILABLE and gemini_personalize is not None:
       with ThreadPoolExecutor(max_workers=1) as executor:
         future = executor.submit(
           gemini_personalize,
@@ -1314,6 +1334,8 @@ def personalize_content():
         except FuturesTimeoutError:
           content = ""
           print("[Personalize] Gemini timed out after 60s; switching to fallback personalization.")
+
+    # 3. Tertiary Fallback: Local Base Content
     if not isinstance(content, str) or not content.strip() or content.strip() == augmented_base.strip():
       content = _local_personalize_content(
         topic_name=subtopic_name,
