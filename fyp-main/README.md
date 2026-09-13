@@ -1,22 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app), plus a Flask backend for auth, RAG, the pedagogical tutor, and the resource agent.
 
 ## Getting Started
 
-First, run the development server:
+You need **three processes**: Ollama, Flask, and Next.js.
+
+### 1. Ollama (local models)
+
+Pull and leave `ollama serve` (or the Ollama app) running:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ollama pull gemma4:e2b
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama serve
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Tutor / lesson + diagnostic Q&A:** `gemma4:e2b` (set `LOCAL_MODEL_NAME` in `backend/.env`)
+- **Resource agent (videos / articles / free references):** `qwen3:4b-instruct-2507-q4_K_M` (set in `backend/resource_agent/config/config.yaml`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Flask backend (API, port 5000)
+
+Copy `backend/.env.example` to `backend/.env` and fill in secrets. Never commit `backend/.env`.
+
+Required for local tutor + resources: `MONGODB_URI`, `CORS_ORIGIN`, `TAVILY_API_KEY`, `LOCAL_MODEL_NAME=gemma4:e2b`.
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate          # macOS / Linux
+# .venv\Scripts\activate           # Windows
+pip install -r requirements.txt
+python app.py
+```
+
+The API serves routes under `/api/...`. Pedagogical demo endpoints:
+
+- `POST /api/pedagogical/lesson-plan`
+- `POST /api/pedagogical/explain`
+- `GET /api/pedagogical/status`
+
+### 3. Next.js frontend (port 3000)
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Tutor demo: [http://localhost:3000/pedagogical-demo](http://localhost:3000/pedagogical-demo).
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
@@ -26,30 +55,13 @@ API calls use **`lib/backendUrl.ts`**: `NEXT_PUBLIC_API_URL` when set (productio
 
 For **production** (Vercel + Render), set **`NEXT_PUBLIC_API_URL`** to your backend origin (no trailing slash) and follow **`PRODUCTION-DEPLOY-NOTES.txt`** for CORS and the full checklist.
 
+Locally you can omit `NEXT_PUBLIC_API_URL`.
+
 ## Flask backend (API)
 
-The backend is a standalone Flask service that handles auth against MongoDB and is CORS-allowed for the Next.js frontend.
+The backend is a standalone Flask service (MongoDB auth, CORS, pedagogical LangGraph tutor, Tavily resource agent).
 
-1) Create `backend/.env` with:
-```
-MONGODB_URI="your-mongodb-connection-string"
-MONGODB_DB="teachus"
-# CORS: comma-separated list of allowed frontend origins (required for Vercel + Render)
-# CORS_ORIGIN="https://teachus-pk.vercel.app,http://localhost:3000"
-CORS_ORIGIN="http://localhost:3000,http://127.0.0.1:3000"
-# Optional: PORT="5000"
-```
-
-2) Install backend deps (from repo root):
-```
-cd backend
-python -m venv .venv
-./.venv/Scripts/activate   # Windows
-pip install -r requirements.txt
-python app.py
-```
-
-The API serves routes under `/api/...`. The Next.js app resolves the base URL via `getBackendBaseUrl()` / `backendUrl()` in `lib/backendUrl.ts`.
+See `backend/.env.example` for the full key list. The Next.js app resolves the base URL via `getBackendBaseUrl()` / `backendUrl()` in `lib/backendUrl.ts`.
 
 ## Learn More
 

@@ -1,5 +1,6 @@
 import os
 import json
+import time
 import requests
 from typing import TypedDict, List, Dict, Any, Optional, Literal
 from langgraph.graph import StateGraph, START, END
@@ -56,11 +57,12 @@ def call_local_gemma(prompt: str, system_prompt: str) -> str:
             "temperature": 0.3,
             "top_p": 0.85,
             "repeat_penalty": 1.2,
-            "num_ctx": 4096
+            "num_ctx": 4096,
+            "num_predict": 2500
         }
     }
     try:
-        resp = requests.post(f"{OLLAMA_BASE_URL}/api/generate", json=payload, timeout=90)
+        resp = requests.post(f"{OLLAMA_BASE_URL}/api/generate", json=payload, timeout=180)
         resp.raise_for_status()
         return resp.json().get("response", "").strip()
     except Exception as e:
@@ -134,7 +136,7 @@ def node_request_memory(state: TutoringState) -> Dict[str, Any]:
     return {"learner_memory": memory, "status": "memory_requested"}
 
 def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
-    """Stage 5: Synthesize grounded response using Gemma 4B instruction backbone."""
+    """Stage 5: Synthesize grounded response using Qwen3-4B instruction backbone."""
     intent = state.get("intent", "concept_explanation")
     lang = state.get("preferred_language", "roman_urdu")
     skill_level = state.get("skill_level", "Beginner")
@@ -160,7 +162,9 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
             context=context,
             language_instruction=lang_instruction
         )
+        t0 = time.perf_counter()
         content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
+        print(f"[Tutor] Lesson plan generated in {time.perf_counter() - t0:.1f}s")
         return {"lesson_plan": content, "response": content, "status": "response_generated"}
     else:
         query = state.get("query", "")
@@ -172,14 +176,22 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
             context=context,
             language_instruction=lang_instruction
         )
+        t0 = time.perf_counter()
         content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
+        print(f"[Tutor] Explanation generated in {time.perf_counter() - t0:.1f}s")
         return {"response": content, "status": "response_generated"}
 
 def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
     """Stage 6: Coordinate external educational resources (Uswa's hook)."""
-    topic = state.get("topic") or state.get("query", "Automotive Electrical")
+    t0 = time.perf_counter()
+    intent = state.get("intent") or ""
+    topic = (state.get("topic") or state.get("query") or "Automotive Electrical").strip()
+    if intent in ("diagnostic_troubleshooting", "concept_explanation"):
+        topic = f"{topic} automotive diagnostic troubleshooting how to diagnose"
     lang = state.get("preferred_language", "en")
-    resources = query_resource_agent(topic, lang)
+    skill = state.get("skill_level", "Beginner")
+    resources = query_resource_agent(topic, lang, skill_level=skill)
+    print(f"[Tutor] Resources generated in {time.perf_counter() - t0:.1f}s ({len(resources)} items)")
     return {"recommended_resources": resources, "status": "resources_coordinated"}
 
 def node_maintain_continuity(state: TutoringState) -> Dict[str, Any]:

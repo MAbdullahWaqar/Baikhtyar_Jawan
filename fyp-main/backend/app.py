@@ -1295,7 +1295,7 @@ def personalize_content():
       )
 
     content = ""
-    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Gemma 4B + Unified RAG)
+    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Qwen3-4B + Unified RAG)
     try:
       wf = get_pedagogical_workflow()
       mapped_level = "Beginner" if user_level in ["easy", "beginner"] else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")

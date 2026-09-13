@@ -1,0 +1,58 @@
+# Central configuration for the local Resource Agent.
+# Everything the app needs (model, budgets, tool limits) lives here.
+# Secrets (TAVILY_API_KEY) and DEBUG come from environment / .env, not this file.
+
+llm:
+  provider: ollama
+  # Verified Ollama tag for Qwen3-4B-Instruct-2507 4-bit (see README).
+  # Apache-2.0 licensed (commercial use OK) and NON-thinking, so it emits
+  # clean JSON without <think> traces. Explicit Q4_K_M build (~2.5 GB).
+  model: qwen3:4b-instruct-2507-q4_K_M
+  host: http://localhost:11434
+  temperature: 0          # deterministic controller decisions
+  context_length: 4096    # num_ctx; keep modest for 8 GB RAM
+  max_tokens: 1024        # num_predict cap for the final answer (decision steps use less)
+  format_json: true       # ask Ollama to constrain output to valid JSON
+  request_timeout: 180    # seconds per LLM call
+
+agent:
+  # With batched multi-query search, a full run is usually just:
+  #   step 1 = one web_search with 3 queries (video/article/book, run in parallel)
+  #   step 2 = final result
+  # Fewer steps = fewer local-LLM calls = much faster on an 8 GB M2.
+  max_search_calls: 3     # max total queries (batched into one action)
+  max_fetch_calls: 1
+  max_agent_steps: 4
+
+tavily:
+  max_results: 5          # candidates per search (configurable)
+  search_depth: basic     # basic | advanced
+  timeout: 30             # seconds
+  include_domains: []
+  exclude_domains:
+    - amazon.com
+    - www.amazon.com
+    - amazon.co.uk
+    - amzn.to
+    - goodreads.com
+    - ebay.com
+    - walmart.com
+    - barnesandnoble.com
+    - abebooks.com
+
+fetcher:
+  max_page_chars: 4000    # cap text stored per fetched page
+  request_timeout: 15     # seconds
+  max_bytes: 2000000      # hard cap on bytes downloaded per page (2 MB)
+  max_url_length: 2048
+  user_agent: "ResourceAgent/1.0 (+local educational resource agent)"
+  verify_links: true      # drop dead or Access Denied pages; replace when possible
+  verify_timeout: 6       # seconds per liveness check
+  min_youtube_views: 50000  # drop YouTube videos below this view count
+
+logging:
+  dir: logs
+  level: INFO
+
+# DEBUG can also be set via the DEBUG environment variable (which takes priority).
+debug: false

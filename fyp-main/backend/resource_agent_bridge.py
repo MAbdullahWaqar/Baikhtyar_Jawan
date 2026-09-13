@@ -1,0 +1,117 @@
+"""Bridge used only by query_resource_agent. Does not change LangGraph."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+BACKEND_DIR = Path(__file__).resolve().parent
+AGENT_ROOT = BACKEND_DIR / "resource_agent"
+
+if str(AGENT_ROOT) not in sys.path:
+    sys.path.insert(0, str(AGENT_ROOT))
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BACKEND_DIR / ".env")
+    load_dotenv(AGENT_ROOT / ".env")
+except Exception:
+    pass
+
+from src.utils.config import load_config
+from src.llm.ollama_client import OllamaClient
+from src.tools.tavily_tool import TavilySearchTool
+from src.tools.web_fetcher import WebFetcher
+from src.agent.resource_agent import ResourceAgent, is_shop_or_buy_page, normalize_skill_level
+
+_TYPE_MAP = {
+    "video": "Video",
+    "book": "Curriculum Reference",
+    "article": "Article",
+}
+_TYPE_ORDER = ("Video", "Curriculum Reference", "Article")
+
+_agent: Optional[ResourceAgent] = None
+
+
+def get_resource_agent() -> ResourceAgent:
+    global _agent
+    if _agent is not None:
+        return _agent
+    cfg = load_config(AGENT_ROOT / "config" / "config.yaml")
+    _agent = ResourceAgent(
+        llm=OllamaClient(
+            model=cfg.llm.model,
+            host=cfg.llm.host,
+            temperature=cfg.llm.temperature,
+            context_length=cfg.llm.context_length,
+            max_tokens=cfg.llm.max_tokens,
+            format_json=cfg.llm.format_json,
+            request_timeout=cfg.llm.request_timeout,
+        ),
+        tavily_tool=TavilySearchTool(
+            api_key=cfg.tavily_api_key,
+            max_results=cfg.tavily.max_results,
+            search_depth=cfg.tavily.search_depth,
+            timeout=cfg.tavily.timeout,
+            include_domains=cfg.tavily.include_domains,
+            exclude_domains=cfg.tavily.exclude_domains,
+        ),
+        web_fetcher=WebFetcher(
+            max_page_chars=cfg.fetcher.max_page_chars,
+            request_timeout=cfg.fetcher.request_timeout,
+            max_bytes=cfg.fetcher.max_bytes,
+            max_url_length=cfg.fetcher.max_url_length,
+            user_agent=cfg.fetcher.user_agent,
+            verify_timeout=cfg.fetcher.verify_timeout,
+        ),
+        config=cfg,
+    )
+    return _agent
+
+
+def _to_handoff_item(item: Dict[str, Any]) -> Optional[Dict[str, str]]:
+    mapped = _TYPE_MAP.get((item.get("resource_type") or "article").lower(), "Article")
+    url = (item.get("url") or "").strip()
+    title = (item.get("title") or "").strip()
+    if not url or not title:
+        return None
+    if is_shop_or_buy_page(url, title):
+        return None
+    return {
+        "type": mapped,
+        "title": title,
+        "source": (item.get("source") or "").strip() or "web",
+        "url": url,
+    }
+
+
+def package_to_handoff(package: Dict[str, Any]) -> List[Dict[str, str]]:
+    buckets: Dict[str, Dict[str, str]] = {}
+    for raw in package.get("resources") or []:
+        item = _to_handoff_item(raw)
+        if item:
+            buckets.setdefault(item["type"], item)
+    out = [buckets[t] for t in _TYPE_ORDER if t in buckets]
+    if len(out) < 3:
+        seen = {x["url"] for x in out}
+        for raw in package.get("resources") or []:
+            item = _to_handoff_item(raw)
+            if item and item["url"] not in seen:
+                out.append(item)
+                seen.add(item["url"])
+            if len(out) >= 3:
+                break
+    return out[:3]
+
+
+def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
+    query = (topic or "").strip() or "automotive electrical"
+    level = normalize_skill_level(skill_level)
+    try:
+        package = get_resource_agent().search(query, skill_level=level)
+    except Exception as exc:
+        print(f"[ResourceAgent] search failed: {exc}")
+        return []
+    return package_to_handoff(package)

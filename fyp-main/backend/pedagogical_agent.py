@@ -1,11 +1,12 @@
 import os
 import json
+import time
 import requests
 from typing import List, Dict, Any, Optional, Literal
 from unified_rag import UnifiedRAG
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "gemma3:4b")
+MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "gemma4:e2b")
 
 # =====================================================================
 # SYSTEM PROMPTS FOR PEDAGOGICAL AGENT
@@ -82,33 +83,15 @@ Written in {language_instruction}.
 # TEAMMATE HOOKS (Ready for Uswa and Rashid)
 # =====================================================================
 
-def query_resource_agent(topic: str, language: str = "en") -> List[Dict[str, str]]:
+def query_resource_agent(topic: str, language: str = "en", skill_level: str = "Beginner") -> List[Dict[str, str]]:
     """
     HOOK FOR USWA (Resource Recommendation Agent):
-    Will query external YouTube and Web search with MMR diversity ranking.
-    Currently returns structured placeholder resources.
+    Same signature the LangGraph node already calls: query_resource_agent(topic, language).
+    Optional skill_level uses Module 1 when the caller has it; otherwise Beginner.
+    Returns Video / Curriculum Reference / Article for the demo tab.
     """
-    # Placeholder contract ready for Uswa's agent
-    return [
-        {
-            "type": "Video",
-            "title": f"Complete Workshop Guide to {topic}",
-            "source": "Automotive Technical Channel (YouTube)",
-            "url": "https://youtube.com/results?search_query=" + topic.replace(" ", "+")
-        },
-        {
-            "type": "Curriculum Reference",
-            "title": "BTEC International Vehicle Technology & Electrical Principles",
-            "source": "BTEC Specification (Unit 8)",
-            "url": "local://btec-curriculum-l2"
-        },
-        {
-            "type": "Workshop Manual",
-            "title": f"{topic} Standard Diagnostic Procedure",
-            "source": "NAVTTC / TEVTA Auto Electrician Manual",
-            "url": "local://navttc-manual"
-        }
-    ]
+    from resource_agent_bridge import fetch_resources
+    return fetch_resources(topic, skill_level=skill_level)
 
 def fetch_learner_memory(student_id: str, db=None) -> Dict[str, Any]:
     """
@@ -151,7 +134,7 @@ class PedagogicalReasoningAgent:
             return "clear, professional English"
 
     def _call_llm(self, prompt: str, system_prompt: str) -> str:
-        """Call local Gemma 4B instruction model via Ollama."""
+        """Call local Gemma 4 E2B instruction model via Ollama."""
         payload = {
             "model": self.model_name,
             "prompt": prompt,
@@ -161,11 +144,12 @@ class PedagogicalReasoningAgent:
                 "temperature": 0.3,
                 "top_p": 0.85,
                 "repeat_penalty": 1.2,
-                "num_ctx": 4096
+                "num_ctx": 4096,
+                "num_predict": 2500
             }
         }
         try:
-            resp = requests.post(self.ollama_url, json=payload, timeout=90)
+            resp = requests.post(self.ollama_url, json=payload, timeout=180)
             resp.raise_for_status()
             data = resp.json()
             return data.get("response", "").strip()
@@ -202,10 +186,14 @@ class PedagogicalReasoningAgent:
         )
 
         # 3. Call local Gemma model
+        t0 = time.perf_counter()
         content = self._call_llm(user_prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
+        print(f"[Tutor] Lesson plan generated in {time.perf_counter() - t0:.1f}s")
 
         # 4. Query Resource Agent Hook (for Uswa)
-        recommended_resources = query_resource_agent(topic, language)
+        t1 = time.perf_counter()
+        recommended_resources = query_resource_agent(topic, language, skill_level=skill_level)
+        print(f"[Tutor] Resources generated in {time.perf_counter() - t1:.1f}s ({len(recommended_resources)} items)")
 
         return {
             "topic": topic,
@@ -249,6 +237,13 @@ class PedagogicalReasoningAgent:
         # 3. Call local Gemma
         response_text = self._call_llm(user_prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
 
+        # 4. Resource Agent: diagnostic / troubleshooting videos and articles
+        recommended_resources = query_resource_agent(
+            f"{query} automotive diagnostic troubleshooting how to diagnose",
+            language,
+            skill_level=skill_level,
+        )
+
         return {
             "query": query,
             "skill_level": skill_level,
@@ -257,7 +252,8 @@ class PedagogicalReasoningAgent:
             "retrieved_sources": [
                 {"source": it["metadata"].get("source"), "topic": it["metadata"].get("topic")}
                 for it in retrieved_items
-            ]
+            ],
+            "recommended_resources": recommended_resources,
         }
 
 if __name__ == "__main__":

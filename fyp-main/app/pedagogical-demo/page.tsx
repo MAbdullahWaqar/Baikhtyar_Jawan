@@ -122,6 +122,7 @@ export default function PedagogicalDemoPage() {
         if (data.response) {
           setResultText(data.response);
           setSources(data.retrieved_sources || []);
+          setResources(data.recommended_resources || []);
         } else {
           setResultText("Error generating explanation: " + (data.error || "Unknown error"));
         }
@@ -376,7 +377,7 @@ export default function PedagogicalDemoPage() {
               {isLoading ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  Reasoning with Gemma 4B + RAG...
+                  Reasoning with Gemma 4 E2B + RAG...
                 </>
               ) : (
                 <>
@@ -544,7 +545,7 @@ export default function PedagogicalDemoPage() {
           <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 flex items-center justify-between text-[11px] text-slate-500">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Gemma E4B-IT Q4_K_M • Bloom&apos;s Personalization • Roman Urdu Support</span>
+              <span>Gemma 4 E2B • Bloom&apos;s Personalization • Roman Urdu Support</span>
             </div>
             <div>
               <span>FYP Supervisor Demo Ready</span>
