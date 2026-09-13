@@ -23,7 +23,12 @@ from src.utils.config import load_config
 from src.llm.ollama_client import OllamaClient
 from src.tools.tavily_tool import TavilySearchTool
 from src.tools.web_fetcher import WebFetcher
-from src.agent.resource_agent import ResourceAgent, is_shop_or_buy_page, normalize_skill_level
+from src.agent.resource_agent import (
+    ResourceAgent,
+    is_people_profile_or_cv,
+    is_shop_or_buy_page,
+    normalize_skill_level,
+)
 
 _TYPE_MAP = {
     "video": "Video",
@@ -79,6 +84,8 @@ def _to_handoff_item(item: Dict[str, Any]) -> Optional[Dict[str, str]]:
         return None
     if is_shop_or_buy_page(url, title):
         return None
+    if is_people_profile_or_cv(url, title):
+        return None
     return {
         "type": mapped,
         "title": title,
@@ -108,6 +115,8 @@ def package_to_handoff(package: Dict[str, Any]) -> List[Dict[str, str]]:
 
 def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
     query = (topic or "").strip() or "automotive electrical"
+    if "automotive" not in query.lower() and "vehicle" not in query.lower():
+        query = f"automotive vehicle workshop {query}"
     level = normalize_skill_level(skill_level)
     try:
         package = get_resource_agent().search(query, skill_level=level)

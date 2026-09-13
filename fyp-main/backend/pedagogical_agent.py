@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import time
 import requests
 from typing import List, Dict, Any, Optional, Literal
@@ -78,6 +79,52 @@ If diagnosing a fault, structure your guidance as:
 
 Written in {language_instruction}.
 """
+
+FOLLOW_UP_PROMPT_TEMPLATE = """The student is asking a FOLLOW-UP question after a previous tutoring turn.
+Answer ONLY the follow-up. Do not regenerate the full lesson or repeat the previous answer.
+
+PREVIOUS TUTOR OUTPUT (use as conversation context):
+{prior_context}
+
+FOLLOW-UP QUESTION:
+{query}
+
+STUDENT PROFILE:
+- Skill Level: {skill_level}
+- Weaknesses to address: {weaknesses}
+- Language: {language}
+
+RETRIEVED CURRICULUM CONTEXT:
+{context}
+
+Provide a clear, pedagogical follow-up answer grounded in the retrieved context and the previous turn.
+Written in {language_instruction}.
+"""
+
+_RESOURCE_ASK_PHRASES = (
+    "curriculum reference",
+    "video do",
+    "article chahiye",
+    "resources do",
+    "links do",
+    "dhoond",
+    "doondho",
+)
+_RESOURCE_ASK_WORDS = re.compile(
+    r"\b(resources?|videos?|youtube|articles?|links?|materials?|references?|pdf)\b",
+    re.IGNORECASE,
+)
+
+
+def user_asked_for_resources(text: str) -> bool:
+    """True when the student explicitly wants videos, articles, or links."""
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    if any(phrase in low for phrase in _RESOURCE_ASK_PHRASES):
+        return True
+    return bool(_RESOURCE_ASK_WORDS.search(t))
 
 # =====================================================================
 # TEAMMATE HOOKS (Ready for Uswa and Rashid)

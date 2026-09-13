@@ -39,6 +39,11 @@ tavily:
     - walmart.com
     - barnesandnoble.com
     - abebooks.com
+    - linkedin.com
+    - www.linkedin.com
+    - indeed.com
+    - glassdoor.com
+    - naukri.com
 
 fetcher:
   max_page_chars: 4000    # cap text stored per fetched page

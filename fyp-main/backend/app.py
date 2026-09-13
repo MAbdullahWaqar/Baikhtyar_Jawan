@@ -1848,7 +1848,10 @@ def pedagogical_lesson_plan():
         "skill_level": profile.get("skillLevel", "Beginner"),
         "strengths": profile.get("strengths", []),
         "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
+        "preferred_language": profile.get("preferredLanguage", "roman_urdu"),
+        "is_follow_up": False,
+        "prior_context": "",
+        "include_resources": True,
     }
     try:
         wf = get_pedagogical_workflow()
@@ -1877,21 +1880,29 @@ def pedagogical_explain():
     state_input = {
         "student_id": profile.get("studentId", "stu_guest"),
         "query": query,
-        "topic": "",
+        "topic": data.get("topic") or "",
         "skill_level": profile.get("skillLevel", "Beginner"),
         "strengths": profile.get("strengths", []),
         "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
+        "preferred_language": profile.get("preferredLanguage", "roman_urdu"),
+        "is_follow_up": bool(data.get("is_follow_up")),
+        "prior_context": (data.get("prior_context") or "")[:2500],
+        "include_resources": bool(data.get("include_resources")),
     }
     try:
         wf = get_pedagogical_workflow()
         result = wf["graph"].invoke(state_input)
+        response_text = result.get("response") or result.get("lesson_plan") or ""
+        print(
+            f"[Tutor] Explain API intent={result.get('intent')} "
+            f"follow_up={state_input.get('is_follow_up')} chars={len(response_text)}"
+        )
         return jsonify({
             "query": query,
             "skill_level": result.get("skill_level"),
             "language": result.get("preferred_language"),
             "intent": result.get("intent"),
-            "response": result.get("response"),
+            "response": response_text,
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
             "status": result.get("status")

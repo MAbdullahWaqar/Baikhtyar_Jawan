@@ -9,7 +9,9 @@ from pedagogical_agent import (
     BASE_PEDAGOGICAL_SYSTEM_PROMPT,
     LESSON_PLAN_PROMPT_TEMPLATE,
     EXPLANATION_PROMPT_TEMPLATE,
+    FOLLOW_UP_PROMPT_TEMPLATE,
     query_resource_agent,
+    user_asked_for_resources,
     fetch_learner_memory,
     update_learner_memory,
     OLLAMA_BASE_URL,
@@ -29,9 +31,12 @@ class TutoringState(TypedDict, total=False):
     strengths: List[str]
     weaknesses: List[str]
     preferred_language: str    # "roman_urdu" | "en" | "ur"
+    is_follow_up: bool
+    prior_context: str
+    include_resources: bool
 
     # Intermediate Agentic States
-    intent: str               # "lesson_plan" | "concept_explanation" | "diagnostic_troubleshooting"
+    intent: str               # "lesson_plan" | "concept_explanation" | "diagnostic_troubleshooting" | "follow_up"
     retrieved_items: List[Dict[str, Any]]
     context_str: str
     learner_memory: Dict[str, Any]
@@ -100,7 +105,9 @@ def node_classify_intent(state: TutoringState) -> Dict[str, Any]:
     topic = state.get("topic", "").strip()
     query = state.get("query", "").strip()
 
-    if topic and not query:
+    if state.get("is_follow_up"):
+        intent = "follow_up"
+    elif topic and not query:
         intent = "lesson_plan"
     elif any(k in query.lower() for k in ["fault", "click", "not start", "troubleshoot", "check", "kharab", "sound", "problem"]):
         intent = "diagnostic_troubleshooting"
@@ -112,7 +119,15 @@ def node_classify_intent(state: TutoringState) -> Dict[str, Any]:
 def node_retrieve_knowledge(state: TutoringState) -> Dict[str, Any]:
     """Stage 3: Vector retrieval from persistent BTEC + Curated knowledge base."""
     rag = get_rag()
-    target_query = state.get("topic") if state.get("intent") == "lesson_plan" else state.get("query", "")
+    intent = state.get("intent")
+    if intent == "lesson_plan":
+        target_query = state.get("topic") or ""
+    elif intent == "follow_up":
+        target_query = " ".join(
+            part for part in (state.get("topic") or "", state.get("query") or "") if part
+        ).strip()
+    else:
+        target_query = state.get("query") or ""
     level = state.get("skill_level", "Beginner")
 
     items = rag.retrieve(query=target_query, top_k=5, level=level)
@@ -151,7 +166,23 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
     else:
         lang_instruction = "clear technical English"
 
-    if intent == "lesson_plan":
+    if intent == "follow_up":
+        query = state.get("query", "")
+        prior = (state.get("prior_context") or "")[:2500]
+        prompt = FOLLOW_UP_PROMPT_TEMPLATE.format(
+            prior_context=prior or "(no previous tutor output)",
+            query=query,
+            skill_level=skill_level,
+            weaknesses=weaknesses,
+            language=lang,
+            context=context,
+            language_instruction=lang_instruction
+        )
+        t0 = time.perf_counter()
+        content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
+        print(f"[Tutor] Follow-up generated in {time.perf_counter() - t0:.1f}s")
+        return {"response": content, "status": "response_generated"}
+    elif intent == "lesson_plan":
         topic = state.get("topic", "Automotive Electrical Principles")
         prompt = LESSON_PLAN_PROMPT_TEMPLATE.format(
             topic=topic,
@@ -182,11 +213,23 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
         return {"response": content, "status": "response_generated"}
 
 def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
-    """Stage 6: Coordinate external educational resources (Uswa's hook)."""
+    """Stage 6: Coordinate external educational resources (Uswa's hook).
+
+    First lesson / diagnostic turn always fetches resources.
+    Follow-ups skip the resource agent unless the student asks for videos,
+    articles, or links (or include_resources is explicitly true).
+    """
+    is_follow = bool(state.get("is_follow_up"))
+    query = state.get("query") or ""
+    wants = bool(state.get("include_resources")) or user_asked_for_resources(query)
+    if is_follow and not wants:
+        print("[Tutor] Follow-up: skipped resource agent (not requested)")
+        return {"recommended_resources": [], "status": "resources_skipped"}
+
     t0 = time.perf_counter()
     intent = state.get("intent") or ""
-    topic = (state.get("topic") or state.get("query") or "Automotive Electrical").strip()
-    if intent in ("diagnostic_troubleshooting", "concept_explanation"):
+    topic = (state.get("topic") or query or "Automotive Electrical").strip()
+    if intent in ("diagnostic_troubleshooting", "concept_explanation", "follow_up"):
         topic = f"{topic} automotive diagnostic troubleshooting how to diagnose"
     lang = state.get("preferred_language", "en")
     skill = state.get("skill_level", "Beginner")

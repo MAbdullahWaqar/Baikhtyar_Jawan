@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { 
@@ -14,7 +14,8 @@ import {
   ArrowRight,
   ExternalLink,
   RefreshCw,
-  HelpCircle
+  HelpCircle,
+  MessageCircle
 } from "lucide-react";
 import { getBackendBaseUrl } from "@/lib/backendUrl";
 
@@ -37,6 +38,12 @@ interface RecommendedResource {
   url: string;
 }
 
+interface FollowUpItem {
+  question: string;
+  answer: string;
+  pending?: boolean;
+}
+
 export default function PedagogicalDemoPage() {
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
@@ -53,10 +60,20 @@ export default function PedagogicalDemoPage() {
   const [query, setQuery] = useState("Starter motor sirf click karta hai lekin engine crank nahi hota. Multimeter se kaise troubleshoot karein?");
   
   const [isLoading, setIsLoading] = useState(false);
+  const [isFollowUpLoading, setIsFollowUpLoading] = useState(false);
   const [resultText, setResultText] = useState<string | null>(null);
+  const [followUps, setFollowUps] = useState<FollowUpItem[]>([]);
+  const [followUpQuery, setFollowUpQuery] = useState("");
   const [sources, setSources] = useState<RetrievedSource[]>([]);
   const [resources, setResources] = useState<RecommendedResource[]>([]);
   const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources">("content");
+  const outputRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!chatRef.current) return;
+    chatRef.current.scrollTop = chatRef.current.scrollHeight;
+  }, [followUps, isFollowUpLoading]);
 
   const API_BASE = getBackendBaseUrl();
 
@@ -82,20 +99,32 @@ export default function PedagogicalDemoPage() {
     checkStatus();
   }, [API_BASE]);
 
-  // Handle Generation
+  const studentProfile = () => ({
+    skillLevel,
+    preferredLanguage,
+    weaknesses: weaknesses.split(",").map(w => w.trim()).filter(Boolean),
+    strengths: strengths.split(",").map(s => s.trim()).filter(Boolean)
+  });
+
+  const buildPriorContext = (
+    firstTurn: string,
+    extras: { question: string; answer: string }[]
+  ) => {
+    const parts = [firstTurn, ...extras.map((item) => `Student: ${item.question}\nTutor: ${item.answer}`)];
+    return parts.join("\n\n").slice(-2500);
+  };
+
+  // First lesson plan / diagnostic Q&A — always fetches resources
   const handleGenerate = async () => {
     setIsLoading(true);
     setResultText(null);
+    setFollowUps([]);
+    setFollowUpQuery("");
     setSources([]);
     setResources([]);
     setActiveTab("content");
 
-    const profile = {
-      skillLevel,
-      preferredLanguage,
-      weaknesses: weaknesses.split(",").map(w => w.trim()).filter(Boolean),
-      strengths: strengths.split(",").map(s => s.trim()).filter(Boolean)
-    };
+    const profile = studentProfile();
 
     try {
       if (mode === "lesson") {
@@ -116,7 +145,7 @@ export default function PedagogicalDemoPage() {
         const res = await fetch(`${API_BASE}/api/pedagogical/explain`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, student_profile: profile })
+          body: JSON.stringify({ query, student_profile: profile, is_follow_up: false })
         });
         const data = await res.json();
         if (data.response) {
@@ -131,6 +160,64 @@ export default function PedagogicalDemoPage() {
       setResultText("Network error: " + err.message);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Follow-up Q&A — skips resources unless the student asks for videos/articles/links
+  const handleFollowUp = async () => {
+    const question = followUpQuery.trim();
+    if (!question || !resultText || isFollowUpLoading || isLoading) return;
+
+    const prior = buildPriorContext(
+      resultText,
+      followUps.filter((item) => !item.pending && item.answer)
+    );
+
+    setIsFollowUpLoading(true);
+    setFollowUpQuery("");
+    setFollowUps((prev) => [...prev, { question, answer: "", pending: true }]);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/pedagogical/explain`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: question,
+          topic: mode === "lesson" ? topic : query,
+          student_profile: studentProfile(),
+          is_follow_up: true,
+          prior_context: prior,
+        })
+      });
+      const data = await res.json();
+      const answer = String(data.response || data.lesson_plan || "").trim();
+      setFollowUps((prev) =>
+        prev.map((item) =>
+          item.pending && item.question === question
+            ? {
+                question,
+                answer: answer || ("Error answering follow-up: " + (data.error || "Empty tutor response")),
+                pending: false,
+              }
+            : item
+        )
+      );
+      if (data.retrieved_sources?.length) {
+        setSources(data.retrieved_sources);
+      }
+      if (answer && data.recommended_resources?.length) {
+        setResources(data.recommended_resources);
+      }
+    } catch (err: any) {
+      setFollowUps((prev) =>
+        prev.map((item) =>
+          item.pending && item.question === question
+            ? { question, answer: "Network error: " + err.message, pending: false }
+            : item
+        )
+      );
+    } finally {
+      setIsFollowUpLoading(false);
     }
   };
 
@@ -388,6 +475,95 @@ export default function PedagogicalDemoPage() {
             </button>
           </div>
 
+          {resultText && !isLoading && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div className="px-5 pt-4 pb-3 border-b border-slate-100 space-y-1">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 text-indigo-600" />
+                  3. Follow-up Q&amp;A
+                </h2>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Chat stays in this box. Resources stay from the first turn unless you ask for videos, articles, or links.
+                </p>
+              </div>
+
+              <div
+                ref={chatRef}
+                className="h-72 overflow-y-auto overscroll-contain px-4 py-3 space-y-3 bg-slate-50"
+              >
+                {followUps.length === 0 && !isFollowUpLoading && (
+                  <p className="text-[11px] text-slate-400 text-center py-10">
+                    Ask a follow-up below. The answer will appear in this dialogue.
+                  </p>
+                )}
+                {followUps.map((item, idx) => (
+                  <div key={idx} className="space-y-2">
+                    <div className="flex justify-end">
+                      <div className="max-w-[90%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3 py-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-100 mb-0.5">You</p>
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap">{item.question}</p>
+                      </div>
+                    </div>
+                    <div className="flex justify-start">
+                      <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-white border border-slate-200 px-3 py-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">Tutor</p>
+                        {item.pending ? (
+                          <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                            Generating answer...
+                          </p>
+                        ) : (
+                          <div className="prose prose-sm max-w-none text-slate-800 text-xs leading-relaxed">
+                            <ReactMarkdown>{item.answer}</ReactMarkdown>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-3 border-t border-slate-200 bg-white space-y-2">
+                <textarea
+                  rows={2}
+                  value={followUpQuery}
+                  onChange={(e) => setFollowUpQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleFollowUp();
+                    }
+                  }}
+                  disabled={isFollowUpLoading}
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                  placeholder="Type a follow-up question..."
+                />
+                <button
+                  type="button"
+                  disabled={isFollowUpLoading || !followUpQuery.trim()}
+                  onClick={handleFollowUp}
+                  className={`w-full py-2 px-4 rounded-lg font-medium text-xs text-white shadow flex items-center justify-center gap-2 transition-all ${
+                    isFollowUpLoading || !followUpQuery.trim()
+                      ? "bg-slate-400 cursor-not-allowed"
+                      : "bg-slate-800 hover:bg-slate-900 active:scale-[0.99]"
+                  }`}
+                >
+                  {isFollowUpLoading ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      Answering...
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      Send
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Architecture Callout */}
           <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs space-y-2">
             <div className="font-bold text-indigo-900 flex items-center gap-1.5">
@@ -451,7 +627,7 @@ export default function PedagogicalDemoPage() {
           </div>
 
           {/* Tab Content Body */}
-          <div className="p-6 flex-1 overflow-y-auto max-h-[750px]">
+          <div ref={outputRef} className="p-6 flex-1 overflow-y-auto max-h-[750px]">
             {isLoading ? (
               <div className="h-96 flex flex-col items-center justify-center text-center space-y-3">
                 <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin" />
@@ -503,8 +679,11 @@ export default function PedagogicalDemoPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    The Pedagogical Agent dispatches query summaries to the Resource Agent, which retrieves and ranks educational supplementary materials.
+                    The first lesson plan and diagnostic Q&amp;A always fetch ranked materials. Follow-up questions keep these unless you ask for videos, articles, or links.
                   </p>
+                  {resources.length === 0 ? (
+                    <p className="text-xs text-slate-400">No resources yet. Generate a lesson or diagnostic first.</p>
+                  ) : (
                   <div className="grid grid-cols-1 gap-3">
                     {resources.map((r, idx) => (
                       <div key={idx} className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg flex items-start justify-between gap-4">
@@ -526,6 +705,7 @@ export default function PedagogicalDemoPage() {
                       </div>
                     ))}
                   </div>
+                  )}
                 </div>
               )
             ) : (

@@ -40,9 +40,10 @@ _LEVEL_QUERY_HINTS = {
     "beginner": 'e.g. add "for beginners", "introduction", "basics", or "explained simply"',
     "intermediate": 'e.g. add "intermediate", "practical guide", or "with examples"',
     "advanced": (
-        'Do NOT search "what is X" or "X explained" — those return beginner pages. '
-        'Search like: "X graduate lecture notes", "X university course YouTube", '
-        '"X graduate textbook"'
+        'Do NOT search "what is X" or generic physics/chemistry. '
+        'Search like an experienced automotive technician: '
+        '"X automotive technician diagnosis YouTube", '
+        '"X automotive workshop SAE BTEC"'
     ),
 }
 
@@ -67,7 +68,8 @@ _ADVANCED_NOISE = re.compile(
     r"tell me about|introduction to|intro to|introducing|"
     r"basics? of|for beginners?|for intermediate(?: learners)?|"
     r"for advanced(?: learners)?|in-?depth|rigorous|"
-    r"explained for \w+|graduate-?level"
+    r"explained for \w+|graduate-?level|graduate notes|graduate|"
+    r"mit ocw|university course|lecture notes theory"
     r")\b",
     re.IGNORECASE,
 )
@@ -84,29 +86,93 @@ def _core_topic(query: str) -> str:
     return q or query.strip()
 
 
-def _rewrite_advanced_query(query: str) -> str:
-    """Turn a weak/definitional query into an academic one.
+# Keep Tavily inside this product's domain (auto electrician / workshop).
+_AUTOMOTIVE_ANCHORS = (
+    "automotive", "automobile", "vehicle", "workshop", "mechanic",
+    "clutch", "transmission", "gearbox", "drivetrain", "engine",
+)
+_FOCUS_TERMS = (
+    "clutch", "transmission", "gearbox", "drivetrain", "driveline",
+    "engine", "rpm", "alternator", "starter", "battery", "torque",
+    "flywheel", "overheat", "voltage", "multimeter", "ignition",
+    "brake", "suspension", "sensor", "ecu", "fuel", "injector",
+    "slipping", "slip", "crank",
+)
+# Abstract science Tavily returns when queries say "energy" + MIT OCW / graduate.
+_OFF_DOMAIN_MARKERS = (
+    "groundwater", "hydrology", "chemical kinetics", "reaction kinetics",
+    "organic chemistry", "quantum mechanic", "navier-stokes",
+    "computational fluid dynamics", "stoichiometry", "molecular dynamic",
+    "atmospheric chemistry", "climate change", "plasma physic",
+    "statistical mechanic", "quantum chemistry", "biochemistry",
+    "fluid mechanics", "fluid dynamics", "chemical reaction",
+    "reaction rate theory", "continuum mechanic",
+)
+_KEEP_IF_AUTOMOTIVE = (
+    "clutch", "transmission", "gearbox", "drivetrain", "torque converter",
+    "automotive", "automobile", "vehicle", "car engine", "workshop",
+    "manual transmission", "automatic transmission", "flywheel",
+)
 
-    'what is AC explained for advanced learners' still retrieves beginner
-    pages. Graduate lecture notes / university courses / textbooks do not.
+
+def _has_word(text: str, word: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(word)}\b", text, re.IGNORECASE))
+
+
+def _anchor_automotive(query: str) -> str:
+    """Every Tavily query must stay on cars / workshop diagnosis."""
+    q = (query or "").strip()
+    if not q:
+        return q
+    if any(_has_word(q, w) for w in _AUTOMOTIVE_ANCHORS):
+        return q
+    return f"automotive vehicle {q}"
+
+
+def _inject_student_focus(query: str, student_query: str) -> str:
+    """Keep clutch/RPM/engine terms from the student question in every search."""
+    found = [t for t in _FOCUS_TERMS if _has_word(student_query, t)]
+    if not found:
+        return query
+    missing = [t for t in found if t not in query.lower()]
+    if not missing:
+        return query
+    return f"{query} {' '.join(missing[:4])}".strip()
+
+
+def _deemphasize_abstract_energy(query: str) -> str:
+    """Bare 'energy loss' retrieves physics/chemistry. Pair it with drivetrain."""
+    if not _has_word(query, "energy"):
+        return query
+    if any(_has_word(query, w) for w in ("clutch", "transmission", "gearbox", "drivetrain", "engine", "rpm")):
+        return query
+    return f"automotive clutch transmission {query}"
+
+
+def _rewrite_advanced_query(query: str) -> str:
+    """Target experienced technicians, not generic graduate physics/chemistry.
+
+    MIT OCW + 'energy loss' previously returned groundwater hydrology,
+    fluid dynamics, and chemical kinetics — off-domain for this tutor.
     """
     original = query.lower()
     core = _core_topic(query)
     topic = _FORMAT_WORDS.sub(" ", core)
     topic = re.sub(r"\s+", " ", topic).strip() or core
+    topic = _anchor_automotive(topic)
     if any(w in original for w in ("youtube", "video", "watch", "lecture")):
-        return f"{topic} graduate lecture university course MIT OCW YouTube"
+        return f"{topic} automotive technician advanced diagnosis YouTube"
     if any(w in original for w in ("book", "textbook", "monograph")):
-        return f"{topic} graduate free PDF textbook lecture notes"
-    return f"{topic} graduate lecture notes theory analysis"
+        return f"{topic} automotive workshop manual SAE BTEC free PDF"
+    return f"{topic} automotive technician advanced diagnosis"
 
 
 def apply_skill_level_to_query(query: str, level: str) -> str:
     """Force every search to target the student's level.
 
     Beginner/intermediate: append a cue if the model forgot one.
-    Advanced: always rewrite — a leftover 'advanced' adjective is not enough
-    to stop Tavily returning 'what is X' explainer pages.
+    Advanced: rewrite to technician-level automotive material — not
+    generic MIT OCW / graduate physics pages.
     """
     q = (query or "").strip()
     if not q:
@@ -119,6 +185,23 @@ def apply_skill_level_to_query(query: str, level: str) -> str:
         return q
     suffix = _LEVEL_APPEND.get(level, "")
     return f"{q} {suffix}".strip() if suffix else q
+
+
+def formulate_tavily_query(query: str, student_query: str, level: str) -> str:
+    """Final Tavily string: level cue + automotive domain + student focus words."""
+    q = apply_skill_level_to_query(query, level)
+    q = _anchor_automotive(q)
+    q = _inject_student_focus(q, student_query)
+    q = _deemphasize_abstract_energy(q)
+    return re.sub(r"\s+", " ", q).strip()
+
+
+def is_off_domain_academic(url: str, title: str = "", snippet: str = "") -> bool:
+    """Drop chemistry/fluids/hydrology pages that are not about the vehicle."""
+    blob = f"{url} {title} {snippet}".lower()
+    if any(ok in blob for ok in _KEEP_IF_AUTOMOTIVE):
+        return False
+    return any(m in blob for m in _OFF_DOMAIN_MARKERS)
 
 
 _UNOPENABLE_FETCH_MARKERS = (
@@ -168,6 +251,25 @@ _BUY_TITLE_MARKERS = (
     "textbook recommendation", "book recommendation",
     "books to buy", "where to buy", "best books",
     "order the book", "purchase the book",
+)
+# CVs, job profiles, and faculty bios are not lesson material.
+_PROFILE_HOST_MARKERS = (
+    "linkedin.com", "linkedin.com/in/",
+    "indeed.com", "glassdoor.com", "naukri.com",
+    "bayt.com", "ziprecruiter.", "monster.com",
+    "rozee.pk", "mustakbil.com",
+    "people.engineering.", "people.cs.", "people.ece.",
+    "researchgate.net/profile", "academia.edu",
+)
+_PROFILE_TITLE_MARKERS = (
+    "curriculum vitae", "curriculum vita", "cv of ",
+    "resume of", "résumé", "resume -", " - resume",
+    "biodata", "faculty profile", "staff profile",
+    "linkedin", "view my profile",
+)
+_PROFILE_URL_MARKERS = (
+    "/curriculum-vitae", "/curriculum_vitae", "/cv.pdf",
+    "/vitae", "/resume.pdf", "/resume/", "/cv/",
 )
 
 
@@ -241,6 +343,18 @@ def is_shop_or_buy_page(url: str, title: str = "", snippet: str = "") -> bool:
     return any(m in f"{title} {snippet}".lower() for m in _BUY_TITLE_MARKERS)
 
 
+def is_people_profile_or_cv(url: str, title: str = "", snippet: str = "") -> bool:
+    """True if this is a CV, resume, LinkedIn, or job-profile page — not a lesson."""
+    u = (url or "").lower()
+    text = f"{title} {snippet}".lower()
+    blob = f"{u} {text}"
+    if any(m in blob for m in _PROFILE_HOST_MARKERS):
+        return True
+    if any(m in u for m in _PROFILE_URL_MARKERS):
+        return True
+    return any(m in text for m in _PROFILE_TITLE_MARKERS)
+
+
 def is_wrong_level(url: str, title: str, level: str) -> bool:
     """True if a candidate's title/URL clearly signals the wrong level."""
     text = f"{url} {title}".lower()
@@ -262,6 +376,8 @@ def classify_category(url: str, title: str = "", declared: str = "") -> str:
     d = (declared or "").lower().strip()
     if is_shop_or_buy_page(url, title):
         return "shop"
+    if is_people_profile_or_cv(url, title):
+        return "profile"
     if d == "video" or any(m in u for m in _VIDEO_MARKERS):
         return "video"
     if d == "book" or any(m in u for m in _BOOK_MARKERS):
@@ -514,9 +630,12 @@ class ResourceAgent:
 
         # Only run as many queries as the remaining budget allows.
         queries = list(args.queries)[:remaining]
-        # Force every query to target the student's level (the model sometimes
-        # forgets the level qualifier, which pulls in wrong-level results).
-        queries = [apply_skill_level_to_query(q, state.skill_level) for q in queries]
+        # Level cue + keep Tavily on automotive workshop topics (not
+        # generic physics/chemistry when the model says "energy").
+        queries = [
+            formulate_tavily_query(q, state.student_query, state.skill_level)
+            for q in queries
+        ]
         record.arguments = {"queries": queries, "max_results": args.max_results}
         self._say("[Agent] Search required: YES")
         self._say(f"[Agent] Skill level: {state.skill_level}")
@@ -551,6 +670,8 @@ class ResourceAgent:
         dropped_views = self._drop_low_view_videos(state)
         dropped_asks = self._drop_help_seeking(state)
         dropped_shops = self._drop_shop_pages(state)
+        dropped_profiles = self._drop_people_profiles(state)
+        dropped_off = self._drop_off_domain(state)
         dropped_blocked = self._drop_unopenable_articles(state)
         self._say("[Agent] Evaluating candidates...")
         extras = []
@@ -560,6 +681,10 @@ class ResourceAgent:
             extras.append(f"dropped {dropped_asks} help-seeking posts")
         if dropped_shops:
             extras.append(f"dropped {dropped_shops} shop / buy pages")
+        if dropped_profiles:
+            extras.append(f"dropped {dropped_profiles} CV / profile pages")
+        if dropped_off:
+            extras.append(f"dropped {dropped_off} off-domain academic pages")
         if dropped_blocked:
             extras.append(f"dropped {dropped_blocked} unopenable articles")
         record.note = (
@@ -576,6 +701,13 @@ class ResourceAgent:
         if dropped_shops:
             extra += (" Dropped storefronts and buy-the-book pages (Amazon, Goodreads, etc.). "
                       "Only recommend free online videos, articles, or readable PDFs.")
+        if dropped_profiles:
+            extra += (" Dropped CVs, LinkedIn profiles, and job pages. "
+                      "Those are not learning resources.")
+        if dropped_off:
+            extra += (" Dropped off-domain science pages (fluid dynamics, chemical kinetics, "
+                      "hydrology, etc.) that are not about the vehicle. "
+                      "Only recommend clutch/engine/transmission workshop material.")
         if dropped_blocked:
             extra += (" Dropped article pages that cannot be opened "
                       "(Access Denied / 403). Do not recommend those URLs.")
@@ -649,6 +781,23 @@ class ResourceAgent:
             )
         return dropped
 
+    def _drop_people_profiles(self, state: AgentState) -> int:
+        """Remove CVs, LinkedIn, and job-profile pages."""
+        kept = []
+        dropped = 0
+        for c in state.candidates:
+            if is_people_profile_or_cv(c.url, c.title, c.snippet):
+                dropped += 1
+                self._debug(f"[Agent] Dropping CV/profile page: {c.title} ({c.url})")
+                continue
+            kept.append(c)
+        state.candidates = kept
+        if dropped:
+            self._say(
+                f"[Agent] Dropped {dropped} CV / LinkedIn / job-profile page(s)."
+            )
+        return dropped
+
     def _drop_shop_pages(self, state: AgentState) -> int:
         """Remove Amazon / bookstore / buy-the-book pages."""
         kept = []
@@ -663,6 +812,24 @@ class ResourceAgent:
         if dropped:
             self._say(
                 f"[Agent] Dropped {dropped} storefront(s) / buy-the-book page(s)."
+            )
+        return dropped
+
+    def _drop_off_domain(self, state: AgentState) -> int:
+        """Remove physics/chemistry/hydrology pages that are not about the car."""
+        kept = []
+        dropped = 0
+        for c in state.candidates:
+            if is_off_domain_academic(c.url, c.title, c.snippet):
+                dropped += 1
+                self._debug(f"[Agent] Dropping off-domain page: {c.title} ({c.url})")
+                continue
+            kept.append(c)
+        state.candidates = kept
+        if dropped:
+            self._say(
+                f"[Agent] Dropped {dropped} off-domain page(s) "
+                "(fluid dynamics / chemical kinetics / hydrology, not automotive)."
             )
         return dropped
 
@@ -788,6 +955,20 @@ class ResourceAgent:
                 ))
                 used.discard(norm)
                 continue
+            if is_people_profile_or_cv(item.url, item.title or cand.title, cand.snippet):
+                pkg.rejected_resources.append(RejectedResource(
+                    url=item.url, title=item.title or cand.title,
+                    reason="Discarded: CV / LinkedIn / job profile, not a lesson resource.",
+                ))
+                used.discard(norm)
+                continue
+            if is_off_domain_academic(item.url, item.title or cand.title, cand.snippet):
+                pkg.rejected_resources.append(RejectedResource(
+                    url=item.url, title=item.title or cand.title,
+                    reason="Discarded: off-domain science (not automotive workshop).",
+                ))
+                used.discard(norm)
+                continue
             if (
                 not is_lenient_media_url(item.url)
                 and _is_unopenable_fetch_error(cand.fetch_error)
@@ -828,6 +1009,8 @@ class ResourceAgent:
             and not is_wrong_level(c.url, c.title, state.skill_level)
             and not is_help_seeking(c.url, c.title, c.snippet)
             and not is_shop_or_buy_page(c.url, c.title, c.snippet)
+            and not is_people_profile_or_cv(c.url, c.title, c.snippet)
+            and not is_off_domain_academic(c.url, c.title, c.snippet)
             and not self._is_low_view_video(c)
             and not (
                 not is_lenient_media_url(c.url)
@@ -1039,6 +1222,9 @@ class ResourceAgent:
             f"Student skill level: {skill_level.upper()}. "
             f"Tailor your search queries AND your selection to this level "
             f"({hint}). Only recommend resources appropriate for a {skill_level} learner.\n"
+            "DOMAIN: this is an automotive workshop tutor. Every search query must be about "
+            "the car (clutch, engine RPM, transmission, battery, etc.). "
+            "Never search fluid dynamics, chemical kinetics, groundwater, or generic physics.\n"
             f"Tool budget: max_search_calls={self.max_search}, "
             f"max_fetch_calls={self.max_fetch}, max_agent_steps={self.max_steps}.\n"
             "You have not been given any resources yet. Decide your first action and "
