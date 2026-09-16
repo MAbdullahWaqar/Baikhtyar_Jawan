@@ -53,7 +53,7 @@ fetcher:
   user_agent: "ResourceAgent/1.0 (+local educational resource agent)"
   verify_links: true      # drop dead or Access Denied pages; replace when possible
   verify_timeout: 6       # seconds per liveness check
-  min_youtube_views: 50000  # drop YouTube videos below this view count
+  min_youtube_views: 5000  # drop YouTube videos below this view count
 
 logging:
   dir: logs

@@ -41,7 +41,7 @@ When a snippet is not enough to judge a strong candidate, use fetch_resource on 
 
 RESOURCE VARIETY REQUIREMENT (important):
 The student wants a mix of resource formats. Whenever possible, your final selection MUST include at least one of EACH of these three categories:
-- a VIDEO — prefer a well-watched YouTube video (youtube.com / youtu.be) that teaches the topic. The controller discards videos with fewer than 50,000 views; do not recommend obscure / near-zero-view uploads;
+- a VIDEO — prefer a well-watched YouTube video (youtube.com / youtu.be) that teaches the topic. The controller discards videos with fewer than 5,000 views; do not recommend obscure / near-zero-view uploads;
 - an ARTICLE — a written explanation (article, tutorial, documentation, or blog post);
 - a BOOK — only a freely readable reference: a free PDF, Open Library / Internet Archive text, Google Books preview, or university lecture notes. NEVER Amazon, Goodreads, or any shop.
 A single query usually will NOT surface all three formats, so send MULTIPLE format-targeted queries in ONE web_search action (they run in parallel — this is much faster than searching one at a time). For example:

@@ -74,7 +74,7 @@ class FetcherConfig:
     verify_links: bool = True
     verify_timeout: int = 6
     # YouTube videos below this view count are discarded (0 disables the gate).
-    min_youtube_views: int = 50_000
+    min_youtube_views: int = 5_000
 
 
 @dataclass

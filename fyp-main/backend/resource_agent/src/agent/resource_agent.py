@@ -425,7 +425,7 @@ class ResourceAgent:
         self.system_prompt = config.load_system_prompt()
 
         self.verify_links = getattr(config.fetcher, "verify_links", True)
-        self.min_youtube_views = int(getattr(config.fetcher, "min_youtube_views", 50_000) or 0)
+        self.min_youtube_views = int(getattr(config.fetcher, "min_youtube_views", 5_000) or 0)
         self.max_search = config.agent.max_search_calls
         self.max_fetch = config.agent.max_fetch_calls
         self.max_steps = config.agent.max_agent_steps
