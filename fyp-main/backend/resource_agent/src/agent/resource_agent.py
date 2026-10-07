@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..llm.ollama_client import LLMResponse, OllamaClient, OllamaError
+from ..llm.llama_cpp_client import LLMResponse, LlamaCppClient, LlamaCppError
 from ..models.schemas import (
     ParsedAction,
     RejectedResource,
@@ -411,7 +411,7 @@ class AgentResult:
 class ResourceAgent:
     def __init__(
         self,
-        llm: OllamaClient,
+        llm: LlamaCppClient,
         tavily_tool: TavilySearchTool,
         web_fetcher: WebFetcher,
         config,
@@ -527,7 +527,7 @@ class ResourceAgent:
             self._debug(f"[Agent] Step {step}: thinking (force_final={force_final})...")
             try:
                 resp: LLMResponse = self.llm.chat(messages, max_tokens=step_tokens)
-            except OllamaError as exc:
+            except LlamaCppError as exc:
                 error = f"LLM error: {exc}"
                 self._say(f"[Agent] {error}")
                 break

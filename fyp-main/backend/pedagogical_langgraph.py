@@ -1,7 +1,6 @@
 import os
 import json
 import time
-import requests
 from typing import TypedDict, List, Dict, Any, Optional, Literal
 from langgraph.graph import StateGraph, START, END
 from unified_rag import UnifiedRAG
@@ -14,7 +13,7 @@ from pedagogical_agent import (
     user_asked_for_resources,
     fetch_learner_memory,
     update_learner_memory,
-    OLLAMA_BASE_URL,
+    LLAMA_CPP_BASE_URL,
     MODEL_NAME
 )
 
@@ -53,25 +52,9 @@ class TutoringState(TypedDict, total=False):
 # =====================================================================
 
 def call_local_gemma(prompt: str, system_prompt: str) -> str:
-    payload = {
-        "model": MODEL_NAME,
-        "prompt": prompt,
-        "system": system_prompt,
-        "stream": False,
-        "options": {
-            "temperature": 0.3,
-            "top_p": 0.85,
-            "repeat_penalty": 1.2,
-            "num_ctx": 4096,
-            "num_predict": 2500
-        }
-    }
-    try:
-        resp = requests.post(f"{OLLAMA_BASE_URL}/api/generate", json=payload, timeout=180)
-        resp.raise_for_status()
-        return resp.json().get("response", "").strip()
-    except Exception as e:
-        return f"Error communicating with local Gemma model ({MODEL_NAME}): {str(e)}"
+    from local_inference import generate
+    return generate(prompt, system_prompt, temperature=0.3, top_p=0.85,
+                    repeat_penalty=1.2, max_tokens=2500)
 
 # =====================================================================
 # 3. GRAPH NODES (Matching Proposal Section 5)

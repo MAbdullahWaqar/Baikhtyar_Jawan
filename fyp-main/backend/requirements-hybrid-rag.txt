@@ -1,0 +1,5 @@
+# Optional legacy hosted retrieval, NOT a language-generation provider.
+# Not required by the local launcher. Configure indexes/keys separately.
+sentence-transformers>=3.0.0
+pinecone>=5.0.0
+elasticsearch>=8.0.0

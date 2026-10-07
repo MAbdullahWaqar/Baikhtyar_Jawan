@@ -1,5 +1,9 @@
 PRODUCTION / DEPLOYMENT NOTES — Teachus FYP
 ============================================
+HISTORICAL PROTOTYPE NOTES: inference now uses llama.cpp, not Gemini/Ollama.
+See ../README.md and ../docs/MEMORY_INTEGRATION.md for current local setup.
+A hosted backend needs access to a compatible llama.cpp server; these old
+deployment notes are not a complete deployment guide for the current system.
 Give this file to your assistant when you want to wire the hosted frontend (e.g. Vercel) to the hosted Flask API (e.g. Render) again, or to re-apply the env-based API URL pattern.
 
 Last updated: session summary (localhost revert + full feature list).

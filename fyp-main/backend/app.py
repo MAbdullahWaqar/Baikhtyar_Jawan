@@ -19,15 +19,13 @@ import re
 _BACKEND_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _BACKEND_DIR.parent
 load_dotenv(_BACKEND_DIR / ".env")
-gemini_api_key = os.getenv("GEMINI_API_KEY")
-if not gemini_api_key:
-    print("[WARNING] GEMINI_API_KEY is not set – personalization and quiz judge will be unavailable.")
-GEMINI_AVAILABLE = bool(gemini_api_key)
+from local_inference import LLAMA_CPP_BASE_URL
 
-def _mark_gemini_unavailable(err: Exception) -> None:
-  text = str(err or "").lower()
-  if "permission_denied" in text or "api key was reported as leaked" in text or "403" in text:
-    print("[Gemini] Permission/auth error encountered; using per-request fallback.")
+# Availability is established per request, not gated by a hosted-provider API key.
+LLM_AVAILABLE = bool(LLAMA_CPP_BASE_URL)
+
+def _mark_llm_unavailable(err: Exception) -> None:
+  print(f"[llama.cpp] Request failed ({type(err).__name__}); using per-request fallback.")
 
 app = Flask(__name__)
 
@@ -689,7 +687,7 @@ def dashboard_summary():
 
 def _fallback_quiz_judge(items: list[dict]) -> list[dict]:
   """
-  Local, non-LLM fallback grading when Gemini quota is exhausted.
+  Local, non-LLM fallback grading when llama.cpp quota is exhausted.
   Very simple heuristic:
   - Empty or extremely short answer -> 0 marks.
   - High word overlap with model answer -> 8–10.
@@ -739,7 +737,7 @@ def _fallback_quiz_judge(items: list[dict]) -> list[dict]:
   return results
 
 def _run_quiz_judge(questions: list, user_answers: list) -> tuple[list, str | None]:
-  """Call Gemini to judge each QA; return (results, level_context)."""
+  """Call llama.cpp to judge each QA; return (results, level_context)."""
   if not questions or len(user_answers) != len(questions):
     print("[Judge] Skipped: question/answer count mismatch or empty.")
     return [], None
@@ -754,18 +752,18 @@ def _run_quiz_judge(questions: list, user_answers: list) -> tuple[list, str | No
       "knowledgeDimension": q.get("knowledgeDimension") or q.get("KnowledgeDimension", "Factual"),
     })
 
-  if not GEMINI_AVAILABLE:
-    print("[Judge] Gemini unavailable (missing key), using local fallback judge.")
+  if not LLM_AVAILABLE:
+    print("[Judge] llama.cpp not configured; using deterministic fallback judge.")
     return _fallback_quiz_judge(items), None
 
   try:
-    from gemini_service import judge_quiz, builder_fix_judge_format
+    from llm_service import judge_quiz, builder_fix_judge_format
     with ThreadPoolExecutor(max_workers=1) as executor:
       future = executor.submit(judge_quiz, items)
       try:
         results, level_context = future.result(timeout=90)
       except FuturesTimeoutError:
-        print("[Judge] Gemini timed out after 60s; using local fallback judge.")
+        print("[Judge] llama.cpp timed out; using local fallback judge.")
         return _fallback_quiz_judge(items), None
     if len(results) != len(items) or not all(isinstance(r.get("marks"), (int, float)) for r in results):
       print(f"[Judge] Malformed output ({len(results)} vs {len(items)}), running builder fix...")
@@ -773,7 +771,7 @@ def _run_quiz_judge(questions: list, user_answers: list) -> tuple[list, str | No
     print(f"[Judge] Success: {len(results)} results, levelContext={level_context}")
     return results, level_context
   except Exception as e:
-    _mark_gemini_unavailable(e)
+    _mark_llm_unavailable(e)
     print(f"[Judge] ERROR (falling back to local grading): {e}")
     traceback.print_exc()
     fallback = _fallback_quiz_judge(items)
@@ -828,7 +826,7 @@ def _local_personalize_content(
   output_language: str = "en",
 ) -> str:
   """
-  Deterministic fallback personalization when Gemini is unavailable or blocked.
+  Deterministic fallback personalization when llama.cpp is unavailable or blocked.
   Ensures output is visibly adapted (not just raw base content).
   """
   level = _normalize_level(user_level)
@@ -984,7 +982,7 @@ def quiz_judge():
   items = body.get("items", [])
   if not items:
     return jsonify({"error": "items array required."}), 400
-  if not GEMINI_AVAILABLE:
+  if not LLM_AVAILABLE:
     normalized_items = []
     for item in items:
       normalized_items.append({
@@ -998,11 +996,11 @@ def quiz_judge():
       "results": _fallback_quiz_judge(normalized_items),
       "levelContext": None,
       "judgeFallback": True,
-      "message": "Gemini unavailable (missing key); used local judge fallback."
+      "message": "llama.cpp not configured; used local judge fallback."
     }), 200
 
   try:
-    from gemini_service import judge_quiz, builder_fix_judge_format
+    from llm_service import judge_quiz, builder_fix_judge_format
     with ThreadPoolExecutor(max_workers=1) as executor:
       future = executor.submit(judge_quiz, items)
       try:
@@ -1021,14 +1019,14 @@ def quiz_judge():
           "results": _fallback_quiz_judge(normalized_items),
           "levelContext": None,
           "judgeFallback": True,
-          "message": "Gemini timed out after 60 seconds; used local judge fallback."
+          "message": "llama.cpp timed out after 60 seconds; used local judge fallback."
         }), 200
     if len(results) != len(items):
       results = builder_fix_judge_format(str(results), len(items))
     return jsonify({"results": results, "levelContext": level_context}), 200
   except Exception as e:
-    _mark_gemini_unavailable(e)
-    # Graceful fallback for Gemini outages / leaked key / rate limits.
+    _mark_llm_unavailable(e)
+    # Graceful deterministic fallback for local inference failures.
     print(f"[Judge Endpoint] ERROR (using local fallback): {e}")
     traceback.print_exc()
     normalized_items = []
@@ -1045,7 +1043,7 @@ def quiz_judge():
       "results": fallback_results,
       "levelContext": None,
       "judgeFallback": True,
-      "message": "Gemini unavailable; used local judge fallback."
+      "message": "llama.cpp unavailable; used local judge fallback."
     }), 200
 
 @app.route("/api/quiz/submit", methods=["POST"])
@@ -1262,9 +1260,9 @@ def personalize_content():
   except Exception as prev_quiz_err:
     print(f"[Personalize] Previous quiz context enrichment skipped: {prev_quiz_err}")
 
-  gemini_personalize = None
-  if GEMINI_AVAILABLE:
-    from gemini_service import personalize_content as gemini_personalize
+  llm_personalize = None
+  if LLM_AVAILABLE:
+    from llm_service import personalize_content as llm_personalize
   try:
     # RAG: query enhancement + hybrid retrieve + rerank
     enhanced_query = subtopic_name
@@ -1295,7 +1293,7 @@ def personalize_content():
       )
 
     content = ""
-    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Qwen3-4B + Unified RAG)
+    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Gemma 4 12B + Unified RAG)
     try:
       wf = get_pedagogical_workflow()
       mapped_level = "Beginner" if user_level in ["easy", "beginner"] else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")
@@ -1316,11 +1314,11 @@ def personalize_content():
     except Exception as lg_err:
       print(f"[Personalize] LangGraph execution fallback: {lg_err}")
 
-    # 2. Secondary Engine: Gemini Cloud if LangGraph produced empty content
-    if not content and GEMINI_AVAILABLE and gemini_personalize is not None:
+    # 2. Secondary Engine: llama.cpp personalization if LangGraph produced empty content
+    if not content and LLM_AVAILABLE and llm_personalize is not None:
       with ThreadPoolExecutor(max_workers=1) as executor:
         future = executor.submit(
-          gemini_personalize,
+          llm_personalize,
           topic_name=subtopic_name,
           base_content=augmented_base,
           quiz_qas=quiz_qas,
@@ -1333,7 +1331,7 @@ def personalize_content():
           content = future.result(timeout=60)
         except FuturesTimeoutError:
           content = ""
-          print("[Personalize] Gemini timed out after 60s; switching to fallback personalization.")
+          print("[Personalize] llama.cpp timed out after 60s; switching to fallback personalization.")
 
     # 3. Tertiary Fallback: Local Base Content
     if not isinstance(content, str) or not content.strip() or content.strip() == augmented_base.strip():
@@ -1390,7 +1388,7 @@ def personalize_content():
       "contentGenerated": True
     }), 200
   except Exception as e:
-    _mark_gemini_unavailable(e)
+    _mark_llm_unavailable(e)
     print(f"[Personalize] ERROR: {e}")
     traceback.print_exc()
     # Graceful fallback: return base content instead of failing request.
@@ -1564,15 +1562,15 @@ def sparky_chat():
 
   reply_body = ""
   used_fallback = False
-  if not GEMINI_AVAILABLE:
+  if not LLM_AVAILABLE:
     reply_body = (
-      "⚠️ **Assistant unavailable**\n\nThe AI tutor can't run right now (missing Gemini API configuration). "
-      "Please configure `GEMINI_API_KEY` on the server, or continue learning from course materials."
+      "⚠️ **Assistant unavailable**\n\nThe AI tutor can't run right now (missing llama.cpp API configuration). "
+      "Please start llama.cpp with `scripts/local.py`, or continue learning from course materials."
     )
     used_fallback = True
   else:
     try:
-      from gemini_service import sparky_reply
+      from llm_service import sparky_reply
 
       with ThreadPoolExecutor(max_workers=1) as executor:
         fut = executor.submit(sparky_reply, history_text, retrieved_block, message)
@@ -1584,7 +1582,7 @@ def sparky_chat():
           )
           used_fallback = True
     except Exception as e:
-      _mark_gemini_unavailable(e)
+      _mark_llm_unavailable(e)
       print(f"[Sparky] ERROR: {e}")
       traceback.print_exc()
       reply_body = (
@@ -1808,12 +1806,12 @@ _langgraph_instance = None
 def get_pedagogical_workflow():
     global _langgraph_instance
     if _langgraph_instance is None:
-        from pedagogical_langgraph import build_pedagogical_graph, get_rag, MODEL_NAME, OLLAMA_BASE_URL
+        from pedagogical_langgraph import build_pedagogical_graph, get_rag, MODEL_NAME, LLAMA_CPP_BASE_URL
         _langgraph_instance = {
             "graph": build_pedagogical_graph(),
             "rag": get_rag(),
             "model_name": MODEL_NAME,
-            "ollama_url": OLLAMA_BASE_URL
+            "inference_url": LLAMA_CPP_BASE_URL
         }
     return _langgraph_instance
 
@@ -1826,7 +1824,8 @@ def pedagogical_status():
             "status": "online",
             "orchestrator": "LangGraph StateGraph (7-stage pipeline)",
             "model": wf["model_name"],
-            "ollama_url": wf["ollama_url"],
+            "inference_engine": "llama.cpp",
+            "inference_url": wf["inference_url"],
             "rag_document_count": count,
             "rag_collection": "auto_electrician_kb"
         }), 200
@@ -1913,4 +1912,4 @@ def pedagogical_explain():
 
 if __name__ == "__main__":
   port = int(os.getenv("PORT", "5000"))
-  app.run(debug=True, use_reloader=False)
+  app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)
