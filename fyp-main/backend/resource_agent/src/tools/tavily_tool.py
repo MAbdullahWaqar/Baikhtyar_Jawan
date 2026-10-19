@@ -72,8 +72,17 @@ class TavilySearchTool:
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
-    def search(self, query: str, max_results: int | None = None) -> TavilySearchResponse:
-        """Search Tavily and return normalized, deduplicated candidates."""
+    def search(
+        self,
+        query: str,
+        max_results: int | None = None,
+        include_domains: list[str] | None = None,
+    ) -> TavilySearchResponse:
+        """Search Tavily and return normalized, deduplicated candidates.
+
+        Pass include_domains to restrict one call (e.g. YouTube-only) without
+        changing the tool's default include/exclude lists.
+        """
         if not self.is_configured:
             return TavilySearchResponse(
                 query=query,
@@ -87,8 +96,9 @@ class TavilySearchTool:
             "max_results": max(1, min(int(n), 10)),
             "search_depth": self.search_depth,
         }
-        if self.include_domains:
-            payload["include_domains"] = self.include_domains
+        domains = include_domains if include_domains is not None else self.include_domains
+        if domains:
+            payload["include_domains"] = domains
         if self.exclude_domains:
             payload["exclude_domains"] = self.exclude_domains
 

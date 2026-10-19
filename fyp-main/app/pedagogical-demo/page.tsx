@@ -15,7 +15,8 @@ import {
   ExternalLink,
   RefreshCw,
   HelpCircle,
-  MessageCircle
+  MessageCircle,
+  Clock
 } from "lucide-react";
 import { getBackendBaseUrl } from "@/lib/backendUrl";
 
@@ -44,6 +45,68 @@ interface FollowUpItem {
   pending?: boolean;
 }
 
+function ResourceSetPanel({
+  title,
+  subtitle,
+  latency,
+  resources,
+  accent,
+}: {
+  title: string;
+  subtitle: string;
+  latency: number | null;
+  resources: RecommendedResource[];
+  accent: "amber" | "sky";
+}) {
+  const box =
+    accent === "amber"
+      ? "border-amber-200 bg-amber-50/40"
+      : "border-sky-200 bg-sky-50/40";
+  const pill =
+    accent === "amber"
+      ? "bg-amber-100 text-amber-800"
+      : "bg-sky-100 text-sky-800";
+  return (
+    <div className={`rounded-xl border ${box} p-4 space-y-3`}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h4 className="text-xs font-bold text-slate-900">{title}</h4>
+          <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>
+        </div>
+        <span className={`shrink-0 text-[10px] font-mono font-semibold px-2 py-1 rounded-full flex items-center gap-1 ${pill}`}>
+          <Clock className="w-3 h-3" />
+          {latency == null ? "—" : `${latency.toFixed(1)}s`}
+        </span>
+      </div>
+      {resources.length === 0 ? (
+        <p className="text-xs text-slate-400">No items from this path.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-2">
+          {resources.map((r, idx) => (
+            <div key={`${r.url}-${idx}`} className="p-3 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${pill}`}>
+                  {r.type}
+                </span>
+                <h5 className="text-xs font-bold text-slate-900 pt-0.5 break-words">{r.title}</h5>
+                <p className="text-[11px] text-slate-500">{r.source}</p>
+              </div>
+              <a
+                href={r.url}
+                target="_blank"
+                rel="noreferrer"
+                className="p-2 text-indigo-600 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-200 shrink-0"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function PedagogicalDemoPage() {
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
@@ -65,7 +128,10 @@ export default function PedagogicalDemoPage() {
   const [followUps, setFollowUps] = useState<FollowUpItem[]>([]);
   const [followUpQuery, setFollowUpQuery] = useState("");
   const [sources, setSources] = useState<RetrievedSource[]>([]);
-  const [resources, setResources] = useState<RecommendedResource[]>([]);
+  const [resourcesTavily, setResourcesTavily] = useState<RecommendedResource[]>([]);
+  const [resourcesQwen, setResourcesQwen] = useState<RecommendedResource[]>([]);
+  const [latencyTavily, setLatencyTavily] = useState<number | null>(null);
+  const [latencyQwen, setLatencyQwen] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources">("content");
   const outputRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
@@ -106,6 +172,23 @@ export default function PedagogicalDemoPage() {
     strengths: strengths.split(",").map(s => s.trim()).filter(Boolean)
   });
 
+  const applyResourceComparison = (data: any, overwriteEmpty: boolean) => {
+    const tavily = data.recommended_resources_tavily;
+    const qwen = data.recommended_resources_qwen;
+    if (Array.isArray(tavily) && (tavily.length > 0 || overwriteEmpty)) {
+      setResourcesTavily(tavily);
+      setLatencyTavily(
+        typeof data.resource_latency_tavily_s === "number" ? data.resource_latency_tavily_s : null
+      );
+    }
+    if (Array.isArray(qwen) && (qwen.length > 0 || overwriteEmpty)) {
+      setResourcesQwen(qwen);
+      setLatencyQwen(
+        typeof data.resource_latency_qwen_s === "number" ? data.resource_latency_qwen_s : null
+      );
+    }
+  };
+
   const buildPriorContext = (
     firstTurn: string,
     extras: { question: string; answer: string }[]
@@ -121,7 +204,10 @@ export default function PedagogicalDemoPage() {
     setFollowUps([]);
     setFollowUpQuery("");
     setSources([]);
-    setResources([]);
+    setResourcesTavily([]);
+    setResourcesQwen([]);
+    setLatencyTavily(null);
+    setLatencyQwen(null);
     setActiveTab("content");
 
     const profile = studentProfile();
@@ -137,7 +223,7 @@ export default function PedagogicalDemoPage() {
         if (data.lesson_plan) {
           setResultText(data.lesson_plan);
           setSources(data.retrieved_sources || []);
-          setResources(data.recommended_resources || []);
+          applyResourceComparison(data, true);
         } else {
           setResultText("Error generating lesson plan: " + (data.error || "Unknown error"));
         }
@@ -151,7 +237,7 @@ export default function PedagogicalDemoPage() {
         if (data.response) {
           setResultText(data.response);
           setSources(data.retrieved_sources || []);
-          setResources(data.recommended_resources || []);
+          applyResourceComparison(data, true);
         } else {
           setResultText("Error generating explanation: " + (data.error || "Unknown error"));
         }
@@ -205,9 +291,7 @@ export default function PedagogicalDemoPage() {
       if (data.retrieved_sources?.length) {
         setSources(data.retrieved_sources);
       }
-      if (answer && data.recommended_resources?.length) {
-        setResources(data.recommended_resources);
-      }
+      applyResourceComparison(data, false);
     } catch (err: any) {
       setFollowUps((prev) =>
         prev.map((item) =>
@@ -617,10 +701,10 @@ export default function PedagogicalDemoPage() {
                   : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
-              Recommended Resources (Uswa Hook)
-              {resources.length > 0 && (
+              Recommended Resources
+              {(resourcesTavily.length + resourcesQwen.length) > 0 && (
                 <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
-                  {resources.length}
+                  {resourcesTavily.length + resourcesQwen.length}
                 </span>
               )}
             </button>
@@ -670,42 +754,38 @@ export default function PedagogicalDemoPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div>
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Teammate Hook: Resource Agent Integration (Uswa Khan)
+                      Resource retrieval comparison
                     </h3>
-                    <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">
-                      MMR Top-3 Output
-                    </span>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Two independent stacks for the same topic. Left/top is Tavily ranking only; right/bottom is Qwen as JSON controller plus Tavily. Latency is each path&apos;s own runtime.
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    The first lesson plan and diagnostic Q&amp;A always fetch ranked materials. Follow-up questions keep these unless you ask for videos, articles, or links.
-                  </p>
-                  {resources.length === 0 ? (
-                    <p className="text-xs text-slate-400">No resources yet. Generate a lesson or diagnostic first.</p>
-                  ) : (
-                  <div className="grid grid-cols-1 gap-3">
-                    {resources.map((r, idx) => (
-                      <div key={idx} className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg flex items-start justify-between gap-4">
-                        <div className="space-y-1">
-                          <span className="text-[10px] uppercase font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
-                            {r.type}
-                          </span>
-                          <h4 className="text-xs font-bold text-slate-900 pt-1">{r.title}</h4>
-                          <p className="text-[11px] text-slate-500">{r.source}</p>
-                        </div>
-                        <a 
-                          href={r.url} 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="p-2 text-indigo-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      </div>
-                    ))}
-                  </div>
+                  {latencyTavily != null && latencyQwen != null && (
+                    <p className="text-[11px] font-mono text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                      Tavily-only {latencyTavily.toFixed(1)}s vs Qwen+Tavily {latencyQwen.toFixed(1)}s
+                      {latencyQwen > 0 && latencyTavily > 0
+                        ? ` — Tavily-only is ${(latencyQwen / Math.max(latencyTavily, 0.01)).toFixed(1)}× faster`
+                        : ""}
+                    </p>
                   )}
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <ResourceSetPanel
+                      title="Set A — Tavily only"
+                      subtitle="Python ranks Tavily hits. One video, one article, one book. No Qwen."
+                      latency={latencyTavily}
+                      resources={resourcesTavily}
+                      accent="sky"
+                    />
+                    <ResourceSetPanel
+                      title="Set B — Qwen + Tavily"
+                      subtitle="Qwen chooses queries, may fetch a page, then ranks. Same junk filters."
+                      latency={latencyQwen}
+                      resources={resourcesQwen}
+                      accent="amber"
+                    />
+                  </div>
                 </div>
               )
             ) : (

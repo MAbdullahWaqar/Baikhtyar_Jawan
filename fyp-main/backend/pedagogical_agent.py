@@ -137,8 +137,14 @@ def query_resource_agent(topic: str, language: str = "en", skill_level: str = "B
     Optional skill_level uses Module 1 when the caller has it; otherwise Beginner.
     Returns Video / Curriculum Reference / Article for the demo tab.
     """
-    from resource_agent_bridge import fetch_resources
-    return fetch_resources(topic, skill_level=skill_level)
+    from resource_agent_bridge import fetch_resource_comparison
+    return fetch_resource_comparison(topic, skill_level=skill_level).get("qwen_tavily_resources") or []
+
+
+def query_resource_agent_comparison(topic: str, skill_level: str = "Beginner") -> Dict[str, Any]:
+    """Both retrieval stacks + per-path latency for the pedagogical demo."""
+    from resource_agent_bridge import fetch_resource_comparison
+    return fetch_resource_comparison(topic, skill_level=skill_level)
 
 def fetch_learner_memory(student_id: str, db=None) -> Dict[str, Any]:
     """

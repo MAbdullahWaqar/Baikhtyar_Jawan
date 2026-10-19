@@ -1864,6 +1864,10 @@ def pedagogical_lesson_plan():
             "lesson_plan": result.get("lesson_plan"),
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
+            "recommended_resources_tavily": result.get("recommended_resources_tavily", []),
+            "recommended_resources_qwen": result.get("recommended_resources_qwen", []),
+            "resource_latency_tavily_s": result.get("resource_latency_tavily_s"),
+            "resource_latency_qwen_s": result.get("resource_latency_qwen_s"),
             "status": result.get("status")
         }), 200
     except Exception as e:
@@ -1905,6 +1909,10 @@ def pedagogical_explain():
             "response": response_text,
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
+            "recommended_resources_tavily": result.get("recommended_resources_tavily", []),
+            "recommended_resources_qwen": result.get("recommended_resources_qwen", []),
+            "resource_latency_tavily_s": result.get("resource_latency_tavily_s"),
+            "resource_latency_qwen_s": result.get("resource_latency_qwen_s"),
             "status": result.get("status")
         }), 200
     except Exception as e:

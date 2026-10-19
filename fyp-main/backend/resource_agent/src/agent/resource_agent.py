@@ -91,6 +91,16 @@ _AUTOMOTIVE_ANCHORS = (
     "automotive", "automobile", "vehicle", "workshop", "mechanic",
     "clutch", "transmission", "gearbox", "drivetrain", "engine",
 )
+_ROMAN_URDU_STOP = {
+    "mein", "mai", "me", "kya", "kia", "hai", "hain", "hota", "hoti", "hote",
+    "har", "ka", "ki", "ke", "se", "ko", "aur", "lekin", "magar",
+    "nahi", "nahin", "nae", "kaise", "kese", "karein", "karen", "karo",
+    "karta", "karti", "karte", "karna", "karne",
+    "yeh", "ye", "woh", "wo", "wala", "wali", "wale", "hy",
+    "tha", "thi", "toh", "bhi", "hi", "sirf", "kyun", "kyu",
+    "kahan", "kidhar", "kitna", "kitni", "apka", "apki", "hum", "ham",
+    "iss", "us", "un", "aik",
+}
 _FOCUS_TERMS = (
     "clutch", "transmission", "gearbox", "drivetrain", "driveline",
     "engine", "rpm", "alternator", "starter", "battery", "torque",
@@ -454,8 +464,241 @@ class ResourceAgent:
 
     def search(self, student_query: str, skill_level: str = "beginner") -> dict[str, Any]:
         """Convenience API for the Tutor Agent. Returns a plain dict package."""
-        result = self.run(student_query, skill_level=skill_level)
+        # ------------------------------------------------------------------
+        # Qwen JSON-controller path — kept intact for accuracy/latency comparison.
+        # To restore the agent: uncomment the next 3 lines and comment out
+        # search_tavily_only() below. Do not delete run().
+        #
+        # result = self.run(student_query, skill_level=skill_level)
+        # self._say(
+        #     f"[ResourceAgent] Qwen-agent generated in {result.total_latency_s:.1f}s "
+        #     f"(llm {result.state.llm_latency_s:.1f}s, tavily {result.state.tavily_latency_s:.1f}s, "
+        #     f"{len(result.package.resources)} items)"
+        # )
+        # return result.package.model_dump()
+        # ------------------------------------------------------------------
+        result = self.search_tavily_only(student_query, skill_level=skill_level)
         return result.package.model_dump()
+
+    def search_tavily_only(self, student_query: str, skill_level: str = "beginner") -> AgentResult:
+        """Tavily + Python ranking: one video, one article, one free book/PDF.
+
+        No Qwen / no fetch_resource tool loop. Filters (views, shops, CVs,
+        off-domain, unopenable links) still apply.
+        """
+        run_start = time.perf_counter()
+        skill_level = normalize_skill_level(skill_level)
+        state = AgentState(student_query=student_query.strip(), skill_level=skill_level)
+
+        self._say("[ResourceAgent] Mode: tavily-only (Qwen controller skipped)")
+        self._say("[Agent] Search required: YES")
+        self._say(f"[Agent] Skill level: {skill_level}")
+
+        queries = self._tavily_only_queries(student_query, skill_level)
+        video_q, article_q, book_q = queries
+        self._say(f"[Agent] Query: {video_q}  [include youtube.com]")
+        self._say(f"[Agent] Query: {article_q}")
+        self._say(f"[Agent] Query: {book_q}")
+        self._say("[Tavily] Searching (3 queries, parallel)...")
+        responses, query_list = self._tavily_format_search(video_q, article_q, book_q)
+        state.tavily_latency_s = max((r.latency_s for r in responses), default=0.0)
+
+        total_hits = 0
+        total_new = 0
+        errors: list[str] = []
+        for q, resp in zip(query_list, responses):
+            if resp.error:
+                errors.append(resp.error)
+                continue
+            state.search_calls += 1
+            state.search_queries.append(q)
+            total_hits += len(resp.results)
+            total_new += state.add_candidates(resp.results, q)
+
+        if total_hits == 0:
+            fallback = self._english_search_topic(student_query) or "four stroke engine cycle"
+            self._say(
+                f"[Tavily] No results ({errors[0] if errors else 'empty'}). "
+                f"Retrying with English topic: {fallback}"
+            )
+            video_q = f"{fallback} YouTube"
+            article_q = f"{fallback} explained article tutorial"
+            book_q = f"{fallback} free PDF lecture notes"
+            self._say(f"[Agent] Query: {video_q}  [include youtube.com]")
+            self._say(f"[Agent] Query: {article_q}")
+            self._say(f"[Agent] Query: {book_q}")
+            responses, query_list = self._tavily_format_search(video_q, article_q, book_q)
+            state.tavily_latency_s += max((r.latency_s for r in responses), default=0.0)
+            errors = []
+            for q, resp in zip(query_list, responses):
+                if resp.error:
+                    errors.append(resp.error)
+                    continue
+                state.search_calls += 1
+                state.search_queries.append(q)
+                total_hits += len(resp.results)
+                total_new += state.add_candidates(resp.results, q)
+
+        if total_hits == 0:
+            msg = errors[0] if errors else "no results"
+            self._say(f"[Tavily] No results ({msg}).")
+            pkg = ResourcePackage(
+                student_query=state.student_query,
+                skill_level=skill_level,
+                search_required=True,
+                search_queries=list(state.search_queries),
+                resources=[],
+                rejected_resources=[],
+            )
+            total = time.perf_counter() - run_start
+            self._say(
+                f"[ResourceAgent] Tavily-only generated in {total:.1f}s "
+                f"(tavily {state.tavily_latency_s:.1f}s, 0 items)"
+            )
+            return AgentResult(
+                package=pkg, state=state, status="FAILED", error=msg,
+                total_latency_s=total,
+            )
+
+        self._say(f"[Tavily] Retrieved {total_hits} candidates ({total_new} new).")
+        mix = self._category_counts(state.candidates)
+        self._say(f"[Tavily] Mix before filters: {mix}")
+        self._drop_low_view_videos(state)
+        self._drop_help_seeking(state)
+        self._drop_shop_pages(state)
+        self._drop_people_profiles(state)
+        self._drop_off_domain(state)
+        self._drop_unopenable_articles(state)
+        self._say(f"[Tavily] Mix after filters: {self._category_counts(state.candidates)}")
+        self._say("[Agent] Ranking resources (Tavily score, one per type)...")
+
+        items = [
+            ResourceItem(
+                title=c.title,
+                url=c.url,
+                source=c.source,
+                resource_type=classify_category(c.url, c.title),
+                relevance_score=round(min(1.0, c.tavily_score), 3),
+                authority_score=0.0,
+                educational_value_score=0.0,
+                overall_score=round(min(1.0, c.tavily_score), 3),
+                view_count=c.view_count,
+                reason="Top Tavily result for this format (video / article / book).",
+            )
+            for c in state.candidates
+            if classify_category(c.url, c.title) in CATEGORY_ORDER
+            and not is_people_profile_or_cv(c.url, c.title, c.snippet)
+            and not is_shop_or_buy_page(c.url, c.title, c.snippet)
+            and not is_help_seeking(c.url, c.title, c.snippet)
+            and not is_off_domain_academic(c.url, c.title, c.snippet)
+        ]
+        rejected: list[RejectedResource] = []
+        mixed = self._balance_order(items, limit=3)
+        resources = self._ensure_reachable(mixed, state, rejected)
+        # Guarantee at most one of each type in the final three.
+        resources = self._one_per_category(resources)
+
+        pkg = ResourcePackage(
+            student_query=state.student_query,
+            skill_level=skill_level,
+            search_required=True,
+            search_queries=list(state.search_queries),
+            resources=resources,
+            rejected_resources=rejected,
+        )
+        self._say("[Agent] Completed.")
+        total = time.perf_counter() - run_start
+        types = ", ".join(r.resource_type for r in resources) or "none"
+        self._say(
+            f"[ResourceAgent] Tavily-only generated in {total:.1f}s "
+            f"(tavily {state.tavily_latency_s:.1f}s, {len(resources)} items: {types})"
+        )
+        return AgentResult(
+            package=pkg, state=state, status="SUCCESS", error=None,
+            total_latency_s=total,
+        )
+
+    def _tavily_format_search(self, video_q: str, article_q: str, book_q: str):
+        """Parallel Tavily: YouTube-restricted video query + open article/book queries."""
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+            fut_v = ex.submit(
+                self.tavily.search,
+                video_q,
+                self.tavily.max_results,
+                ["youtube.com", "www.youtube.com", "youtu.be"],
+            )
+            fut_a = ex.submit(self.tavily.search, article_q, self.tavily.max_results)
+            fut_b = ex.submit(self.tavily.search, book_q, self.tavily.max_results)
+            responses = [fut_v.result(), fut_a.result(), fut_b.result()]
+        return responses, [video_q, article_q, book_q]
+
+    def _tavily_only_queries(self, student_query: str, skill_level: str) -> list[str]:
+        """Three format-targeted English searches (Roman Urdu particles stripped)."""
+        short = self._english_search_topic(student_query)
+        return [
+            f"{short} YouTube",
+            formulate_tavily_query(f"{short} article tutorial explained", short, skill_level),
+            formulate_tavily_query(f"{short} free PDF lecture notes workshop manual", short, skill_level),
+        ]
+
+    @staticmethod
+    def _english_search_topic(student_query: str) -> str:
+        """Keep English/technical tokens; drop Roman Urdu filler (mein, kya, hota, hai).
+
+        'Engine mein 4-stroke cycle kya hota hai?' → 'Engine 4-stroke cycle'
+        """
+        tokens = re.findall(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", student_query or "")
+        kept: list[str] = []
+        seen = set()
+        for tok in tokens:
+            low = tok.lower()
+            if low in _ROMAN_URDU_STOP or low in {
+                "automotive", "vehicle", "workshop", "diagnostic",
+                "troubleshooting", "how", "to", "diagnose",
+            }:
+                continue
+            if len(low) < 2:
+                continue
+            if low in seen:
+                continue
+            seen.add(low)
+            kept.append(tok)
+        topic = " ".join(kept).strip()
+        if len(topic) < 6:
+            return "four stroke engine cycle automotive"
+        return topic[:90]
+
+    @staticmethod
+    def _compact_search_topic(student_query: str) -> str:
+        """Drop boilerplate prefixes so Tavily can match YouTube titles."""
+        return ResourceAgent._english_search_topic(student_query)
+
+    @staticmethod
+    def _category_counts(candidates) -> str:
+        counts = {"video": 0, "article": 0, "book": 0, "other": 0}
+        for c in candidates:
+            cat = classify_category(c.url, c.title)
+            counts[cat if cat in counts else "other"] += 1
+        return (
+            f"video={counts['video']} article={counts['article']} "
+            f"book={counts['book']} other={counts['other']}"
+        )
+
+    @staticmethod
+    def _one_per_category(items: list[ResourceItem]) -> list[ResourceItem]:
+        """Keep the best video, article, and book — never three of the same type."""
+        chosen: dict[str, ResourceItem] = {}
+        for it in items:
+            cat = classify_category(it.url, it.title, it.resource_type)
+            if cat not in CATEGORY_ORDER:
+                continue
+            if cat not in chosen:
+                chosen[cat] = it
+        out = [chosen[c] for c in CATEGORY_ORDER if c in chosen]
+        for i, it in enumerate(out, start=1):
+            it.rank = i
+        return out
 
     def _drop_unopenable_articles(self, state: AgentState) -> int:
         """Drop article candidates a student cannot open (Access Denied / 403)."""
@@ -486,6 +729,11 @@ class ResourceAgent:
         return dropped
 
     def run(self, student_query: str, skill_level: str = "beginner") -> AgentResult:
+        """Qwen JSON-controller loop (search / fetch / rank).
+
+        Currently unused: ResourceAgent.search() calls search_tavily_only()
+        instead. Uncomment that call to restore this path for comparison.
+        """
         run_start = time.perf_counter()
         skill_level = normalize_skill_level(skill_level)
         state = AgentState(student_query=student_query.strip(), skill_level=skill_level)
@@ -605,6 +853,12 @@ class ResourceAgent:
             final_pkg, status, error = self._salvage(state, error)
 
         total_latency = time.perf_counter() - run_start
+        n = len(final_pkg.resources) if final_pkg else 0
+        self._say(
+            f"[ResourceAgent] Qwen-agent generated in {total_latency:.1f}s "
+            f"(llm {state.llm_latency_s:.1f}s, tavily {state.tavily_latency_s:.1f}s, "
+            f"{n} items)"
+        )
         result = AgentResult(
             package=final_pkg,
             state=state,

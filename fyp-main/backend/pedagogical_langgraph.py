@@ -10,7 +10,7 @@ from pedagogical_agent import (
     LESSON_PLAN_PROMPT_TEMPLATE,
     EXPLANATION_PROMPT_TEMPLATE,
     FOLLOW_UP_PROMPT_TEMPLATE,
-    query_resource_agent,
+    query_resource_agent_comparison,
     user_asked_for_resources,
     fetch_learner_memory,
     update_learner_memory,
@@ -46,6 +46,10 @@ class TutoringState(TypedDict, total=False):
     lesson_plan: Optional[str]
     retrieved_sources: List[Dict[str, str]]
     recommended_resources: List[Dict[str, str]]
+    recommended_resources_tavily: List[Dict[str, str]]
+    recommended_resources_qwen: List[Dict[str, str]]
+    resource_latency_tavily_s: Optional[float]
+    resource_latency_qwen_s: Optional[float]
     status: str
 
 # =====================================================================
@@ -224,18 +228,40 @@ def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
     wants = bool(state.get("include_resources")) or user_asked_for_resources(query)
     if is_follow and not wants:
         print("[Tutor] Follow-up: skipped resource agent (not requested)")
-        return {"recommended_resources": [], "status": "resources_skipped"}
+        return {
+            "recommended_resources": [],
+            "recommended_resources_tavily": [],
+            "recommended_resources_qwen": [],
+            "resource_latency_tavily_s": None,
+            "resource_latency_qwen_s": None,
+            "status": "resources_skipped",
+        }
 
     t0 = time.perf_counter()
     intent = state.get("intent") or ""
     topic = (state.get("topic") or query or "Automotive Electrical").strip()
     if intent in ("diagnostic_troubleshooting", "concept_explanation", "follow_up"):
         topic = f"{topic} automotive diagnostic troubleshooting how to diagnose"
-    lang = state.get("preferred_language", "en")
     skill = state.get("skill_level", "Beginner")
-    resources = query_resource_agent(topic, lang, skill_level=skill)
-    print(f"[Tutor] Resources generated in {time.perf_counter() - t0:.1f}s ({len(resources)} items)")
-    return {"recommended_resources": resources, "status": "resources_coordinated"}
+    comparison = query_resource_agent_comparison(topic, skill_level=skill)
+    tavily_items = comparison.get("tavily_only_resources") or []
+    qwen_items = comparison.get("qwen_tavily_resources") or []
+    tavily_s = comparison.get("tavily_only_latency_s")
+    qwen_s = comparison.get("qwen_tavily_latency_s")
+    wall = time.perf_counter() - t0
+    print(
+        f"[Tutor] Resources generated in {wall:.1f}s wall "
+        f"(tavily-only {tavily_s}s / {len(tavily_items)} items, "
+        f"qwen+tavily {qwen_s}s / {len(qwen_items)} items)"
+    )
+    return {
+        "recommended_resources": qwen_items or tavily_items,
+        "recommended_resources_tavily": tavily_items,
+        "recommended_resources_qwen": qwen_items,
+        "resource_latency_tavily_s": tavily_s,
+        "resource_latency_qwen_s": qwen_s,
+        "status": "resources_coordinated",
+    }
 
 def node_maintain_continuity(state: TutoringState) -> Dict[str, Any]:
     """Stage 7: Maintain session continuity and log interaction."""

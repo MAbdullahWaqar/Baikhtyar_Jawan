@@ -16,10 +16,9 @@ llm:
   request_timeout: 180    # seconds per LLM call
 
 agent:
-  # With batched multi-query search, a full run is usually just:
-  #   step 1 = one web_search with 3 queries (video/article/book, run in parallel)
-  #   step 2 = final result
-  # Fewer steps = fewer local-LLM calls = much faster on an 8 GB M2.
+  # Qwen JSON controller is currently SKIPPED.
+  # Restore: in resource_agent.py, ResourceAgent.search() — uncomment self.run()
+  # and comment out search_tavily_only() to compare accuracy/latency.
   max_search_calls: 3     # max total queries (batched into one action)
   max_fetch_calls: 1
   max_agent_steps: 4
