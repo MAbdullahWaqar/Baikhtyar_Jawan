@@ -3,16 +3,14 @@
 # Secrets (TAVILY_API_KEY) and DEBUG come from environment / .env, not this file.
 
 llm:
-  provider: ollama
-  # Verified Ollama tag for Qwen3-4B-Instruct-2507 4-bit (see README).
-  # Apache-2.0 licensed (commercial use OK) and NON-thinking, so it emits
-  # clean JSON without <think> traces. Explicit Q4_K_M build (~2.5 GB).
-  model: qwen3:4b-instruct-2507-q4_K_M
-  host: http://localhost:11434
+  provider: llama.cpp
+  # Shared Gemma 4 12B QAT Q4 server; E4B Q8 can use the same alias.
+  model: learner-backbone
+  host: http://127.0.0.1:8080/v1
   temperature: 0          # deterministic controller decisions
-  context_length: 4096    # num_ctx; keep modest for 8 GB RAM
-  max_tokens: 1024        # num_predict cap for the final answer (decision steps use less)
-  format_json: true       # ask Ollama to constrain output to valid JSON
+  context_length: 8192    # bounded by the actual server slot capacity
+  max_tokens: 1024        # final answer cap (decision steps use less)
+  format_json: true       # llama.cpp JSON-constrained controller output
   request_timeout: 180    # seconds per LLM call
 
 agent:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -21,7 +22,7 @@ except Exception:
     pass
 
 from src.utils.config import load_config
-from src.llm.ollama_client import OllamaClient
+from src.llm.llama_cpp_client import LlamaCppClient
 from src.tools.tavily_tool import TavilySearchTool
 from src.tools.web_fetcher import WebFetcher
 from src.agent.resource_agent import (
@@ -48,7 +49,7 @@ def get_resource_agent() -> ResourceAgent:
     cfg = load_config(AGENT_ROOT / "config" / "config.yaml")
     # OllamaClient is used by the Qwen+Tavily comparison path (ResourceAgent.run).
     _agent = ResourceAgent(
-        llm=OllamaClient(
+        llm=LlamaCppClient(
             model=cfg.llm.model,
             host=cfg.llm.host,
             temperature=cfg.llm.temperature,
@@ -56,6 +57,7 @@ def get_resource_agent() -> ResourceAgent:
             max_tokens=cfg.llm.max_tokens,
             format_json=cfg.llm.format_json,
             request_timeout=cfg.llm.request_timeout,
+            api_key=os.getenv("LLAMA_CPP_API_KEY"),
         ),
         tavily_tool=TavilySearchTool(
             api_key=cfg.tavily_api_key,

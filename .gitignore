@@ -1,0 +1,27 @@
+# Private checkout notes and all generated local runtime assets
+.local/
+.local-notes/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+*.gguf
+*.log
+dist/
+
+# Checkout-only qualification material; not part of the shared system release
+/tests/
+/experiments/
+/services/learner_memory/tests/
+/services/learner_memory/scripts/
+/services/learner_memory/README.md
+/FYP_Proposal.pdf
+/prompts.txt
+/:memory:.ses

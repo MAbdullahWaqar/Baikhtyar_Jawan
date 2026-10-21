@@ -2,12 +2,10 @@ import os
 import json
 import re
 import time
-import requests
 from typing import List, Dict, Any, Optional, Literal
 from unified_rag import UnifiedRAG
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "gemma4:e2b")
+from local_inference import LLAMA_CPP_BASE_URL, MODEL_NAME, generate
 
 # =====================================================================
 # SYSTEM PROMPTS FOR PEDAGOGICAL AGENT
@@ -174,7 +172,7 @@ def update_learner_memory(student_id: str, interaction: Dict[str, Any], db=None)
 class PedagogicalReasoningAgent:
     def __init__(self, rag: Optional[UnifiedRAG] = None):
         self.rag = rag or UnifiedRAG()
-        self.ollama_url = f"{OLLAMA_BASE_URL}/api/generate"
+        self.inference_url = LLAMA_CPP_BASE_URL
         self.model_name = MODEL_NAME
 
     def _get_language_instruction(self, lang: str) -> str:
@@ -187,27 +185,9 @@ class PedagogicalReasoningAgent:
             return "clear, professional English"
 
     def _call_llm(self, prompt: str, system_prompt: str) -> str:
-        """Call local Gemma 4 E2B instruction model via Ollama."""
-        payload = {
-            "model": self.model_name,
-            "prompt": prompt,
-            "system": system_prompt,
-            "stream": False,
-            "options": {
-                "temperature": 0.3,
-                "top_p": 0.85,
-                "repeat_penalty": 1.2,
-                "num_ctx": 4096,
-                "num_predict": 2500
-            }
-        }
-        try:
-            resp = requests.post(self.ollama_url, json=payload, timeout=180)
-            resp.raise_for_status()
-            data = resp.json()
-            return data.get("response", "").strip()
-        except Exception as e:
-            return f"Error connecting to local LLM ({self.model_name}): {str(e)}"
+        """Use the shared llama.cpp server; failures propagate to route fallbacks."""
+        return generate(prompt, system_prompt, temperature=0.3, top_p=0.85,
+                        repeat_penalty=1.2, max_tokens=2500)
 
     def generate_lesson_plan(
         self,

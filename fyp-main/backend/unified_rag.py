@@ -2,10 +2,11 @@ import os
 import json
 import chromadb
 from chromadb.config import Settings
-from sentence_transformers import SentenceTransformer
+from pathlib import Path
+from baikhtyar_memory.embeddings import LocalEmbeddings
 from typing import List, Dict, Any, Optional
 
-CHROMA_DIR = os.path.join(os.path.dirname(__file__), "data", "chroma_db")
+CHROMA_DIR = os.getenv("BJ_RAG_DIRECTORY", os.path.join(os.path.dirname(__file__), "data", "chroma_db"))
 COLLECTION_NAME = "auto_electrician_kb"
 EMBED_MODEL_NAME = "all-MiniLM-L6-v2"
 
@@ -14,7 +15,8 @@ class UnifiedRAG:
         self.persist_dir = persist_dir
         os.makedirs(self.persist_dir, exist_ok=True)
         self.client = chromadb.PersistentClient(path=self.persist_dir)
-        self.embed_model = SentenceTransformer(EMBED_MODEL_NAME)
+        # Reuse verified CPU MiniLM files; no second GPU model or startup download.
+        self.embed_model = LocalEmbeddings(Path(os.environ["BJ_MEMORY_EMBEDDING_CACHE"]))
         self.collection = self.client.get_or_create_collection(
             name=COLLECTION_NAME,
             metadata={"description": "Auto Electrician Multi-source Knowledge Base (BTEC + NAVTTC + Curated Datasets)"}
@@ -57,7 +59,7 @@ class UnifiedRAG:
                 metadatas.append(meta)
 
             if texts:
-                embeddings = self.embed_model.encode(texts, show_progress_bar=False).tolist()
+                embeddings = self.embed_model.embed_documents(texts)
                 self.collection.upsert(
                     ids=ids,
                     documents=texts,
@@ -70,7 +72,9 @@ class UnifiedRAG:
 
     def retrieve(self, query: str, top_k: int = 5, level: Optional[str] = None) -> List[Dict[str, Any]]:
         """Retrieve the top-k most relevant passages for a query."""
-        query_emb = self.embed_model.encode(query).tolist()
+        if not self.collection.count():
+            return []
+        query_emb = self.embed_model.embed_query(query)
         
         where_filter = None
         if level and level.lower() in ["beginner", "intermediate", "advanced"]:
@@ -79,7 +83,7 @@ class UnifiedRAG:
 
         results = self.collection.query(
             query_embeddings=[query_emb],
-            n_results=top_k,
+            n_results=min(top_k, self.collection.count()),
             where=where_filter
         )
 

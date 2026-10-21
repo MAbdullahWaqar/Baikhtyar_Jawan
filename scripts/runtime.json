@@ -1,0 +1,35 @@
+{
+  "llama_release": "b11429",
+  "node_version": "v22.23.3",
+  "postgres_image": "docker.io/pgvector/pgvector@sha256:ac08538c6f8b9904c33c8224c5e5706dbe760aca29db1d096972b4052c22a75d",
+  "mongo_image": "docker.io/library/mongo:8.0.32",
+  "models": {
+    "12b-q4": {
+      "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+      "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+      "filename": "gemma-4-12b-it-qat-q4_0.gguf",
+      "size": 6975879296,
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+    },
+    "e4b-q8": {
+      "repository": "ggml-org/gemma-4-E4B-it-GGUF",
+      "revision": "b8093469224f83f5c38f691eb906c380e9e63114",
+      "filename": "gemma-4-E4B-it-Q8_0.gguf",
+      "size": 8031242688,
+      "sha256": "34be82b17b4942d389b9b527170c4b058027abdd32531fda063d3d97dd8ce80a"
+    }
+  },
+  "assets": {
+    "linux-cuda": [
+      ["llama-b11429-bin-ubuntu-cuda-13.4-x64.tar.gz", "8082b7eaa74a714c9fecca19128f751c8e32da763ee8096b8ad1e824da7621d3"],
+      ["cudart-llama-b11429-bin-ubuntu-cuda-13.4-x64.tar.gz", "93d18648d815b2bd624d83d82f653e1db97afb478f02064305fe3cf570040a6d"]
+    ],
+    "linux-cpu": [["llama-b11429-bin-ubuntu-x64.tar.gz", "f6d25dde8f51133143d1453da4fd5f73b145127177612a283bf7995957af3392"]],
+    "windows-cuda": [
+      ["llama-b11429-bin-win-cuda-13.4-x64.zip", "76ddc6eff2389570789ed608881efc6977751a722015d8e8c94f302224ff1a3a"],
+      ["cudart-llama-bin-win-cuda-13.4-x64.zip", "738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668"]
+    ],
+    "windows-cpu": [["llama-b11429-bin-win-cpu-x64.zip", "1283323272b04cd07905816a597a0da810918102de958f4ff6f7bbaa70ed2efe"]],
+    "macos-metal": [["llama-b11429-bin-macos-arm64.tar.gz", "740288ec6887be94280a5dfa25b5e23a78285cab104519e6c7e218904ee82459"]]
+  }
+}

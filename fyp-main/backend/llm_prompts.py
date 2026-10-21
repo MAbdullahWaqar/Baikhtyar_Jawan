@@ -1,4 +1,4 @@
-# Gemini prompts for quiz judging and content personalization.
+# Prompts for quiz judging and content personalization (llama.cpp runtime).
 # Aligned with components/prompts.py (Bloom's taxonomy, level-specific content).
 
 QUIZ_JUDGE_SYSTEM = """You are an expert vocational education instructor and assessor for auto electrician training.
