@@ -1,0 +1,15 @@
+{
+  "verified_utc": "2026-10-21T19:18:26.171868+00:00",
+  "tests_passed": 39,
+  "integration_tests_passed": 10,
+  "model_services": "scripted Qwen and fake Tavily; HTTP blocked",
+  "recommendation_controller_unchanged_since_live_checks": true,
+  "authorized_outside_component_changes": [
+    "backend/resource_agent_bridge.py"
+  ],
+  "other_baseline_files_unchanged": 123,
+  "file_hashes": {
+    "backend/resource_agent_bridge.py": "740d98fe2027f27b5022162b3647d86ec7a5d14acb8a0f62fa9d6c40946349b9",
+    "backend/resource_agent/tests/test_pedagogical_integration.py": "ad640b9739aedf329a4c4b049ca0a96fcad0fcd5ce031f468cff6aa1f6da440e"
+  }
+}

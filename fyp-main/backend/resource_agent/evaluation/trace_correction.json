@@ -1,0 +1,15 @@
+{
+  "reason": "The original logger retained a mutable messages list. Requests were serialized correctly for inference, but saved earlier-call requests contained later turns. Reconstruct each actual sent request from the recorded conversation prefix. Model responses, outputs, timings, scores and tool observations are unchanged. Original captures are preserved.",
+  "models": {
+    "qwen": {
+      "corrected_calls": 151,
+      "original_sha256": "aa94f3fc1d5e6c75cedb8db4892fcdc7758528ae488bdb1de7cc5b55fe95cf7c",
+      "corrected_sha256": "b89582ed44c807a4941892e902569314e3c4023ae60e1464675196835fb8fd9c"
+    },
+    "gemma": {
+      "corrected_calls": 69,
+      "original_sha256": "f7ea44aefa71b340e5930488ac50f428b79773e3df83d7efc562406ec3f4ec27",
+      "corrected_sha256": "858ed90d14e724a9bec8f32a8d25848f28b2a7d5e6217687b58a1e3f6eb8e61f"
+    }
+  }
+}

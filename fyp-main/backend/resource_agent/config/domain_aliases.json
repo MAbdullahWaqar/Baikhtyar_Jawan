@@ -1,0 +1,11 @@
+{
+  "battery": ["car battery", "baetree", "betri", "بیٹری"],
+  "battery drain": ["parasitic drain", "current draw", "current leak", "leakage", "baith jati", "baith gayi", "discharge"],
+  "alternator": ["generator", "alternetar", "آلٹرنیٹر"],
+  "starter motor": ["starter", "self motor", "self", "سیلف موٹر"],
+  "fuse": ["fuses", "fuze", "فیوز"],
+  "relay": ["relays", "rele", "ریلے"],
+  "wiring": ["wire", "wires", "wiring diagram", "taar", "وائرنگ"],
+  "multimeter": ["meter", "multimeter istemal", "ملٹی میٹر"],
+  "fault diagnosis": ["troubleshooting", "kharabi", "kharabi tashkhees", "خرابی کی تشخیص"]
+}

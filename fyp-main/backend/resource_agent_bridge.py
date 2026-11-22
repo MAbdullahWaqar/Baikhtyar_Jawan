@@ -1,12 +1,19 @@
-"""Bridge used only by query_resource_agent. Does not change LangGraph."""
+"""Pedagogical handoff to local-first resource search, with legacy response keys.
+
+Both paths search the curriculum JSON first and use DDGS only when the
+curriculum is insufficient:
+  * `tavily_only_*` (historical key name): deterministic `find_resources`.
+  * `qwen_tavily_*` (historical key name): Qwen controller, DDGS web fallback.
+"""
 
 from __future__ import annotations
 
 import sys
 from concurrent.futures import ThreadPoolExecutor
-import os
+from threading import Lock
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 BACKEND_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = BACKEND_DIR / "resource_agent"
@@ -21,16 +28,15 @@ try:
 except Exception:
     pass
 
-from src.utils.config import load_config
-from src.llm.llama_cpp_client import LlamaCppClient
-from src.tools.tavily_tool import TavilySearchTool
-from src.tools.web_fetcher import WebFetcher
+from src.agent.recommendation_agent import RecommendationAgent
+from src.agent.resource_search import find_resources_sync
 from src.agent.resource_agent import (
-    ResourceAgent,
     is_people_profile_or_cv,
     is_shop_or_buy_page,
     normalize_skill_level,
 )
+from src.models.resource_search import SearchResult, Source
+from src.tools.ddgs_provider import SearchProvider
 
 _TYPE_MAP = {
     "video": "Video",
@@ -38,45 +44,20 @@ _TYPE_MAP = {
     "article": "Article",
 }
 _TYPE_ORDER = ("Video", "Curriculum Reference", "Article")
+_SEARCH_TYPE_MAP = {"video": "Video", "pdf": "PDF", "book": "Book", "webpage": "Article"}
+LOCAL_FIRST_LIMIT = 5
 
-_agent: Optional[ResourceAgent] = None
+_agent: Optional[RecommendationAgent] = None
+_agent_lock = Lock()
+# None means DDGS from environment settings; tests inject a fake provider here.
+_web_provider: Optional[SearchProvider] = None
 
 
-def get_resource_agent() -> ResourceAgent:
+def get_resource_agent() -> RecommendationAgent:
     global _agent
-    if _agent is not None:
-        return _agent
-    cfg = load_config(AGENT_ROOT / "config" / "config.yaml")
-    # OllamaClient is used by the Qwen+Tavily comparison path (ResourceAgent.run).
-    _agent = ResourceAgent(
-        llm=LlamaCppClient(
-            model=cfg.llm.model,
-            host=cfg.llm.host,
-            temperature=cfg.llm.temperature,
-            context_length=cfg.llm.context_length,
-            max_tokens=cfg.llm.max_tokens,
-            format_json=cfg.llm.format_json,
-            request_timeout=cfg.llm.request_timeout,
-            api_key=os.getenv("LLAMA_CPP_API_KEY"),
-        ),
-        tavily_tool=TavilySearchTool(
-            api_key=cfg.tavily_api_key,
-            max_results=cfg.tavily.max_results,
-            search_depth=cfg.tavily.search_depth,
-            timeout=cfg.tavily.timeout,
-            include_domains=cfg.tavily.include_domains,
-            exclude_domains=cfg.tavily.exclude_domains,
-        ),
-        web_fetcher=WebFetcher(
-            max_page_chars=cfg.fetcher.max_page_chars,
-            request_timeout=cfg.fetcher.request_timeout,
-            max_bytes=cfg.fetcher.max_bytes,
-            max_url_length=cfg.fetcher.max_url_length,
-            user_agent=cfg.fetcher.user_agent,
-            verify_timeout=cfg.fetcher.verify_timeout,
-        ),
-        config=cfg,
-    )
+    with _agent_lock:
+        if _agent is None:
+            _agent = RecommendationAgent()
     return _agent
 
 
@@ -117,54 +98,82 @@ def package_to_handoff(package: Dict[str, Any]) -> List[Dict[str, str]]:
     return out[:3]
 
 
+def search_result_to_handoff(result: SearchResult) -> Optional[Dict[str, str]]:
+    url, title = result.url.strip(), result.title.strip()
+    if not url or not title or is_shop_or_buy_page(url, title) or is_people_profile_or_cv(url, title):
+        return None
+    if result.source == Source.local:
+        source = "Curriculum library"
+    else:
+        source = (urlsplit(url).hostname or "web").removeprefix("www.")
+    return {
+        "type": _SEARCH_TYPE_MAP.get(result.resource_type.value, "Article"),
+        "title": title,
+        "source": source,
+        "url": url,
+    }
+
+
+def _run_local_first(query: str, agent: Optional[RecommendationAgent]) -> Tuple[List[Dict[str, str]], Optional[float]]:
+    try:
+        index = agent.index if agent is not None else None
+        response = find_resources_sync(query, limit=LOCAL_FIRST_LIMIT, index=index, provider=_web_provider)
+    except Exception as exc:
+        print(f"[ResourceAgent] Local-first search unavailable ({type(exc).__name__})")
+        return [], None
+    items = [item for item in map(search_result_to_handoff, response.results) if item]
+    seconds = round(response.total_elapsed_ms / 1000, 2)
+    local_count = sum(r.source == Source.local for r in response.results)
+    error_codes = ",".join(f"{e.provider}:{e.code}" for e in response.errors) or "none"
+    print(f"[ResourceAgent] Local-first: {response.routing_decision} | {seconds}s | "
+          f"{local_count} curriculum + {len(response.results) - local_count} web | errors={error_codes}")
+    return items, seconds
+
+
+def _run_qwen(agent: Optional[RecommendationAgent], query: str, level: str) -> Tuple[List[Dict[str, str]], Optional[float]]:
+    if agent is None:
+        return [], None
+    try:
+        result = agent.run(query, skill_level=level)
+        pack = package_to_handoff(result.package.model_dump())
+        seconds = round(float(result.total_latency_s), 2)
+        print(f"[ResourceAgent] Qwen local-first: {result.package.status} | {seconds}s | {len(pack)} items")
+        return pack, seconds
+    except Exception as exc:
+        # Resource failures must not discard a lesson already generated by the
+        # pedagogical agent. Avoid logging sensitive response bodies or secrets.
+        print(f"[ResourceAgent] Recommendation unavailable ({type(exc).__name__})")
+        return [], None
+
+
 def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
-    """Legacy single-set helper (Tavily-only). Prefer fetch_resource_comparison()."""
+    """Return the Qwen local-first recommendations in the established tutor format."""
     comparison = fetch_resource_comparison(topic, skill_level=skill_level)
-    return comparison["tavily_only_resources"]
+    return comparison["qwen_tavily_resources"]
 
 
 def fetch_resource_comparison(topic: str, skill_level: str = "Beginner") -> Dict[str, Any]:
-    """Run Tavily-only and Qwen+Tavily in parallel; return both sets and latencies."""
-    query = (topic or "").strip() or "automotive electrical"
-    if "automotive" not in query.lower() and "vehicle" not in query.lower():
-        query = f"automotive vehicle workshop {query}"
+    """Compatibility adapter for existing pedagogical and frontend callers.
+
+    Runs the deterministic local-first search and the Qwen controller in
+    parallel over one shared curriculum index. Neither path touches the web
+    unless the curriculum lacks enough relevant matches; both then use DDGS.
+    """
+    query = (topic or "").strip()
     level = normalize_skill_level(skill_level)
-    agent = get_resource_agent()
-
-    tavily_pack: List[Dict[str, str]] = []
-    qwen_pack: List[Dict[str, str]] = []
-    tavily_s: Optional[float] = None
-    qwen_s: Optional[float] = None
-
-    def _tavily():
-        return agent.search_tavily_only(query, skill_level=level)
-
-    def _qwen():
-        return agent.run(query, skill_level=level)
-
+    try:
+        agent: Optional[RecommendationAgent] = get_resource_agent()
+    except Exception as exc:
+        print(f"[ResourceAgent] Recommendation unavailable ({type(exc).__name__})")
+        agent = None
     with ThreadPoolExecutor(max_workers=2) as pool:
-        fut_t = pool.submit(_tavily)
-        fut_q = pool.submit(_qwen)
-        try:
-            tres = fut_t.result()
-            tavily_pack = package_to_handoff(tres.package.model_dump())
-            tavily_s = round(float(tres.total_latency_s), 2)
-        except Exception as exc:
-            print(f"[ResourceAgent] Tavily-only search failed: {exc}")
-        try:
-            qres = fut_q.result()
-            qwen_pack = package_to_handoff(qres.package.model_dump())
-            qwen_s = round(float(qres.total_latency_s), 2)
-        except Exception as exc:
-            print(f"[ResourceAgent] Qwen+Tavily search failed: {exc}")
-
-    print(
-        f"[ResourceAgent] Comparison ready | tavily-only {tavily_s}s ({len(tavily_pack)} items) "
-        f"| qwen+tavily {qwen_s}s ({len(qwen_pack)} items)"
-    )
+        local_first = pool.submit(_run_local_first, query, agent)
+        qwen = pool.submit(_run_qwen, agent, query, level)
+        local_pack, local_s = local_first.result()
+        qwen_pack, qwen_s = qwen.result()
     return {
-        "tavily_only_resources": tavily_pack,
-        "tavily_only_latency_s": tavily_s,
+        "tavily_only_resources": local_pack,
+        "tavily_only_latency_s": local_s,
         "qwen_tavily_resources": qwen_pack,
         "qwen_tavily_latency_s": qwen_s,
     }

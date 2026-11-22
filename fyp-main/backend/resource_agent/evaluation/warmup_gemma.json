@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "gemma4:e2b",
+    "stream": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Return {\"ready\":true}."
+      }
+    ],
+    "format": "json",
+    "think": false,
+    "keep_alive": "10m",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 256,
+      "top_p": 1,
+      "top_k": 40,
+      "repeat_penalty": 1
+    }
+  },
+  "response": {
+    "model": "gemma4:e2b",
+    "created_at": "2026-10-21T08:42:42.270827Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"ready\":true}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 32693883916,
+    "load_duration": 32102475541,
+    "prompt_eval_count": 15,
+    "prompt_eval_duration": 433080000,
+    "eval_count": 6,
+    "eval_duration": 123806000
+  },
+  "raw_content": "{\"ready\":true}",
+  "action": {
+    "ready": true
+  },
+  "wall_seconds": 32.728647416923195,
+  "loaded": {
+    "models": [
+      {
+        "name": "gemma4:e2b",
+        "model": "gemma4:e2b",
+        "size": 1744809491,
+        "digest": "7fbdbf8f5e45a75bb122155ed546e765b4d9c53a1285f62fd9f506baa1c5a47e",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "gemma4",
+          "families": [
+            "gemma4"
+          ],
+          "parameter_size": "5.1B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-10-21T13:52:42.273499+05:00",
+        "size_vram": 1744809491,
+        "context_length": 4096
+      }
+    ]
+  }
+}

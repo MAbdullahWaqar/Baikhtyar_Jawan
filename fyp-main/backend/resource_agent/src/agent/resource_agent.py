@@ -1,9 +1,8 @@
-"""The Resource Agent controller.
+"""Compatibility facade for the local-first Qwen recommendation controller.
 
-This is the heart of the system. Qwen3-4B is the controller: it decides
-whether to search, what to search, which candidates to fetch, and how to rank
-and select. Python only executes the tools the model requests (web_search /
-fetch_resource) and enforces budgets. Python never runs model-provided code.
+Public run/search delegate to RecommendationAgent. The explicit Tavily-only
+comparison method and legacy web helpers remain available for existing callers.
+The local-first controller never executes model-generated code or URLs.
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from threading import Lock
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -426,12 +426,15 @@ class ResourceAgent:
         web_fetcher: WebFetcher,
         config,
         logger=None,
+        recommendation_agent=None,
     ):
         self.llm = llm
         self.tavily = tavily_tool
         self.fetcher = web_fetcher
         self.config = config
         self.logger = logger
+        self._recommendation_agent = recommendation_agent
+        self._recommendation_lock = Lock()
         self.system_prompt = config.load_system_prompt()
 
         self.verify_links = getattr(config.fetcher, "verify_links", True)
@@ -464,20 +467,7 @@ class ResourceAgent:
 
     def search(self, student_query: str, skill_level: str = "beginner") -> dict[str, Any]:
         """Convenience API for the Tutor Agent. Returns a plain dict package."""
-        # ------------------------------------------------------------------
-        # Qwen JSON-controller path — kept intact for accuracy/latency comparison.
-        # To restore the agent: uncomment the next 3 lines and comment out
-        # search_tavily_only() below. Do not delete run().
-        #
-        # result = self.run(student_query, skill_level=skill_level)
-        # self._say(
-        #     f"[ResourceAgent] Qwen-agent generated in {result.total_latency_s:.1f}s "
-        #     f"(llm {result.state.llm_latency_s:.1f}s, tavily {result.state.tavily_latency_s:.1f}s, "
-        #     f"{len(result.package.resources)} items)"
-        # )
-        # return result.package.model_dump()
-        # ------------------------------------------------------------------
-        result = self.search_tavily_only(student_query, skill_level=skill_level)
+        result = self.run(student_query, skill_level=skill_level)
         return result.package.model_dump()
 
     def search_tavily_only(self, student_query: str, skill_level: str = "beginner") -> AgentResult:
@@ -729,10 +719,24 @@ class ResourceAgent:
         return dropped
 
     def run(self, student_query: str, skill_level: str = "beginner") -> AgentResult:
+        """Local-first Qwen agent; preserves the bridge's AgentResult contract."""
+        from .recommendation_agent import RecommendationAgent
+
+        with self._recommendation_lock:
+            if self._recommendation_agent is None:
+                # Qwen has component-local settings, independent of the shared
+                # llama.cpp client still used by legacy comparison code.
+                self._recommendation_agent = RecommendationAgent(tavily=self.tavily)
+        result = self._recommendation_agent.run(student_query, normalize_skill_level(skill_level))
+        return AgentResult(package=result.package, state=result.state, status=result.status,
+                           error=result.error, total_latency_s=result.total_latency_s,
+                           trajectory=result.trajectory)
+
+    def _run_legacy_web_controller(self, student_query: str, skill_level: str = "beginner") -> AgentResult:
         """Qwen JSON-controller loop (search / fetch / rank).
 
-        Currently unused: ResourceAgent.search() calls search_tavily_only()
-        instead. Uncomment that call to restore this path for comparison.
+        Retained legacy web-only implementation. Public run/search use the
+        local-first RecommendationAgent instead.
         """
         run_start = time.perf_counter()
         skill_level = normalize_skill_level(skill_level)
