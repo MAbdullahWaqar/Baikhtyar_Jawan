@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { isUrdu } from "@/lib/uiLanguage";
+import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { getBackendBaseUrl } from "@/lib/backendUrl";
+import { getBackendBaseUrl, learnerFetch } from "@/lib/backendUrl";
+import { TranslationRetry } from "@/components/TranslationRetry";
+import type { JudgeResult } from "@/components/QuizFeedbackRetry";
 
 const API = getBackendBaseUrl();
 
@@ -38,20 +40,24 @@ export default function AssessmentPage() {
   const [reviewOpen, setReviewOpen] = useState<boolean[]>([]);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [grading, setGrading] = useState(false);
-  const [results, setResults] = useState<{ marks: number; suggestion: string }[] | null>(null);
+  const [results, setResults] = useState<JudgeResult[] | null>(null);
+  const [feedbackLanguage, setFeedbackLanguage] = useState<UILanguage>("english");
+  const [feedbackId, setFeedbackId] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isLoading && !isLoggedIn) {
+    if (!isLoading && (!isLoggedIn || !user?.sessionToken)) {
       router.replace("/login?returnTo=/assessment");
     }
-  }, [isLoading, isLoggedIn, router]);
+  }, [isLoading, isLoggedIn, router, user?.sessionToken]);
 
   const fetchQuestions = useCallback(async () => {
     if (!uid && !email) return;
     setLoadingQuestions(true);
     setError(null);
     setResults(null);
+    setFeedbackId(null);
     try {
       const res = await fetch(`${API}/api/assessment/random-questions`, {
         method: "POST",
@@ -76,7 +82,7 @@ export default function AssessmentPage() {
   }, [uid, email]);
 
   useEffect(() => {
-    if (!isLoggedIn || !user) return;
+    if (!isLoggedIn || !user?.sessionToken) return;
     if (
       enrolled === "Course 1" ||
       enrolled === "Course 2" ||
@@ -87,7 +93,7 @@ export default function AssessmentPage() {
   }, [isLoggedIn, user, enrolled, fetchQuestions]);
 
   const submitJudge = async () => {
-    if (!questions.length || grading) return;
+    if (!questions.length || grading || translating) return;
     setGrading(true);
     setError(null);
     try {
@@ -98,22 +104,41 @@ export default function AssessmentPage() {
         difficulty: q.difficulty,
         knowledgeDimension: q.knowledgeDimension,
       }));
-      const res = await fetch(`${API}/api/quiz/judge`, {
+      const res = await learnerFetch("/api/quiz/judge", user, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as { error?: string }).error || "Grading failed.");
-      const rr = Array.isArray((data as { results?: unknown }).results)
-        ? ((data as { results: { marks: number; suggestion: string }[] }).results)
-        : [];
-      setResults(rr);
+      setResults(Array.isArray(data.results) ? data.results : []);
+      setFeedbackLanguage(normalizeLanguage(data.replyLanguage));
+      setFeedbackId(data.translationPending ? data.feedbackId : null);
     } catch (e) {
       setResults(null);
       setError(e instanceof Error ? e.message : "Submission failed.");
     } finally {
       setGrading(false);
+    }
+  };
+
+  const retryFeedback = async () => {
+    if (!feedbackId || translating) return;
+    setTranslating(true);
+    try {
+      const response = await learnerFetch(`/api/quiz/judge/${encodeURIComponent(feedbackId)}/localize`, user, {
+        method: "POST",
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data.translationPending) {
+        setResults(data.results);
+        setFeedbackId(null);
+      }
+    } catch {
+      // Keep the score and retry control visible.
+    } finally {
+      setTranslating(false);
     }
   };
 
@@ -133,7 +158,7 @@ export default function AssessmentPage() {
     );
   }
 
-  if (!isLoggedIn || !user) return null;
+  if (!isLoggedIn || !user?.sessionToken) return null;
 
   if (!["Course 1", "Course 2", "Course 3"].includes(enrolled)) {
     return (
@@ -183,7 +208,7 @@ export default function AssessmentPage() {
               <button
                 type="button"
                 onClick={() => void fetchQuestions()}
-                disabled={loadingQuestions}
+                disabled={loadingQuestions || grading || translating}
                 className="rounded-lg border border-white/35 bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25 disabled:opacity-50 md:text-base"
               >
                 {loadingQuestions ? (urdu ? "لوڈ…" : "Loading…") : urdu ? "نئے سوالات" : "New questions"}
@@ -204,9 +229,7 @@ export default function AssessmentPage() {
             <p className="mt-1 text-3xl font-bold text-gray-900 md:text-4xl">
               {totalMarks} / {maxMarks}
             </p>
-            <p className="mt-2 text-sm text-gray-600 md:text-base">
-              {urdu ? "نیچے ہر سوال کے لیے جائزہ دیکھیں۔" : "Review each question below for detailed feedback."}
-            </p>
+            {feedbackId && <TranslationRetry language={feedbackLanguage} busy={translating} onRetry={() => void retryFeedback()} />}
           </div>
         ) : null}
 
@@ -288,10 +311,10 @@ export default function AssessmentPage() {
                   </div>
                 ) : null}
 
-                {r ? (
+                {r?.suggestion ? (
                   <div className="mt-4 rounded-xl border border-[#c3bebb]/35 bg-[#ebe8e6]/60 px-4 py-3 text-base md:px-5 md:py-4">
                     <p className="mb-1 font-semibold text-gray-900">{urdu ? "تجاویز" : "Feedback"}</p>
-                    <p className="text-gray-800">{r.suggestion}</p>
+                    <p dir={isUrdu(feedbackLanguage) ? "rtl" : "ltr"} className="text-gray-800">{r.suggestion}</p>
                   </div>
                 ) : null}
               </div>

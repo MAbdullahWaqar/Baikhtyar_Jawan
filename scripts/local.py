@@ -15,6 +15,7 @@ import socket
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -221,6 +222,7 @@ def local_env() -> dict:
             "CORS_ORIGIN": "http://localhost:3000,http://127.0.0.1:3000",
             "TAVILY_API_KEY": "",
             "BJ_LOCAL_POSTGRES_PASSWORD": password,
+            "BJ_SESSION_SECRET": secrets.token_urlsafe(32),
         }
         config.write_text(
             "".join(f'{key}="{value}"\n' for key, value in values.items())
@@ -233,6 +235,19 @@ def local_env() -> dict:
         if line.strip() and not line.lstrip().startswith("#"):
             key, value = line.split("=", 1)
             env.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+    if not env.get("BJ_SESSION_SECRET"):
+        # Older checkouts can add a signing key without rewriting their local.env.
+        key_file = LOCAL / "session-secret"
+        if not key_file.exists():
+            with tempfile.NamedTemporaryFile(mode="w", dir=LOCAL, delete=False) as handle:
+                handle.write(secrets.token_urlsafe(32))
+            try:
+                os.link(handle.name, key_file)
+            except FileExistsError:
+                pass
+            finally:
+                Path(handle.name).unlink()
+        env["BJ_SESSION_SECRET"] = key_file.read_text(encoding="utf-8").strip()
     env.update(
         {
             "UV_CACHE_DIR": str(LOCAL / "uv-cache"),
@@ -549,7 +564,7 @@ def start(args, env, server, npm, model):
                 raise RuntimeError(
                     f"Managed startup requires default {key}; use manual startup for a custom topology"
                 )
-        for port in (5000, 8080) if args.backend_only else (3000, 5000, 8080):
+        for port in (5000, 8080, 8081) if args.backend_only else (3000, 5000, 8080, 8081):
             port_free(port)
         postgres = stack.container(
             "postgres",
@@ -594,7 +609,7 @@ def start(args, env, server, npm, model):
                 "--host",
                 "127.0.0.1",
                 "--port",
-                "8080",
+                "8081",
                 "-c",
                 "8192",
                 "-np",
@@ -617,6 +632,13 @@ def start(args, env, server, npm, model):
                 if env.get("LLAMA_CPP_API_KEY")
                 else []
             ),
+        )
+        stack.wait_http("http://127.0.0.1:8081/health")
+        env["BJ_LLAMA_UPSTREAM_URL"] = "http://127.0.0.1:8081"
+        stack.spawn(
+            "inference-gateway",
+            [executable(LOCAL / "backend-venv", "python"), "inference_gateway.py"],
+            cwd=BACKEND,
         )
         stack.wait_http("http://127.0.0.1:8080/health")
         memory = executable(LOCAL / "memory-venv", "bj-memory")
@@ -652,7 +674,7 @@ def start(args, env, server, npm, model):
                 if args.backend_only
                 else "Ready: http://localhost:3000 | "
             )
-            + "API :5000 | llama.cpp :8080 | memory worker running.\n"
+            + "API :5000 | inference queue :8080 | llama.cpp :8081 | memory worker running.\n"
             "Ctrl+C stops this launch. Private logs/config are in .local/.",
             flush=True,
         )

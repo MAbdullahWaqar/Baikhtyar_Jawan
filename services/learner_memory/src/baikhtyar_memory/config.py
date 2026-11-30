@@ -6,6 +6,13 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 
+def inference_timeout(*, background=False):
+    foreground = int(os.getenv("LLAMA_CPP_TIMEOUT_SECONDS", "180"))
+    if background:
+        return int(os.getenv("LLAMA_CPP_BACKGROUND_TIMEOUT_SECONDS", str(foreground * 8)))
+    return foreground
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     database_url: SecretStr
@@ -44,6 +51,7 @@ class Settings(BaseModel):
             "context_tokens": "BJ_MEMORY_CONTEXT_TOKENS",
             "max_output_tokens": "BJ_MEMORY_MAX_OUTPUT_TOKENS",
             "context_safety_tokens": "BJ_MEMORY_CONTEXT_SAFETY_TOKENS",
+            "model_timeout_seconds": "BJ_MEMORY_MODEL_TIMEOUT_SECONDS",
         }
         values = {key: os.environ[name] for key, name in names.items() if name in os.environ}
         # Shared project configuration; memory-specific overrides remain supported.
@@ -53,4 +61,5 @@ class Settings(BaseModel):
         }.items():
             if key not in values and name in os.environ:
                 values[key] = os.environ[name]
+        values.setdefault("model_timeout_seconds", inference_timeout(background=True))
         return cls(**values)

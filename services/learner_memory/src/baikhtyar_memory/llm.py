@@ -119,8 +119,13 @@ class LlamaCppChat(ChatOpenAI):
 @asynccontextmanager
 async def local_chat_model(settings: Settings):
     """Connect to an already running server; never launch or download a model."""
-    with httpx.Client(trust_env=False, timeout=settings.model_timeout_seconds) as sync_client:
-        async with httpx.AsyncClient(trust_env=False, timeout=settings.model_timeout_seconds) as async_client:
+    options = {
+        "trust_env": False,
+        "timeout": settings.model_timeout_seconds,
+        "headers": {"X-BJ-Inference-Priority": "background"},
+    }
+    with httpx.Client(**options) as sync_client:
+        async with httpx.AsyncClient(**options) as async_client:
             yield LlamaCppChat(
                 model=settings.llama_model,
                 base_url=settings.llama_url.rstrip("/"),
@@ -132,6 +137,7 @@ async def local_chat_model(settings: Settings):
                 use_responses_api=False,
                 http_client=sync_client,
                 http_async_client=async_client,
+                default_headers=options["headers"],
                 extra_body={"chat_template_kwargs": {"enable_thinking": False}},
                 context_guard=LlamaContextGuard(settings, sync_client, async_client),
             )

@@ -53,7 +53,7 @@ def judge_quiz(items: list[dict]) -> tuple[list[dict], str | None]:
     if not items:
         return [], None
     user_prompt = build_quiz_judge_user_prompt(items)
-    raw = generate(user_prompt, QUIZ_JUDGE_SYSTEM, temperature=0.1, max_tokens=2048)
+    raw = generate(user_prompt, QUIZ_JUDGE_SYSTEM + "\nWrite all feedback in English.", temperature=0.1, max_tokens=2048)
     try:
         parsed = _parse_judge_json(raw, len(items))
     except ValueError:
@@ -62,7 +62,7 @@ def judge_quiz(items: list[dict]) -> tuple[list[dict], str | None]:
     try:
         level_prompt = (
             "Based on the student answers and marks below, state in one short sentence "
-            "where the learner is lacking (e.g. 'Struggles with Apply-level procedures')."
+            "in English where the learner is lacking (e.g. 'Struggles with Apply-level procedures')."
         )
         level_context = (
             generate(

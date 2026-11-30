@@ -5,13 +5,12 @@ import { useRouter } from "next/navigation";
 import chatbotIcon from "@/app/images/chatbot.png";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { isUrdu } from "@/lib/uiLanguage";
+import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
 import ReactMarkdown from "react-markdown";
 import { SpeakButton } from "@/components/SpeakButton";
-import { getBackendBaseUrl } from "@/lib/backendUrl";
-
-const API = getBackendBaseUrl();
+import { TranslationRetry } from "@/components/TranslationRetry";
+import { learnerFetch } from "@/lib/backendUrl";
 
 type SessionRow = {
   dateKey: string;
@@ -19,7 +18,17 @@ type SessionRow = {
   messageCount: number;
 };
 
-type ChatMsg = { role: string; content: string; at?: string };
+type ChatMsg = {
+  role: string;
+  content: string;
+  at?: string;
+  turnId?: string;
+  sourceLanguage?: UILanguage;
+  replyLanguage?: UILanguage;
+  translationPending?: boolean;
+  resources?: { title: string; url: string; type: string }[];
+  contextStatus?: { memory?: string; resources?: string };
+};
 
 function localDateKey(): string {
   const d = new Date();
@@ -31,10 +40,9 @@ function localDateKey(): string {
 
 export default function SparkyPage() {
   const router = useRouter();
-  const { user, isLoggedIn, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const urdu = isUrdu((user as { preferredLanguage?: string } | null)?.preferredLanguage);
-  const uid = (user as { userId?: string } | null)?.userId ?? "";
-  const email = user?.email ?? "";
+  const token = user?.sessionToken;
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [selectedDateKey, setSelectedDateKey] = useState(localDateKey);
@@ -42,22 +50,24 @@ export default function SparkyPage() {
   const [input, setInput] = useState("");
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [sending, setSending] = useState(false);
+  const [translating, setTranslating] = useState<string | null>(null);
+  const [sendError, setSendError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const retryTurn = useRef<{ id: string; dateKey: string; text: string } | null>(null);
+  const busy = sending || translating !== null;
 
   useEffect(() => {
-    if (!isLoading && !isLoggedIn) {
+    if (!isLoading && !token) {
       router.replace("/login?returnTo=/sparky");
     }
-  }, [isLoading, isLoggedIn, router]);
+  }, [isLoading, token, router]);
 
   const loadSessions = useCallback(async () => {
-    if (!uid && !email) return;
+    if (!token) return;
     setLoadingSessions(true);
     try {
-      const qs = new URLSearchParams();
-      if (uid) qs.set("userId", uid);
-      if (email) qs.set("email", email);
-      const res = await fetch(`${API}/api/sparky/sessions?${qs}`);
+      const res = await learnerFetch("/api/sparky/sessions", { sessionToken: token });
+      if (res.status === 401) router.replace("/login?returnTo=/sparky");
       const data = await res.json().catch(() => ({}));
       setSessions(Array.isArray(data.sessions) ? data.sessions : []);
     } catch {
@@ -65,32 +75,33 @@ export default function SparkyPage() {
     } finally {
       setLoadingSessions(false);
     }
-  }, [uid, email]);
+  }, [token, router]);
 
   const loadMessagesForDay = useCallback(
-    async (dateKey: string) => {
-      if (!uid && !email) return;
+    async (dateKey: string, signal: AbortSignal) => {
+      if (!token) return;
       const qs = new URLSearchParams({ dateKey });
-      if (uid) qs.set("userId", uid);
-      if (email) qs.set("email", email);
       try {
-        const res = await fetch(`${API}/api/sparky/session?${qs}`);
+        const res = await learnerFetch(`/api/sparky/session?${qs}`, { sessionToken: token }, { signal });
+        if (res.status === 401) router.replace("/login?returnTo=/sparky");
         const data = await res.json().catch(() => ({}));
-        setMessages(Array.isArray(data.messages) ? data.messages : []);
+        if (!signal.aborted) setMessages(Array.isArray(data.messages) ? data.messages : []);
       } catch {
-        setMessages([]);
+        if (!signal.aborted) setMessages([]);
       }
     },
-    [uid, email]
+    [token, router]
   );
 
   useEffect(() => {
-    if (isLoggedIn) void loadSessions();
-  }, [isLoggedIn, loadSessions]);
+    if (token) void loadSessions();
+  }, [token, loadSessions]);
 
   useEffect(() => {
-    if (isLoggedIn && selectedDateKey) void loadMessagesForDay(selectedDateKey);
-  }, [isLoggedIn, selectedDateKey, loadMessagesForDay]);
+    const controller = new AbortController();
+    if (token && selectedDateKey) void loadMessagesForDay(selectedDateKey, controller.signal);
+    return () => controller.abort();
+  }, [token, selectedDateKey, loadMessagesForDay]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -98,36 +109,58 @@ export default function SparkyPage() {
 
   const send = async () => {
     const text = input.trim();
-    if (!text || sending) return;
+    if (!text || busy || !token) return;
+    const previous = retryTurn.current;
+    const turn = previous?.text === text && previous.dateKey === selectedDateKey
+      ? previous : { id: crypto.randomUUID(), dateKey: selectedDateKey, text };
+    retryTurn.current = turn;
     setSending(true);
-    setInput("");
+    setSendError("");
     try {
-      const res = await fetch(`${API}/api/sparky/chat`, {
+      const res = await learnerFetch("/api/sparky/chat", { sessionToken: token }, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: uid || undefined,
-          email: email || undefined,
           message: text,
           dateKey: selectedDateKey,
+          turnId: turn.id,
         }),
       });
+      if (res.status === 401) {
+        router.replace("/login?returnTo=/sparky");
+        return;
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as { error?: string }).error || "Request failed.");
       const next = Array.isArray(data.messages) ? data.messages : [];
       setMessages(next);
+      setInput("");
+      retryTurn.current = null;
       await loadSessions();
-    } catch (e) {
-      console.error(e);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: urdu ? "خرابی واقع ہوئی۔ دوبارہ کوشش کریں۔" : "Something went wrong. Please try again.",
-        },
-      ]);
+    } catch (error) {
+      setSendError(urdu ? "پیغام مکمل نہیں ہوا۔ دوبارہ بھیجیں۔" :
+        error instanceof Error ? error.message : "The message could not be sent. Try again.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const retryTranslation = async (turnId?: string) => {
+    if (!turnId || busy || !token) return;
+    setTranslating(turnId);
+    try {
+      const res = await learnerFetch(`/api/sparky/chat/${encodeURIComponent(turnId)}/localize`,
+        { sessionToken: token }, { method: "POST" });
+      if (res.status === 401) {
+        router.replace("/login?returnTo=/sparky");
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.messages)) setMessages(data.messages);
+    } catch {
+      // The pending reply remains visible and can be retried.
+    } finally {
+      setTranslating(null);
     }
   };
 
@@ -144,7 +177,7 @@ export default function SparkyPage() {
     );
   }
 
-  if (!isLoggedIn || !user) return null;
+  if (!token) return null;
 
   const todayKey = localDateKey();
 
@@ -160,6 +193,7 @@ export default function SparkyPage() {
               <h2 className="text-xl font-bold text-gray-900 md:text-2xl">{urdu ? "چیٹ تاریخ" : "Chat history"}</h2>
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => {
                   setSelectedDateKey(todayKey);
                   void loadSessions();
@@ -188,6 +222,7 @@ export default function SparkyPage() {
                   <button
                     key={s.dateKey}
                     type="button"
+                    disabled={busy}
                     onClick={() => setSelectedDateKey(s.dateKey)}
                     className={`flex w-full flex-col rounded-xl border px-3 py-3 text-left transition md:px-4 md:py-3.5 ${
                       s.dateKey === selectedDateKey
@@ -261,19 +296,22 @@ export default function SparkyPage() {
             ) : null}
             {messages.map((m, idx) => {
               const mine = (m.role || "").toLowerCase() === "user";
+              const language = normalizeLanguage((mine ? m.sourceLanguage : m.replyLanguage) ?? user?.preferredLanguage);
+              const urduMessage = language === "urdu";
               return (
                 <div
                   key={`${idx}-${m.at ?? ""}-${m.role}`}
                   className={`flex ${mine ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[92%] rounded-2xl border px-4 py-3 leading-relaxed sm:max-w-[85%] md:px-5 md:py-4 ${
+                    dir={mine ? "auto" : urduMessage ? "rtl" : "ltr"}
+                    className={`max-w-[92%] rounded-2xl border px-4 py-3 leading-relaxed sm:max-w-[85%] md:px-5 md:py-4 ${urduMessage ? "urdu-text" : ""} ${
                       mine
                         ? "border-[#7a736f] bg-[#968e8a] text-white md:text-lg"
                         : "border-[#c3bebb]/45 bg-white text-gray-900 prose prose-lg max-w-none md:text-lg [&_p]:my-2 [&_li]:my-1"
                     }`}
                   >
-                    {!urdu ? (
+                    {language === "english" && !m.translationPending ? (
                       <div className={`mb-2 flex ${mine ? "justify-start" : "justify-end"}`}>
                         <SpeakButton
                           text={m.content}
@@ -284,8 +322,35 @@ export default function SparkyPage() {
                         />
                       </div>
                     ) : null}
-                    {!mine ? (
-                      <ReactMarkdown>{m.content}</ReactMarkdown>
+                    {m.translationPending ? (
+                      <TranslationRetry language={language} busy={translating === m.turnId} disabled={busy}
+                        onRetry={() => void retryTranslation(m.turnId)} />
+                    ) : !mine ? (
+                      <>
+                        <ReactMarkdown>{m.content}</ReactMarkdown>
+                        {m.resources && m.resources.length > 0 && (
+                          <ol aria-label={urduMessage ? "تجویز کردہ وسائل" : language === "roman_urdu" ?
+                            "Tajweez karda zarae" : "Recommended resources"} className="list-decimal ps-5">
+                            {m.resources.map((resource) => (
+                              <li key={resource.url}>
+                                <a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title}</a>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        {m.contextStatus?.resources === "unavailable" && (
+                          <p className="text-sm text-gray-600">
+                            {urduMessage ? "وسائل کی تلاش دستیاب نہیں تھی۔" : language === "roman_urdu" ?
+                              "Wasail ki talash dastiyab nahin thi." : "Resource search was unavailable."}
+                          </p>
+                        )}
+                        {m.contextStatus?.memory === "unavailable" && (
+                          <p className="text-sm text-gray-600">
+                            {urduMessage ? "سیکھنے کی سابقہ معلومات دستیاب نہیں تھیں۔" : language === "roman_urdu" ?
+                              "Seekhne ki pichhli maloomat dastiyab nahin thi." : "Learner memory was unavailable."}
+                          </p>
+                        )}
+                      </>
                     ) : (
                       <p className="whitespace-pre-wrap text-base md:text-lg">{m.content}</p>
                     )}
@@ -303,6 +368,7 @@ export default function SparkyPage() {
           </div>
 
           <footer className="border-t border-[#c3bebb]/30 bg-white p-4 sm:p-6">
+            {sendError && <p role="alert" className="mb-3 text-sm text-red-700">{sendError}</p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <textarea
                 className="min-h-[56px] flex-1 resize-none rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base outline-none transition focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:min-h-[60px] md:px-5 md:py-3.5 md:text-lg"
@@ -315,13 +381,13 @@ export default function SparkyPage() {
                     void send();
                   }
                 }}
-                disabled={sending}
+                disabled={busy}
                 rows={2}
               />
               <button
                 type="button"
                 onClick={() => void send()}
-                disabled={sending || !input.trim()}
+                disabled={busy || !input.trim()}
                 className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#968e8a] px-6 py-3.5 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#c3bebb] disabled:text-gray-600 md:px-8 md:text-lg"
               >
                 {urdu ? "بھیجیں" : "Send"}

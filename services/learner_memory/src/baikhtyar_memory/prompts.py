@@ -20,8 +20,9 @@ fields to the profile. The complete profile has exactly these six fields:
 preferred_language, explanation_style, experience, learning_goals, reported_difficulties,
 reported_progress. Include ALL SIX fields on initial extraction, even if some are unknown.
 Before returning, check every explicit personal statement against all six fields:
-- preferred_language: explicit requested reply language, canonical english/urdu/roman_urdu;
-  unknown when never requested. Merely writing in a language is not a preference.
+- preferred_language: ongoing requested reply language, canonical english/urdu/roman_urdu;
+  unknown when never requested. Preserve it when the learner requests a language for one answer
+  or merely writes in that language.
 - explanation_style: explicit communication preference, or empty string if unknown.
 - experience: explicit training/job background, or empty string if unknown.
 - learning_goals: all current explicit learner goals, [] if none. Replace a goal explicitly

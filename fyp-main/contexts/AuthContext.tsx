@@ -14,6 +14,7 @@ import {
 export type AuthUser = {
   name?: string;
   email: string;
+  sessionToken?: string;
   firstName?: string;
   lastName?: string;
   [key: string]: unknown;

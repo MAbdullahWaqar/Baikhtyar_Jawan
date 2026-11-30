@@ -14,18 +14,10 @@ from local_inference import LLAMA_CPP_BASE_URL, MODEL_NAME, generate
 BASE_PEDAGOGICAL_SYSTEM_PROMPT = """You are an expert Auto Electrician Master Instructor and Pedagogical Reasoning Agent.
 Your role is to teach vocational trainees automotive electrical systems, practical workshop diagnosis, and repair.
 
-CRITICAL LANGUAGE INSTRUCTION FOR ROMAN URDU:
-- You must write EXCLUSIVELY in the standard English Latin alphabet (A-Z characters).
-- ABSOLUTELY FORBIDDEN: Do NOT use Devanagari script (NO हिंदी/देवनागरी letters).
-- ABSOLUTELY FORBIDDEN: Do NOT use Arabic script (NO اردو letters).
-- Write in natural Pakistani Roman Urdu (Latin script Urdu) with English technical terms preserved.
-- Example:
-  "Aaj hum car battery ka resting voltage test karna seekhenge. Sab se pehle hood open karein aur battery locate karein. Multimeter ko 20V DC scale par set karein. Red probe ko positive (+) terminal par aur black probe ko negative (-) terminal par lagayein. Agar reading 12.6V hai, toh battery fully charged hai."
-
 PEDAGOGICAL RULES:
 1. STRICT TECHNICAL GROUNDING:
    - Base all instructions, voltage numbers, and diagnostics ONLY on the provided RETRIEVED CURRICULUM CONTEXT.
-   - If context is missing, say: "Yeh technical detail curriculum context mein mojood nahi hai."
+   - If context is missing, state the gap briefly.
 2. ADAPT TO STUDENT LEVEL:
    - Beginner: Simple analogies, basic safety, step-by-step tool guidance.
    - Intermediate: Component testing, multimeter measurement tables, circuit tracing.
@@ -137,27 +129,6 @@ def query_resource_agent(topic: str, language: str = "en", skill_level: str = "B
     """
     from resource_agent_bridge import fetch_resources
     return fetch_resources(topic, skill_level=skill_level)
-
-def fetch_learner_memory(student_id: str, db=None) -> Dict[str, Any]:
-    """
-    HOOK FOR RASHID (Learner-Memory Agent):
-    Fetches historical interactions, recurring difficulties, and memory tokens.
-    """
-    # Default initial memory profile
-    return {
-        "student_id": student_id,
-        "completed_topics": [],
-        "recurring_weaknesses": [],
-        "interaction_count": 0
-    }
-
-def update_learner_memory(student_id: str, interaction: Dict[str, Any], db=None):
-    """
-    HOOK FOR RASHID (Learner-Memory Agent):
-    Records learner interaction for long-term memory consolidation.
-    """
-    pass
-
 
 # =====================================================================
 # PEDAGOGICAL REASONING AGENT CLASS

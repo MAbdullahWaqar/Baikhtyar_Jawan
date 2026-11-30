@@ -1,25 +1,33 @@
 import os
 import json
 import random
-import traceback
 from pathlib import Path
 from typing import Tuple, Any
 from datetime import datetime, timezone
 UTC = timezone.utc
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo import ASCENDING
+from pymongo.errors import DuplicateKeyError
 from dotenv import load_dotenv
 import bcrypt
 import re
+from uuid import uuid4
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _BACKEND_DIR.parent
 load_dotenv(_BACKEND_DIR / ".env")
+from language_layer import (
+  Language, LanguageLayerError, has_arabic_letters, localize_reply, localize_texts,
+  normalize_input, normalize_inputs, reply_language,
+)
+from learner_session import issue_session, learner_key, signed_in_user
 from local_inference import LLAMA_CPP_BASE_URL
+from tutor_archive import TutorArchive
+from tutor_history import day_messages, english_day_context, session_summaries
+from tutor_memory import configured as memory_configured, tutor_memory
 
 # Availability is established per request, not gated by a hosted-provider API key.
 LLM_AVAILABLE = bool(LLAMA_CPP_BASE_URL)
@@ -59,6 +67,8 @@ mongo_client = MongoClient(MONGO_URI)
 db = mongo_client[MONGO_DB]
 users: Collection = db["users"]
 quiz_submissions: Collection = db["quiz_submissions"]
+assessment_feedback: Collection = db["assessment_feedback"]
+assessment_feedback.create_index("createdAt", expireAfterSeconds=86400)
 personalized_content: Collection = db["personalized_content"]
 user_subtopics: Collection = db["user_subtopics"]
 
@@ -77,6 +87,10 @@ sparky_sessions.create_index(
   unique=True,
   name="uniq_sparky_user_day",
 )
+sparky_turns: Collection = db["sparky_turns"]
+sparky_turns.create_index([("learnerId", ASCENDING), ("dateKey", -1), ("createdAt", -1), ("_id", -1)])
+sparky_turns.create_index([("memory.status", ASCENDING), ("createdAt", ASCENDING)])
+tutor_archive = TutorArchive(sparky_turns)
 
 LEVEL_QUIZ_MIX_ASSESS = {
   "easy": {"Easy": 4, "Intermediate": 1},
@@ -97,6 +111,16 @@ def _wanted_content_language(user: dict | None) -> str:
   if pl in ["roman_urdu", "roman", "roman urdu"]:
     return "roman_urdu"
   return "ur" if pl in ["urdu", "ur"] else "en"
+
+
+def _learner_language(user: dict | None) -> Language:
+  preference = None
+  if user and memory_configured():
+    try:
+      preference = tutor_memory().profile(learner_key(user)).preferred_language
+    except Exception as exc:
+      print(f"[Language] Memory preference unavailable ({type(exc).__name__})")
+  return reply_language(preference, _wanted_content_language(user))
 
 
 def _infer_content_language_from_text(body: str | None) -> str | None:
@@ -134,7 +158,7 @@ def _effective_stored_content_language(doc: dict | None) -> str:
   if not doc:
     return "en"
   explicit = doc.get("contentLanguage")
-  if explicit in ("ur", "en"):
+  if explicit in ("ur", "en", "urdu", "english", "roman_urdu"):
     return explicit
   body = doc.get("content") or ""
   return _infer_content_language_from_text(body) or "en"
@@ -142,7 +166,7 @@ def _effective_stored_content_language(doc: dict | None) -> str:
 
 def _maybe_backfill_content_language(doc: dict | None) -> None:
   """Persist inferred language once for legacy documents (missing contentLanguage)."""
-  if not doc or doc.get("contentLanguage") in ("ur", "en"):
+  if not doc or doc.get("contentLanguage") in ("ur", "en", "urdu", "english", "roman_urdu"):
     return
   inferred = _infer_content_language_from_text(doc.get("content") or "")
   if inferred not in ("ur", "en") or not doc.get("_id"):
@@ -349,7 +373,7 @@ def login():
   if not verify_password(password, user["passwordHash"]):
     return jsonify({"error": "Invalid email or password."}), 401
 
-  if preferred_language in {"english", "urdu"}:
+  if preferred_language in {"english", "urdu", "roman_urdu"}:
     users.update_one({"_id": user["_id"]}, {"$set": {"preferredLanguage": preferred_language}})
     user["preferredLanguage"] = preferred_language
 
@@ -360,6 +384,7 @@ def login():
         "message": "Login successful.",
         "user": {
           "userId": user.get("userId", ""),
+          "sessionToken": issue_session(user),
           "firstName": user.get("firstName", ""),
           "lastName": user.get("lastName", ""),
           "email": user["email"],
@@ -468,25 +493,24 @@ def update_progress():
 
 @app.route("/api/user/language", methods=["POST"])
 def set_language():
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to change your language."}), 401
   body = request.get_json(silent=True) or {}
-  user_id = body.get("userId", "").strip()
-  email = normalize_email(body.get("email", ""))
   preferred_language = (body.get("preferredLanguage") or "").strip().lower()
-  if preferred_language not in {"english", "urdu"}:
-    return jsonify({"error": "preferredLanguage must be 'english' or 'urdu'."}), 400
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
-  query = {"userId": user_id} if user_id else {"email": email}
-  result = users.update_one(query, {"$set": {"preferredLanguage": preferred_language}})
+  if preferred_language not in {"english", "urdu", "roman_urdu"}:
+    return jsonify({"error": "Choose English, Urdu, or Roman Urdu."}), 400
+  result = users.update_one({"_id": user["_id"]}, {"$set": {"preferredLanguage": preferred_language}})
   if result.matched_count == 0:
     return jsonify({"error": "User not found."}), 404
   return jsonify({"preferredLanguage": preferred_language}), 200
 
 @app.route("/api/user/subtopic/status", methods=["POST"])
 def upsert_subtopic_status():
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to save your lesson progress."}), 401
   body = request.get_json(silent=True) or {}
-  user_id = body.get("userId", "").strip()
-  email = normalize_email(body.get("email", ""))
   course = body.get("course", "").strip()
   topic = body.get("topic", "").strip()
   subtopic_name = body.get("subtopicName", "").strip()
@@ -496,8 +520,6 @@ def upsert_subtopic_status():
   force_content_overwrite = bool(body.get("forceContentOverwrite", False))
   force_quiz_overwrite = bool(body.get("forceQuizOverwrite", False))
 
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
   if not course or course not in VALID_COURSES:
     return jsonify({"error": "Valid course is required."}), 400
   if not subtopic_name:
@@ -507,11 +529,7 @@ def upsert_subtopic_status():
   if quiz is not None and not isinstance(quiz, dict):
     return jsonify({"error": "quiz must be an object when provided."}), 400
 
-  user_query = {"userId": user_id} if user_id else {"email": email}
-  user = users.find_one(user_query)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
-
+  user_query = {"_id": user["_id"]}
   resolved_user_id = user.get("userId") or user.get("email")
   if not resolved_user_id:
     return jsonify({"error": "User identifier missing."}), 500
@@ -522,6 +540,7 @@ def upsert_subtopic_status():
 
   existing_content = (existing or {}).get("content") or ""
   has_existing_content = isinstance(existing_content, str) and bool(existing_content.strip())
+  has_english_content = bool((existing or {}).get("englishContent"))
   has_existing_quiz = isinstance((existing or {}).get("quiz"), dict) and bool((existing or {}).get("quiz"))
 
   set_fields = {
@@ -533,7 +552,9 @@ def upsert_subtopic_status():
   # Content update policy:
   # - do not overwrite existing content unless forceContentOverwrite=true
   # - set contentGenerated in $set only (never in $setOnInsert) to avoid conflicts
-  if isinstance(content, str) and content.strip():
+  if has_english_content:
+    set_fields["contentGenerated"] = True
+  elif isinstance(content, str) and content.strip():
     if (not has_existing_content) or force_content_overwrite:
       set_fields["content"] = content
       set_fields["contentGenerated"] = True
@@ -736,46 +757,50 @@ def _fallback_quiz_judge(items: list[dict]) -> list[dict]:
 
   return results
 
-def _run_quiz_judge(questions: list, user_answers: list) -> tuple[list, str | None]:
-  """Call llama.cpp to judge each QA; return (results, level_context)."""
-  if not questions or len(user_answers) != len(questions):
-    print("[Judge] Skipped: question/answer count mismatch or empty.")
-    return [], None
+def _judge_english_quiz(items: list[dict], *, from_catalog: bool = False) -> tuple[list[dict], list[dict], str | None, bool]:
+  english_items = [{
+    "question": item.get("question") or "",
+    "modelAnswer": item.get("modelAnswer") or "",
+    "userAnswer": item.get("userAnswer") or "",
+    "difficulty": item.get("difficulty") or "Easy",
+    "knowledgeDimension": item.get("knowledgeDimension") or "Factual",
+  } for item in items]
+  fields = [(item, key) for item in english_items for key in ("question", "modelAnswer", "userAnswer")
+            if key == "userAnswer" or not from_catalog or has_arabic_letters(item[key])]
+  normalized = normalize_inputs([item[key] for item, key in fields])
+  for (item, key), text in zip(fields, normalized):
+    item[key] = text.english_text if text else ""
 
-  items = []
-  for i, q in enumerate(questions):
-    items.append({
-      "question": q.get("question") or q.get("Question", ""),
-      "modelAnswer": q.get("answer") or q.get("Answer", ""),
-      "userAnswer": user_answers[i] if i < len(user_answers) else "",
-      "difficulty": q.get("difficulty") or q.get("Difficulty", "Easy"),
-      "knowledgeDimension": q.get("knowledgeDimension") or q.get("KnowledgeDimension", "Factual"),
-    })
+  if LLM_AVAILABLE:
+    try:
+      from llm_service import judge_quiz
+      results, level_context = judge_quiz(english_items)
+      if len(results) != len(items):
+        raise ValueError("Incorrect number of quiz results.")
+      return english_items, results, level_context, False
+    except Exception as exc:
+      _mark_llm_unavailable(exc)
+  return english_items, _fallback_quiz_judge(english_items), None, True
 
-  if not LLM_AVAILABLE:
-    print("[Judge] llama.cpp not configured; using deterministic fallback judge.")
-    return _fallback_quiz_judge(items), None
 
+def _quiz_feedback(english_results: list[dict], language: Language) -> tuple[list[dict], bool]:
   try:
-    from llm_service import judge_quiz, builder_fix_judge_format
-    with ThreadPoolExecutor(max_workers=1) as executor:
-      future = executor.submit(judge_quiz, items)
-      try:
-        results, level_context = future.result(timeout=90)
-      except FuturesTimeoutError:
-        print("[Judge] llama.cpp timed out; using local fallback judge.")
-        return _fallback_quiz_judge(items), None
-    if len(results) != len(items) or not all(isinstance(r.get("marks"), (int, float)) for r in results):
-      print(f"[Judge] Malformed output ({len(results)} vs {len(items)}), running builder fix...")
-      results = builder_fix_judge_format(str(results), len(items))
-    print(f"[Judge] Success: {len(results)} results, levelContext={level_context}")
-    return results, level_context
-  except Exception as e:
-    _mark_llm_unavailable(e)
-    print(f"[Judge] ERROR (falling back to local grading): {e}")
-    traceback.print_exc()
-    fallback = _fallback_quiz_judge(items)
-    return fallback, None
+    suggestions = localize_texts([item["suggestion"] for item in english_results], language)
+  except LanguageLayerError:
+    return _marks_only(english_results), True
+  return [{**item, "suggestion": suggestion} for item, suggestion in zip(english_results, suggestions)], False
+
+
+def _marks_only(results: list[dict]) -> list[dict]:
+  return [{"marks": item["marks"], "suggestion": ""} for item in results]
+
+
+def _quiz_items_valid(items) -> bool:
+  return isinstance(items, list) and bool(items) and all(
+    isinstance(item, dict) and all(isinstance(item.get(key, ""), str) for key in ("question", "modelAnswer", "userAnswer"))
+    for item in items
+  )
+
 
 def _normalize_level(level: str | None) -> str:
   lv = (level or "").strip().lower()
@@ -823,48 +848,9 @@ def _local_personalize_content(
   user_level: str,
   previous_quiz_feedback: str,
   last_topic_recap: str,
-  output_language: str = "en",
 ) -> str:
-  """
-  Deterministic fallback personalization when llama.cpp is unavailable or blocked.
-  Ensures output is visibly adapted (not just raw base content).
-  """
+  """Adapt the English course material when inference is unavailable."""
   level = _normalize_level(user_level)
-  lang = (output_language or "en").strip().lower()
-  if lang == "ur":
-    heading = {
-      "easy": "ذاتی نوٹس (آسان سطح)",
-      "intermediate": "ذاتی نوٹس (درمیانی سطح)",
-      "advanced": "ذاتی نوٹس (اعلیٰ سطح)",
-    }.get(level, "ذاتی نوٹس")
-    focus = {
-      "easy": "بنیادی اصطلاحات، حفاظتی چیک اور قدم بہ قدم مشق پر توجہ دیں۔",
-      "intermediate": "تشخیص کے مراحل، وجہ و اثر اور عملی تعبیر پر زور دیں۔",
-      "advanced": "گہرا تجزیہ، بہترین انتخاب اور پیشہ ورانہ مرمت کے فیصلے پر زور دیں۔",
-    }.get(level, "")
-    recap = (last_topic_recap or "").strip()
-    weak_area = (previous_quiz_feedback or "").strip()
-    recap_line = f"- پچھلے سبق کا خلاصہ: {recap}" if recap else "- پچھلے سبق کا خلاصہ: دستیاب نہیں۔"
-    weak_line = (
-      f"- کمزور پہلوؤں پر دوبارہ کام: {weak_area}"
-      if weak_area
-      else "- کمزور پہلوؤں پر دوبارہ کام: عمومی دہرائی اور عملی سمجھ۔"
-    )
-    return (
-      f"## {heading}\n\n"
-      f"### موضوع: {topic_name}\n\n"
-      f"### ذاتی تعلیم کا مرکز\n"
-      f"{focus}\n\n"
-      f"### سیکھنے کا سیاق\n"
-      f"{recap_line}\n"
-      f"{weak_line}\n\n"
-      f"### ذاتی سبق\n"
-      f"{(base_content or '').strip()}\n\n"
-      f"### مشق کی رہنمائی\n"
-      f"- پہلے اس سبق کو جلدی دوبارہ پڑھیں، پھر اپنے الفاظ میں سمجھائیں۔\n"
-      f"- ایک عملی منظرنامہ حل کریں اور جہاں الجھن ہو وہاں نوٹ کریں۔\n"
-      f"- مشق کے بعد کمزور پہلوؤں کے نوٹس دوبارہ دیکھیں تاکہ یاد رہے۔\n"
-    ).strip()
 
   heading = {
     "easy": "Beginner-Friendly Personalized Notes",
@@ -898,25 +884,24 @@ def _local_personalize_content(
     f"- Revisit the weak area notes after practice for retention.\n"
   ).strip()
 
-def _append_reference_resource_section(content: str, resources: list[dict], output_language: str = "en") -> str:
+_REFERENCE_COPY = {
+  "english": ("Personalized Recommendation Resources", "Recommended resources for this lesson.",
+              "Recommended resource", "No external resources were available."),
+  "urdu": ("ذاتی تجویز کردہ وسائل", "اس سبق کے لیے تجویز کردہ وسائل۔",
+           "تجویز کردہ وسیلہ", "کوئی بیرونی وسیلہ دستیاب نہیں تھا۔"),
+  "roman_urdu": ("Tajweez Karda Taleemi Zarae", "Is sabaq ke liye tajweez karda zarae.",
+                 "Tajweez karda zariya", "Koi baironi zariya dastiyab nahin tha."),
+}
+
+
+def _append_reference_resource_section(content: str, resources: list[dict], language: Language) -> str:
   """
   Append a compact reference/resource box at the end of generated content.
   The resources are selected via embedding similarity (cosine-style semantic retrieval).
   """
   base = (content or "").rstrip()
-  lang = (output_language or "en").strip().lower()
-  if lang == "ur":
-    marker = "### ذاتی تجویز کردہ وسائل"
-    intro = "یہ وسائل آپ کے موجودہ سبق اور سیکھنے کے خلا کی بنیاد پر تجویز کیے گئے ہیں (سیمینٹک مماثلت)۔"
-    suffix = "اس سب ٹاپک کو مضبوط بنانے کے لیے ایک مفید حوالہ۔"
-    no_refs = "- [اس سبق کو دوبارہ دیکھیں](#) - کوئی بیرونی حوالہ دستیاب نہیں تھا؛ اوپر والے ذاتی نوٹس دوبارہ پڑھیں۔"
-    default_label = "تجویز کردہ وسیلہ"
-  else:
-    marker = "### Personalized Recommendation Resources"
-    intro = "These resources are recommended based on your current lesson and learning gaps using cosine-similarity semantic matching."
-    suffix = "A focused reference to strengthen this subtopic."
-    no_refs = "- [Review this lesson again](#) - No external references were available, so revise the personalized notes above."
-    default_label = "Recommended resource"
+  heading, intro, default_label, no_refs = _REFERENCE_COPY[language]
+  marker = f"### {heading}"
   if marker in base:
     return base
   lines = [marker, intro]
@@ -926,7 +911,7 @@ def _append_reference_resource_section(content: str, resources: list[dict], outp
     if not url:
       continue
     label = topic if topic else f"{default_label} {i}"
-    lines.append(f"- [{label}]({url}) - {suffix}")
+    lines.append(f"- [{label}]({url})")
 
   # Fall back gracefully when no URLs are available.
   if len(lines) <= 2:
@@ -977,100 +962,90 @@ def _merge_resources(*sources: list[dict], top_k: int = 5) -> list[dict]:
 
 @app.route("/api/quiz/judge", methods=["POST"])
 def quiz_judge():
-  """Standalone judge endpoint: body { items: [{ question, modelAnswer, userAnswer, difficulty, knowledgeDimension }] }."""
+  """Grade an assessment in English and return feedback in the learner profile language."""
   body = request.get_json(silent=True) or {}
-  items = body.get("items", [])
-  if not items:
-    return jsonify({"error": "items array required."}), 400
-  if not LLM_AVAILABLE:
-    normalized_items = []
-    for item in items:
-      normalized_items.append({
-        "question": item.get("question") or "",
-        "modelAnswer": item.get("modelAnswer") or "",
-        "userAnswer": item.get("userAnswer") or "",
-        "difficulty": item.get("difficulty") or "Easy",
-        "knowledgeDimension": item.get("knowledgeDimension") or "Factual",
-      })
-    return jsonify({
-      "results": _fallback_quiz_judge(normalized_items),
-      "levelContext": None,
-      "judgeFallback": True,
-      "message": "llama.cpp not configured; used local judge fallback."
-    }), 200
-
+  items = body.get("items")
+  if not _quiz_items_valid(items):
+    return jsonify({"error": "items must contain questions and text answers."}), 400
+  user = signed_in_user(users)
+  if not user and request.headers.get("Authorization"):
+    return jsonify({"error": "Sign in again to grade the assessment."}), 401
   try:
-    from llm_service import judge_quiz, builder_fix_judge_format
-    with ThreadPoolExecutor(max_workers=1) as executor:
-      future = executor.submit(judge_quiz, items)
-      try:
-        results, level_context = future.result(timeout=60)
-      except FuturesTimeoutError:
-        normalized_items = []
-        for item in items:
-          normalized_items.append({
-            "question": item.get("question") or "",
-            "modelAnswer": item.get("modelAnswer") or "",
-            "userAnswer": item.get("userAnswer") or "",
-            "difficulty": item.get("difficulty") or "Easy",
-            "knowledgeDimension": item.get("knowledgeDimension") or "Factual",
-          })
-        return jsonify({
-          "results": _fallback_quiz_judge(normalized_items),
-          "levelContext": None,
-          "judgeFallback": True,
-          "message": "llama.cpp timed out after 60 seconds; used local judge fallback."
-        }), 200
-    if len(results) != len(items):
-      results = builder_fix_judge_format(str(results), len(items))
-    return jsonify({"results": results, "levelContext": level_context}), 200
-  except Exception as e:
-    _mark_llm_unavailable(e)
-    # Graceful deterministic fallback for local inference failures.
-    print(f"[Judge Endpoint] ERROR (using local fallback): {e}")
-    traceback.print_exc()
-    normalized_items = []
-    for item in items:
-      normalized_items.append({
-        "question": item.get("question") or "",
-        "modelAnswer": item.get("modelAnswer") or "",
-        "userAnswer": item.get("userAnswer") or "",
-        "difficulty": item.get("difficulty") or "Easy",
-        "knowledgeDimension": item.get("knowledgeDimension") or "Factual",
-      })
-    fallback_results = _fallback_quiz_judge(normalized_items)
-    return jsonify({
-      "results": fallback_results,
-      "levelContext": None,
-      "judgeFallback": True,
-      "message": "llama.cpp unavailable; used local judge fallback."
-    }), 200
+    _, english_results, level_context, fallback = _judge_english_quiz(items)
+  except LanguageLayerError:
+    return jsonify({"error": "Answer language processing is temporarily unavailable. Try again."}), 503
+  language = _learner_language(user)
+  results, pending = _quiz_feedback(english_results, language)
+  feedback_id = None
+  if pending and user:
+    feedback_id = uuid4().hex
+    assessment_feedback.insert_one({
+      "_id": feedback_id, "learnerId": learner_key(user), "englishResults": english_results,
+      "replyLanguage": language, "createdAt": datetime.now(UTC),
+    })
+  return jsonify({
+    "results": results,
+    "levelContext": level_context if language == "english" else None,
+    "judgeFallback": fallback,
+    "replyLanguage": language,
+    "translationPending": pending,
+    "feedbackId": feedback_id,
+  }), 200
+
+
+@app.route("/api/quiz/judge/<feedback_id>/localize", methods=["POST"])
+def localize_assessment_feedback(feedback_id):
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to retry feedback translation."}), 401
+  key = {"_id": feedback_id, "learnerId": learner_key(user)}
+  saved = assessment_feedback.find_one(key)
+  if not saved:
+    return jsonify({"error": "Assessment feedback was not found."}), 404
+  language = saved["replyLanguage"]
+  if "results" in saved:
+    results, pending = saved["results"], False
+  else:
+    results, pending = _quiz_feedback(saved["englishResults"], language)
+    if not pending:
+      assessment_feedback.update_one({**key, "results": {"$exists": False}}, {"$set": {"results": results}})
+      results = assessment_feedback.find_one(key)["results"]
+  return jsonify({"results": results, "replyLanguage": language, "translationPending": pending}), 200
+
 
 @app.route("/api/quiz/submit", methods=["POST"])
 def quiz_submit():
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to submit a quiz."}), 401
   body = request.get_json(silent=True) or {}
-  email = normalize_email(body.get("email", ""))
-  user_id = body.get("userId", "").strip()
-  subtopic_name = body.get("subtopicName", "").strip()
-  course = body.get("course", "").strip()
-  questions = body.get("questions", [])
-  user_answers = body.get("userAnswers", [])
+  subtopic_name = (body.get("subtopicName") or "").strip()
+  course = (body.get("course") or "").strip()
+  questions = body.get("questions")
+  user_answers = body.get("userAnswers")
 
-  if not email and not user_id:
-    return jsonify({"error": "email or userId is required."}), 400
   if not subtopic_name:
     return jsonify({"error": "subtopicName is required."}), 400
-  if not course or course not in VALID_COURSES:
+  if course not in VALID_COURSES:
     return jsonify({"error": "Valid course is required."}), 400
-  if not questions or not user_answers:
-    return jsonify({"error": "questions and userAnswers are required."}), 400
+  if (not isinstance(questions, list) or not all(isinstance(q, dict) for q in questions)
+      or not isinstance(user_answers, list) or len(questions) != len(user_answers)
+      or not all(isinstance(answer, str) for answer in user_answers)):
+    return jsonify({"error": "Each question must have a corresponding text answer."}), 400
 
-  query = {"userId": user_id} if user_id else {"email": email}
-  user = users.find_one(query)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
-
-  judge_results, level_context = _run_quiz_judge(questions, user_answers)
+  items = [{
+    "question": q.get("question") or q.get("Question", ""),
+    "modelAnswer": q.get("answer") or q.get("Answer", ""),
+    "userAnswer": answer,
+    "difficulty": q.get("difficulty") or q.get("Difficulty", "Easy"),
+    "knowledgeDimension": q.get("knowledgeDimension") or q.get("KnowledgeDimension", "Factual"),
+  } for q, answer in zip(questions, user_answers)]
+  if not _quiz_items_valid(items):
+    return jsonify({"error": "Each question must have a corresponding text answer."}), 400
+  try:
+    english_items, judge_results, level_context, _ = _judge_english_quiz(items, from_catalog=True)
+  except LanguageLayerError:
+    return jsonify({"error": "Answer language processing is temporarily unavailable. Try again."}), 503
   score = round(sum(int(r.get("marks", 0)) for r in judge_results) / max(len(judge_results), 1), 2)
   quiz_percent = round(score * 10.0, 2)
 
@@ -1088,15 +1063,18 @@ def quiz_submit():
   )
   # Single source of truth: persist quiz in user_subtopics
   resolved_user_id = user.get("userId") or user.get("email")
+  key = {"userId": resolved_user_id, "course": course, "subtopic": subtopic_name}
   quiz_payload = {
+    "id": uuid4().hex,
     "questions": questions,
     "userAnswers": user_answers,
-    "judgeResults": judge_results,
+    "englishItems": english_items,
+    "englishJudgeResults": judge_results,
     "score": score,
-    "submittedAt": datetime.utcnow(),
+    "submittedAt": datetime.now(UTC),
   }
   user_subtopics.update_one(
-    {"userId": resolved_user_id, "course": course, "subtopic": subtopic_name},
+    key,
     {
       "$set": {
         "topic": body.get("topic", "").strip(),
@@ -1114,17 +1092,14 @@ def quiz_submit():
   )
 
   # Keep user profile lightweight metadata only
-  summary_for_next = level_context or (
-    "Quiz completed for " + subtopic_name + "."
-    + (" Weak areas: " + level_context if level_context else "")
-  )
-  recap_one_line = subtopic_name + ": " + (level_context or "completed.")
+  recap_one_line = "Previous quiz completed. " + (level_context or "")
   users.update_one(
-    query,
+    {"_id": user["_id"]},
     {
       "$set": {
-        "lastTopicJudgeSummary": summary_for_next[:500],
+        "lastTopicJudgeSummary": (level_context or "")[:500],
         "lastTopicRecap": recap_one_line[:300],
+        "lastQuizContextInEnglish": True,
         "lastSubTopicStudied": subtopic_name,
         "currentTopic": subtopic_name,
         "personalizationScore": updated_personalization,
@@ -1134,9 +1109,10 @@ def quiz_submit():
     },
   )
 
+  language = _learner_language(user)
   return jsonify({
     "message": "Quiz submitted successfully.",
-    "judgeResults": judge_results,
+    **_saved_quiz_feedback(key, quiz_payload, language, retranslate=True),
     "score": score,
     "quizPercent": quiz_percent,
     "scoreDelta": delta,
@@ -1145,303 +1121,240 @@ def quiz_submit():
     "levelChanged": level_changed,
   }), 201
 
-@app.route("/api/quiz/status", methods=["POST"])
-def quiz_status():
-  body = request.get_json(silent=True) or {}
-  email = normalize_email(body.get("email", ""))
-  user_id = body.get("userId", "").strip()
-  subtopic_name = body.get("subtopicName", "").strip()
-  course = body.get("course", "").strip()
+def _saved_quiz_feedback(key: dict, quiz: dict, language: Language, *, retranslate: bool = False) -> dict:
+  english_results = quiz.get("englishJudgeResults")
+  results = quiz.get("judgeResults") or []
+  pending = False
+  if english_results and quiz.get("replyLanguage") != language:
+    if retranslate:
+      results, pending = _quiz_feedback(english_results, language)
+      if not pending:
+        user_subtopics.update_one(
+          {**key, "quiz.id": quiz["id"]},
+          {"$set": {"quiz.judgeResults": results, "quiz.replyLanguage": language}},
+        )
+    else:
+      results, pending = _marks_only(english_results), True
+  return {"judgeResults": results, "replyLanguage": language, "translationPending": pending}
 
-  if not email and not user_id:
-    return jsonify({"error": "email or userId is required."}), 400
-  if not subtopic_name:
-    return jsonify({"error": "subtopicName is required."}), 400
-  if not course or course not in VALID_COURSES:
-    return jsonify({"error": "Valid course is required."}), 400
 
-  user_query = {"userId": user_id} if user_id else {"email": email}
-  user = users.find_one(user_query)
-  if not user:
-    return jsonify({"attempted": False}), 200
-  resolved_user_id = user.get("userId") or user.get("email")
-  record = user_subtopics.find_one({"userId": resolved_user_id, "course": course, "subtopic": subtopic_name})
-  if not record or not isinstance(record.get("quiz"), dict) or not record.get("quiz"):
-    return jsonify({"attempted": False}), 200
-
-  quiz = record.get("quiz") or {}
-  sub = {
+def _quiz_summary(quiz: dict) -> dict:
+  return {
     "questions": quiz.get("questions", []),
     "userAnswers": quiz.get("userAnswers", []),
-    "judgeResults": quiz.get("judgeResults", []),
     "score": quiz.get("score"),
     "submittedAt": quiz.get("submittedAt").isoformat() if quiz.get("submittedAt") else None,
   }
-  return jsonify({"attempted": True, "submission": sub}), 200
 
-@app.route("/api/personalize/content", methods=["POST"])
-def personalize_content():
-  """Personalize content for user level and context. Body: userId?, email?, subtopicName, course, userLevel, baseContent, quizQAs, previousQuizFeedback?, lastTopicRecap?.
-  Caches result in MongoDB per user + course + subtopic so we don't regenerate on every visit."""
+
+@app.route("/api/quiz/status", methods=["POST"])
+def quiz_status():
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to access your quiz."}), 401
   body = request.get_json(silent=True) or {}
   subtopic_name = (body.get("subtopicName") or "").strip()
   course = (body.get("course") or "").strip()
-  user_level = (body.get("userLevel") or "easy").strip().lower()
-  base_content = body.get("baseContent") or ""
-  quiz_qas = body.get("quizQAs") or []
-  previous_quiz_feedback = body.get("previousQuizFeedback") or ""
-  last_topic_recap = body.get("lastTopicRecap") or ""
+  if not subtopic_name or course not in VALID_COURSES:
+    return jsonify({"error": "A valid course and subtopic are required."}), 400
 
+  key = {"userId": user.get("userId") or user.get("email"), "course": course, "subtopic": subtopic_name}
+  record = user_subtopics.find_one(key, {"quiz": 1})
+  quiz = (record or {}).get("quiz")
+  if not isinstance(quiz, dict) or not quiz:
+    return jsonify({"attempted": False}), 200
+  return jsonify({"attempted": True, "submission": {
+    **_quiz_summary(quiz),
+    **_saved_quiz_feedback(key, quiz, _learner_language(user), retranslate=body.get("localize") is True),
+  }}), 200
+
+
+def _lesson_display(doc: dict, language: Language, *, cached: bool) -> dict:
+  resources = doc.get("recommendedResources") or []
+  already_localized = bool(doc.get("content")) and reply_language(_effective_stored_content_language(doc)) == language
+  display = doc["content"] if already_localized else ""
+  if not display:
+    try:
+      display = _append_reference_resource_section(localize_reply(doc["englishContent"], language), resources, language)
+    except LanguageLayerError as exc:
+      print(f"[Personalize] Translation pending ({type(exc).__name__})")
+    else:
+      user_subtopics.update_one(
+        {"_id": doc["_id"], "englishContent": doc["englishContent"]},
+        {"$set": {"content": display, "contentLanguage": language}},
+      )
+  return {
+    "content": display,
+    "recommendedResources": resources,
+    "studied": bool(doc.get("studied")),
+    "contentGenerated": bool(display),
+    "cached": cached,
+    "replyLanguage": language,
+    "translationPending": not display,
+    "personalizationFallback": bool(doc.get("personalizationFallback")),
+  }
+
+
+def _previous_lesson_context(user: dict, course: str) -> tuple[str, str]:
+  feedback = user.get("lastTopicJudgeSummary") or ""
+  recap = user.get("lastTopicRecap") or ""
+  if feedback or recap:
+    # Earlier records can predate English quiz grading.
+    if not user.get("lastQuizContextInEnglish"):
+      try:
+        feedback, recap = [item.english_text if item else "" for item in normalize_inputs([feedback, recap])]
+      except LanguageLayerError:
+        feedback, recap = "", ""
+
+  previous = user.get("lastSubTopicStudied")
+  if previous:
+    record = user_subtopics.find_one({
+      "userId": user.get("userId") or user.get("email"), "course": course, "subtopic": previous,
+    }, {"quiz": 1})
+    saved_quiz = (record or {}).get("quiz")
+    quiz = saved_quiz if isinstance(saved_quiz, dict) else {}
+    items = quiz.get("englishItems", [])
+    if quiz and not items:
+      legacy_items = [
+        ((question.get("question") or question.get("Question") or "")[:200], answer[:250])
+        for question, answer in zip(quiz.get("questions", [])[:5], quiz.get("userAnswers", [])[:5])
+        if isinstance(question, dict) and isinstance(answer, str) and answer.strip()
+      ]
+      if legacy_items:
+        try:
+          text = normalize_inputs([part for pair in legacy_items for part in pair])
+          items = [{"question": q.english_text if q else "", "userAnswer": a.english_text}
+                   for q, a in zip(text[::2], text[1::2]) if a]
+        except LanguageLayerError:
+          pass
+    if items:
+      answers = "\n".join(f"{i}. {item['question'][:200]}\n   Learner answer: {item['userAnswer'][:250]}"
+                          for i, item in enumerate(items[:5], 1) if item["userAnswer"].strip())
+      if answers:
+        feedback = (feedback + "\n\nPrevious quiz answers:\n" + answers).strip()
+  return feedback, recap
+
+
+@app.route("/api/personalize/content", methods=["POST"])
+def personalize_content():
+  """Generate English course material once, then deliver it in the learner's language."""
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to personalize lessons."}), 401
+  body = request.get_json(silent=True) or {}
+  subtopic_name = (body.get("subtopicName") or "").strip()
+  course = (body.get("course") or "").strip()
   if not subtopic_name:
     return jsonify({"error": "subtopicName is required."}), 400
-
-  user_id = body.get("userId", "").strip()
-  email = normalize_email(body.get("email", ""))
-
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
-  user_query = {"userId": user_id} if user_id else {"email": email}
-  user = users.find_one(user_query)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
-  resolved_user_id = user.get("userId") or user.get("email")
-  wanted_lang = _wanted_content_language(user)
-  # Source of truth lookup (cache is language-specific)
-  existing = user_subtopics.find_one({"userId": resolved_user_id, "course": course, "subtopic": subtopic_name})
-  _maybe_backfill_content_language(existing)
-  stored_lang = _effective_stored_content_language(existing)
-  if (
-    existing
-    and existing.get("contentGenerated")
-    and existing.get("content")
-    and stored_lang == wanted_lang
+  if course not in VALID_COURSES:
+    return jsonify({"error": "Valid course is required."}), 400
+  key = {"userId": user.get("userId") or user.get("email"), "course": course, "subtopic": subtopic_name}
+  language = _learner_language(user)
+  existing = user_subtopics.find_one(key) or {}
+  if existing.get("englishContent") or (
+    existing.get("contentGenerated") and existing.get("content")
+    and reply_language(_effective_stored_content_language(existing)) == language
   ):
-    print(f"[Personalize] HIT user_subtopics for {course} / {subtopic_name} lang={wanted_lang}")
-    quiz = existing.get("quiz") if isinstance(existing.get("quiz"), dict) else {}
-    recommended_resources = existing.get("recommendedResources") if isinstance(existing.get("recommendedResources"), list) else []
-    enriched_content = _append_reference_resource_section(existing.get("content"), recommended_resources, wanted_lang)
-    return jsonify({
-      "content": enriched_content,
-      "quiz": quiz,
-      "recommendedResources": recommended_resources,
-      "studied": bool(existing.get("studied")),
-      "contentGenerated": True,
-      "cached": True,
-    }), 200
+    return jsonify(_lesson_display(existing, language, cached=True)), 200
 
-  if not base_content:
+  base_content = body.get("baseContent")
+  if not isinstance(base_content, str) or not base_content.strip():
     return jsonify({"error": "baseContent is required when content is not already stored."}), 400
-  # Optional: load previous feedback and last-topic recap from user profile
-  if not previous_quiz_feedback:
-    previous_quiz_feedback = user.get("lastTopicJudgeSummary") or ""
-  if not last_topic_recap:
-    last_topic_recap = user.get("lastTopicRecap") or ""
+  context_overrides = [body.get("previousQuizFeedback", ""), body.get("lastTopicRecap", "")]
+  if not all(isinstance(value, str) for value in context_overrides):
+    return jsonify({"error": "Quiz feedback and topic recap must be text."}), 400
 
-  # Add previous-topic quiz answers context so personalization can connect
-  # new base content with recently attempted concepts.
+  # The course catalogs supply English material. Localized imports must cross the same boundary.
   try:
-    prev_subtopic = (user.get("lastSubTopicStudied") or "").strip()
-    if prev_subtopic:
-      prev_doc = user_subtopics.find_one({"userId": resolved_user_id, "course": course, "subtopic": prev_subtopic})
-      prev_quiz = (prev_doc or {}).get("quiz") if isinstance((prev_doc or {}).get("quiz"), dict) else {}
-      prev_questions = prev_quiz.get("questions", []) if isinstance(prev_quiz.get("questions", []), list) else []
-      prev_answers = prev_quiz.get("userAnswers", []) if isinstance(prev_quiz.get("userAnswers", []), list) else []
-      if prev_questions and prev_answers:
-        lines = []
-        for i, q in enumerate(prev_questions[:5]):
-          q_text = (q or {}).get("question") or (q or {}).get("Question") or ""
-          a_text = prev_answers[i] if i < len(prev_answers) else ""
-          if not q_text and not a_text:
-            continue
-          lines.append(f"{i+1}. Q: {q_text}\n   Student answer: {a_text}")
-        if lines:
-          extra = "Previous topic learner answers for personalization context:\n" + "\n".join(lines)
-          previous_quiz_feedback = ((previous_quiz_feedback + "\n\n" + extra).strip() if previous_quiz_feedback else extra)
-  except Exception as prev_quiz_err:
-    print(f"[Personalize] Previous quiz context enrichment skipped: {prev_quiz_err}")
+    english_topic = normalize_input(subtopic_name).english_text if has_arabic_letters(subtopic_name) else subtopic_name
+    if has_arabic_letters(base_content):
+      base_content = normalize_input(base_content).english_text
+    feedback, recap = _previous_lesson_context(user, course)
+    if any(context_overrides):
+      overrides = normalize_inputs(context_overrides)
+      feedback = overrides[0].english_text if overrides[0] else feedback
+      recap = overrides[1].english_text if overrides[1] else recap
+  except LanguageLayerError:
+    return jsonify({"error": "Lesson language processing is temporarily unavailable. Try again."}), 503
 
-  llm_personalize = None
-  if LLM_AVAILABLE:
-    from llm_service import personalize_content as llm_personalize
+  level = _normalize_level(user.get("level"))
+  rag_chunks = []
+  rag_context = ""
   try:
-    # RAG: query enhancement + hybrid retrieve + rerank
-    enhanced_query = subtopic_name
-    rag_chunks = []
+    from rag_pipeline import enhance_query, retrieve_context
+    rag_chunks = retrieve_context(enhance_query(english_topic, feedback[:500], recap))
+    rag_context = "\n\n".join(f"{chunk.get('topic', '')}\n{chunk.get('text', '')}" for chunk in rag_chunks)
+    if has_arabic_letters(rag_context):
+      rag_context = normalize_input(rag_context).english_text
+  except Exception as exc:
+    print(f"[Personalize] Supplemental retrieval unavailable ({type(exc).__name__})")
     rag_context = ""
+
+  content = ""
+  try:
+    result = get_pedagogical_workflow()["graph"].invoke({
+      "learner_id": learner_key(user),
+      "topic": english_topic,
+      "english_query": english_topic,
+      "skill_level": {"easy": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"}[level],
+      "weaknesses": [feedback] if feedback else [],
+      "prior_context": recap,
+      "base_content": base_content,
+      "allow_resources": False,
+    })
+    content = result.get("lesson_plan") or ""
+  except Exception as exc:
+    print(f"[Personalize] Tutor unavailable ({type(exc).__name__})")
+
+  if not content.strip() and LLM_AVAILABLE:
     try:
-      from rag_pipeline import enhance_query, retrieve_context, recommend_resources_from_content
-      enhanced_query = enhance_query(subtopic_name, previous_quiz_feedback, last_topic_recap)
-      rag_chunks = retrieve_context(enhanced_query)
-      rag_context = "\n\n".join(
-        [f"[{i+1}] topic={c.get('topic','')}, url={c.get('url','')}\n{c.get('text','')}" for i, c in enumerate(rag_chunks)]
-      )
-    except Exception as rag_err:
-      print(f"[RAG] Retrieval disabled/fallback due to error: {rag_err}")
+      from llm_service import personalize_content as personalize_with_model
+      augmented = base_content + ("\n\nSupplementary curriculum passages:\n" + rag_context if rag_context else "")
+      content = personalize_with_model(english_topic, augmented, body.get("quizQAs") or [], level, feedback, recap)
+    except Exception as exc:
+      _mark_llm_unavailable(exc)
 
-    print(f"[Personalize] MISS -> generating for topic='{subtopic_name}', level='{user_level}'")
-    augmented_base = base_content
-    if rag_context:
-      augmented_base = (
-        base_content
-        + "\n\n--- RETRIEVED SUPPLEMENTARY CONTEXT (RAG — enrichment only; must NOT contradict or replace the base lesson above) ---\n"
-        + "Use it to add examples, clarify weak areas, and deepen explanations while staying grounded in the base content.\n\n"
-        + rag_context
-      )
-    if wanted_lang == "ur" and rag_context:
-      augmented_base += (
-        "\n\nThe retrieved context may be in English; extract facts and write the **full** personalized lesson in Urdu (Arabic script) for the learner."
-      )
+  used_fallback = not content.strip() or content.strip() == base_content.strip() or has_arabic_letters(content)
+  if used_fallback:
+    content = _local_personalize_content(english_topic, base_content, level, feedback, recap)
 
-    content = ""
-    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Gemma 4 12B + Unified RAG)
-    try:
-      wf = get_pedagogical_workflow()
-      mapped_level = "Beginner" if user_level in ["easy", "beginner"] else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")
-      state_input = {
-        "student_id": resolved_user_id,
-        "topic": subtopic_name,
-        "query": "",
-        "skill_level": mapped_level,
-        "strengths": user.get("strengths", ["General electrical principles"]),
-        "weaknesses": [previous_quiz_feedback] if previous_quiz_feedback else ["Multimeter usage"],
-        "preferred_language": wanted_lang
-      }
-      print(f"[Personalize] Running LangGraph Pedagogical Agent for '{subtopic_name}' ({mapped_level}, {wanted_lang})...")
-      graph_res = wf["graph"].invoke(state_input)
-      if graph_res.get("lesson_plan"):
-        content = graph_res["lesson_plan"]
-        print(f"[Personalize] Generated via LangGraph ({len(content)} chars)")
-    except Exception as lg_err:
-      print(f"[Personalize] LangGraph execution fallback: {lg_err}")
-
-    # 2. Secondary Engine: llama.cpp personalization if LangGraph produced empty content
-    if not content and LLM_AVAILABLE and llm_personalize is not None:
-      with ThreadPoolExecutor(max_workers=1) as executor:
-        future = executor.submit(
-          llm_personalize,
-          topic_name=subtopic_name,
-          base_content=augmented_base,
-          quiz_qas=quiz_qas,
-          user_level=user_level,
-          previous_quiz_feedback=previous_quiz_feedback or None,
-          last_topic_recap=last_topic_recap or None,
-          output_language=wanted_lang,
-        )
-        try:
-          content = future.result(timeout=60)
-        except FuturesTimeoutError:
-          content = ""
-          print("[Personalize] llama.cpp timed out after 60s; switching to fallback personalization.")
-
-    # 3. Tertiary Fallback: Local Base Content
-    if not isinstance(content, str) or not content.strip() or content.strip() == augmented_base.strip():
-      content = _local_personalize_content(
-        topic_name=subtopic_name,
-        base_content=base_content,
-        user_level=user_level,
-        previous_quiz_feedback=previous_quiz_feedback,
-        last_topic_recap=last_topic_recap,
-        output_language=wanted_lang,
-      )
-    rag_resources = _resources_from_rag_chunks(rag_chunks, top_k=5)
-    recommended_resources = []
-    try:
-      from rag_pipeline import recommend_resources_from_content
-      recommended_resources = recommend_resources_from_content(content, top_k=5)
-    except Exception as rec_err:
-      print(f"[RAG] Recommendation fallback due to error: {rec_err}")
-    recommended_resources = _merge_resources(
-      recommended_resources,
-      rag_resources,
-      _resources_from_text_urls(content, top_k=5),
-      _resources_from_text_urls(base_content, top_k=5),
-      top_k=5,
-    )
-    content_with_resources = _append_reference_resource_section(content, recommended_resources, wanted_lang)
-
-    print(f"[Personalize] MISS -> generated {len(content_with_resources)} chars, storing in user_subtopics")
-    now = datetime.utcnow()
+  recommendations = []
+  try:
+    from rag_pipeline import recommend_resources_from_content
+    recommendations = recommend_resources_from_content(content, top_k=5)
+  except Exception as exc:
+    print(f"[Personalize] Extra recommendations unavailable ({type(exc).__name__})")
+  resources = _merge_resources(
+    recommendations, _resources_from_rag_chunks(rag_chunks, top_k=5),
+    _resources_from_text_urls(content, top_k=5), _resources_from_text_urls(base_content, top_k=5), top_k=5,
+  )
+  now = datetime.now(UTC)
+  # Keep the winning canonical lesson if two requests fill the cache concurrently.
+  unset_display = {"contentLanguage": ""}
+  new_lesson = {
+    "englishContent": content,
+    "contentGenerated": True,
+    "content": "",
+    "recommendedResources": resources,
+    "personalizationFallback": used_fallback,
+    "lastViewedAt": now,
+  }
+  unfilled = {**key, "englishContent": {"$exists": False}}
+  try:
     user_subtopics.update_one(
-      {"userId": resolved_user_id, "course": course, "subtopic": subtopic_name},
+      unfilled,
       {
-        "$set": {
-          "topic": body.get("topic", "").strip(),
-          "studied": bool((existing or {}).get("studied", False)),
-          "contentGenerated": True,
-          "contentLanguage": wanted_lang,
-          "content": content_with_resources,
-          "recommendedResources": recommended_resources,
-          "lastViewedAt": now,
-        },
-        "$setOnInsert": {
-          "createdAt": now,
-          "quiz": {},
-        },
+        "$set": new_lesson,
+        "$setOnInsert": {"createdAt": now, "quiz": {}, "studied": False, "topic": body.get("topic") or ""},
+        "$unset": unset_display,
       },
       upsert=True,
     )
-    users.update_one(user_query, {"$set": {"currentTopic": subtopic_name}})
-    return jsonify({
-      "content": content_with_resources,
-      "recommendedResources": recommended_resources,
-      "cached": False,
-      "contentGenerated": True
-    }), 200
-  except Exception as e:
-    _mark_llm_unavailable(e)
-    print(f"[Personalize] ERROR: {e}")
-    traceback.print_exc()
-    # Graceful fallback: return base content instead of failing request.
-    fallback_resources = []
-    try:
-      from rag_pipeline import recommend_resources_from_content
-      fallback_resources = recommend_resources_from_content(base_content, top_k=5)
-    except Exception as rec_err:
-      print(f"[RAG] Recommendation fallback failed in exception path: {rec_err}")
-    fallback_resources = _merge_resources(
-      fallback_resources,
-      _resources_from_rag_chunks(rag_chunks if isinstance(locals().get("rag_chunks"), list) else [], top_k=5),
-      _resources_from_text_urls(base_content, top_k=5),
-      top_k=5,
-    )
-
-    fallback_core = _local_personalize_content(
-      topic_name=subtopic_name,
-      base_content=base_content,
-      user_level=user_level,
-      previous_quiz_feedback=previous_quiz_feedback,
-      last_topic_recap=last_topic_recap,
-      output_language=wanted_lang,
-    )
-    fallback_content = _append_reference_resource_section(fallback_core, fallback_resources, wanted_lang)
-    now = datetime.utcnow()
-    user_subtopics.update_one(
-      {"userId": resolved_user_id, "course": course, "subtopic": subtopic_name},
-      {
-        "$set": {
-          "topic": body.get("topic", "").strip(),
-          "studied": bool((existing or {}).get("studied", False)),
-          "contentGenerated": True,
-          "contentLanguage": wanted_lang,
-          "content": fallback_content,
-          "recommendedResources": fallback_resources,
-          "lastViewedAt": now,
-        },
-        "$setOnInsert": {
-          "createdAt": now,
-          "quiz": {},
-        },
-      },
-      upsert=True,
-    )
-    return jsonify({
-      "content": fallback_content,
-      "recommendedResources": fallback_resources,
-      "cached": False,
-      "contentGenerated": True,
-      "personalizationFallback": True,
-      "message": "Personalization used fallback content.",
-    }), 200
+  except DuplicateKeyError:
+    # A progress or quiz write may also create the record concurrently.
+    user_subtopics.update_one(unfilled, {"$set": new_lesson, "$unset": unset_display})
+  users.update_one({"_id": user["_id"]}, {"$set": {"currentTopic": subtopic_name}})
+  return jsonify(_lesson_display(user_subtopics.find_one(key), language, cached=False)), 200
 
 
 def _find_user_by_ids(user_id: str, email: str):
@@ -1458,162 +1371,125 @@ def _find_user_by_ids(user_id: str, email: str):
 
 @app.route("/api/sparky/sessions", methods=["GET"])
 def sparky_list_sessions():
-  user_id = request.args.get("userId", "").strip()
-  email = normalize_email(request.args.get("email", ""))
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
-  user = _find_user_by_ids(user_id, email)
+  user = signed_in_user(users)
   if not user:
-    return jsonify({"error": "User not found."}), 404
-  resolved = user.get("userId") or user.get("email")
-  cursor = (
-    sparky_sessions.find({"userId": resolved}, {"dateKey": 1, "messages": 1, "updatedAt": 1})
-    .sort("dateKey", -1)
-    .limit(60)
-  )
-  out = []
-  for doc in cursor:
-    msgs = doc.get("messages") or []
-    preview = ""
-    for m in reversed(msgs):
-      if isinstance(m, dict) and m.get("role") == "user" and m.get("content"):
-        preview = str(m.get("content", ""))[:120]
-        break
-    out.append(
-      {
-        "dateKey": doc.get("dateKey", ""),
-        "preview": preview,
-        "messageCount": len(msgs),
-        "updatedAt": doc.get("updatedAt").isoformat() if doc.get("updatedAt") else None,
-      }
-    )
-  return jsonify({"sessions": out}), 200
+    return jsonify({"error": "Sign in to view your chat history."}), 401
+  return jsonify(sessions=session_summaries(
+    sparky_turns, sparky_sessions, learner_key(user), user.get("userId") or user.get("email"),
+  ))
 
 
 @app.route("/api/sparky/session", methods=["GET"])
 def sparky_get_session():
-  user_id = request.args.get("userId", "").strip()
-  email = normalize_email(request.args.get("email", ""))
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to view your chat history."}), 401
   date_key = _sanitize_date_key(request.args.get("dateKey", ""))
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
   if not date_key:
     return jsonify({"error": "Valid dateKey (YYYY-MM-DD) is required."}), 400
-  user = _find_user_by_ids(user_id, email)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
-  resolved = user.get("userId") or user.get("email")
-  doc = sparky_sessions.find_one({"userId": resolved, "dateKey": date_key})
-  msgs = (doc or {}).get("messages") or []
-  return jsonify({"dateKey": date_key, "messages": msgs}), 200
+  return jsonify(dateKey=date_key, messages=day_messages(
+    sparky_turns, sparky_sessions, learner_key(user), user.get("userId") or user.get("email"), date_key,
+  ))
 
 
 @app.route("/api/sparky/chat", methods=["POST"])
 def sparky_chat():
-  body = request.get_json(silent=True) or {}
-  user_id = body.get("userId", "").strip()
-  email = normalize_email(body.get("email", ""))
-  message = (body.get("message") or "").strip()
-  date_key = _sanitize_date_key(body.get("dateKey", ""))
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
-  if not message:
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to chat with Sparky."}), 401
+  body = request.get_json(silent=True)
+  if not isinstance(body, dict):
+    return jsonify({"error": "A JSON request body is required."}), 400
+  message = body.get("message")
+  if not isinstance(message, str) or not message.strip():
     return jsonify({"error": "message is required."}), 400
   if len(message) > 12000:
     return jsonify({"error": "Message is too long."}), 400
-  user = _find_user_by_ids(user_id, email)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
-  resolved = user.get("userId") or user.get("email")
+  date = body.get("dateKey")
+  date_key = _sanitize_date_key(date) if isinstance(date, str) else None
   if not date_key:
     return jsonify({"error": "Valid dateKey (YYYY-MM-DD) is required."}), 400
+  turn_id = body.get("turnId", uuid4().hex)
+  if not isinstance(turn_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", turn_id):
+    return jsonify({"error": "Invalid turnId."}), 400
 
-  prev_doc = sparky_sessions.find_one({"userId": resolved, "dateKey": date_key})
-  prior_msgs: list = list((prev_doc or {}).get("messages") or [])
-  if len(prior_msgs) > 40:
-    prior_msgs = prior_msgs[-40:]
-
-  history_lines: list[str] = []
-  for m in prior_msgs:
-    if not isinstance(m, dict):
-      continue
-    role = (m.get("role") or "").strip().upper()
-    content = (m.get("content") or "").strip()
-    if content and role in {"USER", "ASSISTANT"}:
-      history_lines.append(f"{role}: {content}")
-  history_text = "\n".join(history_lines[-24:])
-
-  retrieved_block = ""
-  try:
-    from rag_pipeline import retrieve_context
-
-    chunks = retrieve_context(message)
-    if chunks:
-      parts = []
-      for i, c in enumerate(chunks, 1):
-        if not isinstance(c, dict):
-          continue
-        parts.append(
-          f"[{i}] topic={c.get('topic', '')} url={c.get('url', '')}\n{c.get('text', '')}"
-        )
-      retrieved_block = "\n\n".join(parts)
-  except Exception as rag_err:
-    print(f"[Sparky] RAG skipped: {rag_err}")
-
-  reply_body = ""
-  used_fallback = False
-  if not LLM_AVAILABLE:
-    reply_body = (
-      "⚠️ **Assistant unavailable**\n\nThe AI tutor can't run right now (missing llama.cpp API configuration). "
-      "Please start llama.cpp with `scripts/local.py`, or continue learning from course materials."
-    )
-    used_fallback = True
-  else:
+  learner_id = learner_key(user)
+  legacy_id = user.get("userId") or user.get("email")
+  turn_key = f"{learner_id}:{turn_id}"
+  turn = sparky_turns.find_one({"_id": turn_key})
+  if turn is None:
+    history = english_day_context(sparky_turns, sparky_sessions, learner_id, legacy_id, date_key)
+    level = {"easy": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"}[_normalize_level(user.get("level"))]
     try:
-      from llm_service import sparky_reply
-
-      with ThreadPoolExecutor(max_workers=1) as executor:
-        fut = executor.submit(sparky_reply, history_text, retrieved_block, message)
-        try:
-          reply_body = fut.result(timeout=90)
-        except FuturesTimeoutError:
-          reply_body = (
-            "**That took a bit long.** I couldn't finish in time—please try sending a shorter question, or try again in a moment."
-          )
-          used_fallback = True
+      result = get_pedagogical_workflow()["graph"].invoke({
+        "learner_id": learner_id,
+        "query": message,
+        "topic": str(user.get("currentTopic") or ""),
+        "skill_level": level,
+        "preferred_language": _wanted_content_language(user),
+        "prior_context": history,
+        "strengths": [],
+        "weaknesses": [str(user["lastTopicJudgeSummary"])]
+                      if user.get("lastQuizContextInEnglish") and user.get("lastTopicJudgeSummary") else [],
+      })
+      english_reply = result["response"]
     except Exception as e:
       _mark_llm_unavailable(e)
-      print(f"[Sparky] ERROR: {e}")
-      traceback.print_exc()
-      reply_body = (
-        "**I'm having trouble reaching the AI service right now.** "
-        "Please try again shortly. If you were asking about safety-critical work, consult a qualified technician."
-      )
-      used_fallback = True
+      return jsonify({"error": "Sparky is busy or unavailable. Please try again shortly."}), 503
 
-  now = datetime.utcnow()
-  now_iso = now.isoformat() + "Z"
-  updated_messages = prior_msgs + [
-    {"role": "user", "content": message, "at": now_iso},
-    {"role": "assistant", "content": reply_body, "at": now_iso},
-  ]
-  sparky_sessions.update_one(
-    {"userId": resolved, "dateKey": date_key},
-    {
-      "$set": {"messages": updated_messages, "updatedAt": now},
-      "$setOnInsert": {"createdAt": now},
-    },
-    upsert=True,
-  )
-
-  return jsonify(
-    {
-      "reply": reply_body,
-      "messages": updated_messages,
-      "dateKey": date_key,
-      "sparkyFallback": used_fallback,
+    now = datetime.now(UTC)
+    target = result["reply_language"]
+    turn = {
+      "_id": turn_key, "turnId": turn_id, "learnerId": learner_id, "dateKey": date_key,
+      "createdAt": now, "question": message, "reply": english_reply if target == "english" else None,
+      "englishQuery": result["english_query"], "englishReply": english_reply, "sourceLanguage": result["source_language"],
+      "replyLanguage": target, "languagePreferenceUpdate": result.get("standing_reply_language") or "unchanged",
+      "resources": result.get("recommended_resources", []),
+      "contextStatus": {"memory": result.get("memory_status"), "resources": result.get("resource_status"),
+                        "curriculum": result.get("curriculum_status")},
+      "memory": {"status": "pending" if target == "english" else "awaiting_reply", "nextAttemptAt": now, "attempts": 0},
     }
-  ), 200
+    try:
+      sparky_turns.insert_one(turn)
+    except DuplicateKeyError:
+      turn = sparky_turns.find_one({"_id": turn_key})
+
+  if turn["dateKey"] != date_key or turn["question"] != message:
+    return jsonify({"error": "This turn ID already belongs to another exchange."}), 409
+  return _sparky_reply_response(_localize_sparky_turn(turn), learner_id, legacy_id)
+
+
+def _localize_sparky_turn(turn):
+  if turn.get("reply") is not None:
+    return turn
+  try:
+    reply = localize_reply(turn["englishReply"], reply_language(turn["replyLanguage"]))
+  except LanguageLayerError as exc:
+    print(f"[Sparky] Reply translation pending ({type(exc).__name__})")
+  else:
+    sparky_turns.update_one({"_id": turn["_id"], "reply": None}, {"$set": {
+      "reply": reply, "memory.status": "pending", "memory.nextAttemptAt": datetime.now(UTC),
+    }})
+  return sparky_turns.find_one({"_id": turn["_id"]})
+
+
+def _sparky_reply_response(turn, learner_id, legacy_id):
+  if turn.get("reply") is not None:
+    tutor_archive.notify()
+  return jsonify(reply=turn.get("reply"), dateKey=turn["dateKey"], sparkyFallback=False,
+                 messages=day_messages(sparky_turns, sparky_sessions, learner_id, legacy_id, turn["dateKey"]))
+
+
+@app.route("/api/sparky/chat/<turn_id>/localize", methods=["POST"])
+def sparky_retry_localization(turn_id):
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to access your reply."}), 401
+  learner_id = learner_key(user)
+  turn = sparky_turns.find_one({"_id": f"{learner_id}:{turn_id}"})
+  if not turn:
+    return jsonify({"error": "Exchange not found."}), 404
+  return _sparky_reply_response(_localize_sparky_turn(turn), learner_id, user.get("userId") or user.get("email"))
 
 
 @app.route("/api/assessment/random-questions", methods=["POST"])
@@ -1652,41 +1528,28 @@ def assessment_random_questions():
 
 @app.route("/api/subtopic/<path:subtopic_id>", methods=["GET"])
 def get_subtopic(subtopic_id: str):
-  """
-  Fetch stored subtopic record from user_subtopics.
-  Query params: userId|email, course
-  """
-  user_id = request.args.get("userId", "").strip()
-  email = normalize_email(request.args.get("email", ""))
+  """Fetch the signed-in learner's stored subtopic for the requested course."""
+  user = signed_in_user(users)
+  if not user:
+    return jsonify({"error": "Sign in to access saved lessons."}), 401
   course = (request.args.get("course") or "").strip()
   subtopic = subtopic_id.strip()
 
-  if not user_id and not email:
-    return jsonify({"error": "userId or email is required."}), 400
   if not course or course not in VALID_COURSES:
     return jsonify({"error": "Valid course is required."}), 400
   if not subtopic:
     return jsonify({"error": "subtopic id is required."}), 400
 
-  user_query = {"userId": user_id} if user_id else {"email": email}
-  user = users.find_one(user_query)
-  if not user:
-    return jsonify({"error": "User not found."}), 404
   resolved_user_id = user.get("userId") or user.get("email")
   doc = user_subtopics.find_one({"userId": resolved_user_id, "course": course, "subtopic": subtopic})
   if not doc:
     return jsonify({"error": "Subtopic not found."}), 404
 
   quiz = doc.get("quiz") if isinstance(doc.get("quiz"), dict) else {}
-  wanted_lang = _wanted_content_language(user)
+  language = _learner_language(user)
   _maybe_backfill_content_language(doc)
-  stored_lang = _effective_stored_content_language(doc)
-  content_generated = bool(doc.get("contentGenerated"))
-  raw_content = doc.get("content", "")
-  # Force regeneration path on the client if stored lesson language != profile language
-  if content_generated and isinstance(raw_content, str) and raw_content.strip() and stored_lang != wanted_lang:
-    content_generated = False
-    raw_content = ""
+  matches_preference = reply_language(_effective_stored_content_language(doc)) == language
+  raw_content = (doc.get("content") or "") if matches_preference else ""
 
   out = {
     "userId": doc.get("userId"),
@@ -1694,15 +1557,11 @@ def get_subtopic(subtopic_id: str):
     "topic": doc.get("topic", ""),
     "subtopic": doc.get("subtopic"),
     "studied": bool(doc.get("studied")),
-    "contentGenerated": content_generated,
+    "contentGenerated": bool(raw_content) and bool(doc.get("contentGenerated")),
+    "translationPending": bool(doc.get("englishContent")) and not raw_content,
+    "replyLanguage": language,
     "content": raw_content,
-    "quiz": {
-      "questions": quiz.get("questions", []),
-      "userAnswers": quiz.get("userAnswers", []),
-      "judgeResults": quiz.get("judgeResults", []),
-      "score": quiz.get("score"),
-      "submittedAt": quiz.get("submittedAt").isoformat() if quiz.get("submittedAt") else None,
-    },
+    "quiz": {**_quiz_summary(quiz), **_saved_quiz_feedback({"_id": doc["_id"]}, quiz, language)},
     "createdAt": doc.get("createdAt").isoformat() if doc.get("createdAt") else None,
     "lastViewedAt": doc.get("lastViewedAt").isoformat() if doc.get("lastViewedAt") else None,
   }
@@ -1801,28 +1660,19 @@ def migrate_user_subtopics():
 # MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH ORCHESTRATED)
 # Lead: Muhammad Abdullah Waqar
 # =====================================================================
-_langgraph_instance = None
-
 def get_pedagogical_workflow():
-    global _langgraph_instance
-    if _langgraph_instance is None:
-        from pedagogical_langgraph import build_pedagogical_graph, get_rag, MODEL_NAME, LLAMA_CPP_BASE_URL
-        _langgraph_instance = {
-            "graph": build_pedagogical_graph(),
-            "rag": get_rag(),
-            "model_name": MODEL_NAME,
-            "inference_url": LLAMA_CPP_BASE_URL
-        }
-    return _langgraph_instance
+    from pedagogical_langgraph import get_rag, MODEL_NAME, LLAMA_CPP_BASE_URL, pedagogical_graph
+    return {"graph": pedagogical_graph, "get_rag": get_rag,
+            "model_name": MODEL_NAME, "inference_url": LLAMA_CPP_BASE_URL}
 
 @app.route("/api/pedagogical/status", methods=["GET"])
 def pedagogical_status():
     try:
         wf = get_pedagogical_workflow()
-        count = wf["rag"].count()
+        count = wf["get_rag"]().count()
         return jsonify({
             "status": "online",
-            "orchestrator": "LangGraph StateGraph (7-stage pipeline)",
+            "orchestrator": "LangGraph StateGraph",
             "model": wf["model_name"],
             "inference_engine": "llama.cpp",
             "inference_url": wf["inference_url"],
@@ -1855,12 +1705,13 @@ def pedagogical_lesson_plan():
     try:
         wf = get_pedagogical_workflow()
         result = wf["graph"].invoke(state_input)
+        language = result["reply_language"]
         return jsonify({
             "topic": topic,
             "skill_level": result.get("skill_level"),
-            "language": result.get("preferred_language"),
+            "language": language,
             "intent": result.get("intent"),
-            "lesson_plan": result.get("lesson_plan"),
+            "lesson_plan": localize_reply(result["lesson_plan"], language),
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
             "status": result.get("status")
@@ -1889,9 +1740,12 @@ def pedagogical_explain():
         "include_resources": bool(data.get("include_resources")),
     }
     try:
+        if state_input["prior_context"].strip():
+            state_input["prior_context"] = normalize_input(state_input["prior_context"]).english_text
         wf = get_pedagogical_workflow()
         result = wf["graph"].invoke(state_input)
-        response_text = result.get("response") or result.get("lesson_plan") or ""
+        language = result["reply_language"]
+        response_text = localize_reply(result["response"], language)
         print(
             f"[Tutor] Explain API intent={result.get('intent')} "
             f"follow_up={state_input.get('is_follow_up')} chars={len(response_text)}"
@@ -1899,7 +1753,7 @@ def pedagogical_explain():
         return jsonify({
             "query": query,
             "skill_level": result.get("skill_level"),
-            "language": result.get("preferred_language"),
+            "language": language,
             "intent": result.get("intent"),
             "response": response_text,
             "retrieved_sources": result.get("retrieved_sources", []),
@@ -1912,4 +1766,5 @@ def pedagogical_explain():
 
 if __name__ == "__main__":
   port = int(os.getenv("PORT", "5000"))
+  tutor_archive.notify()
   app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)

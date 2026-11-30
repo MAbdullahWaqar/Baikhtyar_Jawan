@@ -1,4 +1,4 @@
-# Frontend and prototype backend
+# Frontend and backend
 
 Next.js frontend plus Flask accounts, courses, RAG, tutoring and resources.
 All generative inference now uses the shared **llama.cpp** server.
@@ -11,23 +11,28 @@ python3 scripts/local.py --download-models
 python3 scripts/local.py
 ```
 
-Read [the teammate memory guide](../docs/MEMORY_INTEGRATION.md) to wire completed
-exchanges and context retrieval. The launcher runs a memory worker, but does not
-automatically connect the prototype routes to it.
+Sparky uses the pedagogical graph, local curriculum and learner memory. Its
+completed exchanges feed the separate memory worker. The
+[memory integration guide](../docs/MEMORY_INTEGRATION.md) describes the contract.
 
-Manual startup: install `backend/requirements.txt` and `../services/learner_memory`,
-configure `backend/.env` from its example, start MongoDB and llama.cpp b11429,
-and supply verified CPU MiniLM files via `BJ_MEMORY_EMBEDDING_CACHE`. Run
-`python app.py` from `backend/`. Run `npm ci` and `npm run dev` here.
+For manual startup, install `backend/requirements.txt` and `../services/learner_memory`
+and configure `backend/.env` from its example. Start MongoDB, PostgreSQL with
+pgvector, and llama.cpp b11429 on loopback port 8081 with one slot and the
+`learner-backbone` alias. Supply verified CPU MiniLM files via
+`BJ_MEMORY_EMBEDDING_CACHE`. Run `python inference_gateway.py` and `python app.py`
+from `backend/`. Export the same memory settings for `bj-memory init-db` and
+`bj-memory worker`. Run `npm ci` and `npm run dev` here.
 `NEXT_PUBLIC_API_URL` selects the frontend API origin, defaulting to
 `http://localhost:5000`.
 
-Endpoints: `GET /api/health`, `GET /api/pedagogical/status`,
-`POST /api/pedagogical/lesson-plan`, `POST /api/pedagogical/explain`,
-`POST /api/quiz/judge`. Pedagogical status exposes `inference_engine` and
-`inference_url` instead of `ollama_url`. Provider-neutral modules are
-`local_inference` and `llm_service`. Existing task prompts are preserved;
-existing deterministic fallbacks remain where present.
+`POST /api/login` returns a signed learner session. Use it as the bearer token
+for Sparky, saved lessons, quiz submission, and language settings.
+`POST /api/sparky/chat` accepts `message`, `dateKey`, and a stable `turnId`.
+When a reply is awaiting translation, `POST /api/sparky/chat/<turnId>/localize`
+retries localization using the saved English answer.
+
+From `backend/`, run `python -m unittest discover -s tests` to check the tutor
+graph and inference queue with faked dependencies.
 
 `PRODUCTION-DEPLOY-NOTES.txt` is historical. Current hosted deployment also
 needs access to a compatible llama.cpp server with appropriate capacity/security;

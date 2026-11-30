@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, type AuthUser } from "@/contexts/AuthContext";
 import { backendUrl } from "@/lib/backendUrl";
-import { isUrdu } from "@/lib/uiLanguage";
+import { isUrdu, type UILanguage } from "@/lib/uiLanguage";
 
 type FormState = {
   email: string;
   password: string;
-  preferredLanguage: "english" | "urdu";
+  preferredLanguage: UILanguage;
 };
 
 function LoginForm() {
@@ -39,7 +39,7 @@ function LoginForm() {
         body: JSON.stringify(form),
       });
 
-      let data: { error?: string; user?: { name?: string; email: string } };
+      let data: { error?: string; user?: AuthUser };
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("application/json")) {
         const text = await response.text();
@@ -54,12 +54,12 @@ function LoginForm() {
         throw new Error("Server error. Invalid response. Please try again.");
       }
 
-      if (!response.ok) {
+      if (!response.ok || !data.user) {
         throw new Error(data.error || "Login failed.");
       }
 
       setMessage({ type: "success", text: "Login successful! Redirecting..." });
-      setUser(data.user!);
+      setUser(data.user);
       setTimeout(() => router.push(returnTo), 900);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Something went wrong.";
@@ -144,6 +144,15 @@ function LoginForm() {
                     onChange={() => handleChange("preferredLanguage")("urdu")}
                   />
                   Urdu
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                  <input
+                    type="radio"
+                    name="preferredLanguage"
+                    checked={form.preferredLanguage === "roman_urdu"}
+                    onChange={() => handleChange("preferredLanguage")("roman_urdu")}
+                  />
+                  Roman Urdu
                 </label>
               </div>
             </div>
