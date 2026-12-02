@@ -4,10 +4,8 @@
 
 llm:
   provider: ollama
-  # Verified Ollama tag for Qwen3-4B-Instruct-2507 4-bit (see README).
-  # Apache-2.0 licensed (commercial use OK) and NON-thinking, so it emits
-  # clean JSON without <think> traces. Explicit Q4_K_M build (~2.5 GB).
-  model: qwen3:4b-instruct-2507-q4_K_M
+  # Unified local Gemma 4 12B QAT backbone (matches Pedagogical Reasoning Agent)
+  model: gemma4:12b-it-qat
   host: http://localhost:11434
   temperature: 0          # deterministic controller decisions
   context_length: 4096    # num_ctx; keep modest for 8 GB RAM

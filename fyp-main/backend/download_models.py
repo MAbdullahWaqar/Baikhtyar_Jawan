@@ -1,42 +1,51 @@
+"""Download and verify all local models for the Pedagogical Reasoning Agent:
+1. Local Gemma 4 12B QAT (`gemma4:12b-it-qat`) via Ollama (stored on New Volume)
+2. Multilingual Embeddings (`BAAI/bge-m3`)
+3. Multilingual Cross-Encoder Reranker (`BAAI/bge-reranker-v2-m3`)
+"""
+
+from __future__ import annotations
+
 import os
-import sys
-from huggingface_hub import hf_hub_download
+import subprocess
+from pathlib import Path
 
-MODELS_DIR = os.path.join(os.path.dirname(__file__), "models")
-os.makedirs(MODELS_DIR, exist_ok=True)
+BACKEND_DIR = Path(__file__).resolve().parent
+MODELS_DIR = BACKEND_DIR / "models"
+HF_CACHE = MODELS_DIR / ".hf_cache"
+OLLAMA_BIN = MODELS_DIR / "ollama_runtime" / "bin" / "ollama"
+OLLAMA_STORE = MODELS_DIR / "ollama_store"
 
-models_to_download = [
-    {
-        "repo_id": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
-        "filename": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
-        "ollama_tag": "qwen3:4b-instruct-2507-q4_K_M",
-        "role": "Resource Agent"
-    },
-    {
-        "repo_id": "unsloth/gemma-4-E4B-it-GGUF",
-        "filename": "gemma-4-E4B-it-Q4_K_M.gguf",
-        "ollama_tag": "gemma4:e4b",
-        "role": "Pedagogical Agent"
-    }
-]
+os.environ.setdefault("HF_HOME", str(HF_CACHE))
+os.environ.setdefault("SENTENCE_TRANSFORMERS_HOME", str(HF_CACHE))
+os.environ.setdefault("OLLAMA_MODELS", str(OLLAMA_STORE))
 
-for m in models_to_download:
-    dest_path = os.path.join(MODELS_DIR, m["filename"])
-    print(f"\n==================================================")
-    print(f"Downloading {m['role']} model: {m['filename']}")
-    print(f"Repository: {m['repo_id']}")
-    print(f"Target path: {dest_path}")
-    print(f"==================================================")
-    
-    if os.path.exists(dest_path):
-        print(f"File already exists at {dest_path}, skipping download.")
-    else:
-        downloaded = hf_hub_download(
-            repo_id=m["repo_id"],
-            filename=m["filename"],
-            local_dir=MODELS_DIR,
-            local_dir_use_symlinks=False
-        )
-        print(f"Downloaded successfully to: {downloaded}")
+GEMMA_TAG = os.getenv("LOCAL_MODEL_NAME", "gemma4:12b-it-qat")
+EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "BAAI/bge-m3")
+RERANK_MODEL = os.getenv("RERANK_MODEL_NAME", "BAAI/bge-reranker-v2-m3")
 
-print("\nAll downloads finished successfully!")
+
+def ensure_gemma_12b() -> None:
+    ollama_cmd = str(OLLAMA_BIN) if OLLAMA_BIN.is_file() else "ollama"
+    print(f"[Models] Pulling local Gemma 4 12B via Ollama: {GEMMA_TAG}", flush=True)
+    env = dict(os.environ)
+    env["OLLAMA_MODELS"] = str(OLLAMA_STORE)
+    subprocess.run([ollama_cmd, "pull", GEMMA_TAG], env=env, check=True)
+    print(f"[Models] Verified Ollama model: {GEMMA_TAG}", flush=True)
+
+
+def ensure_retrieval_models() -> None:
+    from sentence_transformers import CrossEncoder, SentenceTransformer
+
+    HF_CACHE.mkdir(parents=True, exist_ok=True)
+    print(f"[Models] Pre-fetching multilingual embedding model: {EMBED_MODEL}", flush=True)
+    SentenceTransformer(EMBED_MODEL, device="cpu")
+    print(f"[Models] Pre-fetching multilingual reranker model: {RERANK_MODEL}", flush=True)
+    CrossEncoder(RERANK_MODEL, device="cpu")
+    print("[Models] Embedding + Reranker ready!", flush=True)
+
+
+if __name__ == "__main__":
+    ensure_gemma_12b()
+    ensure_retrieval_models()
+    print("\nAll Pedagogical Reasoning Agent models are downloaded and verified locally!")
