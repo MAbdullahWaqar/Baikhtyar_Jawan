@@ -66,6 +66,7 @@ export default function PedagogicalDemoPage() {
   const [followUpQuery, setFollowUpQuery] = useState("");
   const [sources, setSources] = useState<RetrievedSource[]>([]);
   const [resources, setResources] = useState<RecommendedResource[]>([]);
+  const [classifiedIntent, setClassifiedIntent] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources">("content");
   const outputRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
@@ -118,6 +119,7 @@ export default function PedagogicalDemoPage() {
   const handleGenerate = async () => {
     setIsLoading(true);
     setResultText(null);
+    setClassifiedIntent(null);
     setFollowUps([]);
     setFollowUpQuery("");
     setSources([]);
@@ -134,6 +136,7 @@ export default function PedagogicalDemoPage() {
           body: JSON.stringify({ topic, student_profile: profile })
         });
         const data = await res.json();
+        if (data.intent) setClassifiedIntent(data.intent);
         if (data.lesson_plan) {
           setResultText(data.lesson_plan);
           setSources(data.retrieved_sources || []);
@@ -148,6 +151,7 @@ export default function PedagogicalDemoPage() {
           body: JSON.stringify({ query, student_profile: profile, is_follow_up: false })
         });
         const data = await res.json();
+        if (data.intent) setClassifiedIntent(data.intent);
         if (data.response) {
           setResultText(data.response);
           setSources(data.retrieved_sources || []);
@@ -624,6 +628,15 @@ export default function PedagogicalDemoPage() {
                 </span>
               )}
             </button>
+
+            {classifiedIntent && (
+              <div className="ml-auto pb-2.5 hidden sm:flex items-center gap-1.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Intent:</span>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 capitalize">
+                  {classifiedIntent.replace(/_/g, " ")}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Tab Content Body */}

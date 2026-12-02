@@ -91,7 +91,7 @@ def node_receive_context(state: TutoringState) -> Dict[str, Any]:
     lang = state.get("preferred_language") or "roman_urdu"
     strengths = state.get("strengths") or ["General interest"]
     weaknesses = state.get("weaknesses") or ["Multimeter usage"]
-    
+    print(f"[Pedagogical Stage 1/7] Context ingested: Skill='{skill}', Lang='{lang}', Weaknesses={weaknesses}", flush=True)
     return {
         "skill_level": skill,
         "preferred_language": lang,
@@ -114,6 +114,7 @@ def node_classify_intent(state: TutoringState) -> Dict[str, Any]:
     else:
         intent = "concept_explanation"
 
+    print(f"[Pedagogical Stage 2/7] Intent Classified -> '{intent}' (query: '{query[:60]}...')", flush=True)
     return {"intent": intent, "status": "intent_classified"}
 
 def node_retrieve_knowledge(state: TutoringState) -> Dict[str, Any]:
@@ -130,12 +131,14 @@ def node_retrieve_knowledge(state: TutoringState) -> Dict[str, Any]:
         target_query = state.get("query") or ""
     level = state.get("skill_level", "Beginner")
 
+    t0 = time.perf_counter()
     items = rag.retrieve(query=target_query, top_k=5, level=level)
     context_str = rag.format_for_prompt(items)
     sources = [
         {"source": it["metadata"].get("source", "Curriculum"), "topic": it["metadata"].get("topic", "Automotive")}
         for it in items
     ]
+    print(f"[Pedagogical Stage 3/7] Knowledge Retrieved -> {len(items)} chunks in {time.perf_counter() - t0:.2f}s", flush=True)
 
     return {
         "retrieved_items": items,
@@ -148,6 +151,7 @@ def node_request_memory(state: TutoringState) -> Dict[str, Any]:
     """Stage 4: Query Learner-Memory Agent (Rashid's hook)."""
     student_id = state.get("student_id", "guest_student")
     memory = fetch_learner_memory(student_id)
+    print(f"[Pedagogical Stage 4/7] Learner Memory Retrieved for student='{student_id}'", flush=True)
     return {"learner_memory": memory, "status": "memory_requested"}
 
 def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
@@ -166,6 +170,7 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
     else:
         lang_instruction = "clear technical English"
 
+    print(f"[Pedagogical Stage 5/7] Synthesizing grounded response with {MODEL_NAME} (Intent: {intent})...", flush=True)
     if intent == "follow_up":
         query = state.get("query", "")
         prior = (state.get("prior_context") or "")[:2500]
@@ -180,7 +185,7 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
         )
         t0 = time.perf_counter()
         content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
-        print(f"[Tutor] Follow-up generated in {time.perf_counter() - t0:.1f}s")
+        print(f"[Pedagogical Stage 5/7] Follow-up generated in {time.perf_counter() - t0:.1f}s", flush=True)
         return {"response": content, "status": "response_generated"}
     elif intent == "lesson_plan":
         topic = state.get("topic", "Automotive Electrical Principles")
@@ -195,7 +200,7 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
         )
         t0 = time.perf_counter()
         content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
-        print(f"[Tutor] Lesson plan generated in {time.perf_counter() - t0:.1f}s")
+        print(f"[Pedagogical Stage 5/7] Lesson plan generated in {time.perf_counter() - t0:.1f}s", flush=True)
         return {"lesson_plan": content, "response": content, "status": "response_generated"}
     else:
         query = state.get("query", "")
@@ -209,7 +214,7 @@ def node_generate_grounded_response(state: TutoringState) -> Dict[str, Any]:
         )
         t0 = time.perf_counter()
         content = call_local_gemma(prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
-        print(f"[Tutor] Explanation generated in {time.perf_counter() - t0:.1f}s")
+        print(f"[Pedagogical Stage 5/7] Explanation generated in {time.perf_counter() - t0:.1f}s", flush=True)
         return {"response": content, "status": "response_generated"}
 
 def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
@@ -223,9 +228,10 @@ def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
     query = state.get("query") or ""
     wants = bool(state.get("include_resources")) or user_asked_for_resources(query)
     if is_follow and not wants:
-        print("[Tutor] Follow-up: skipped resource agent (not requested)")
+        print("[Pedagogical Stage 6/7] Follow-up: skipped resource agent (not requested)", flush=True)
         return {"recommended_resources": [], "status": "resources_skipped"}
 
+    print("[Pedagogical Stage 6/7] Coordinating external resources via Tavily + Resource Agent...", flush=True)
     t0 = time.perf_counter()
     intent = state.get("intent") or ""
     topic = (state.get("topic") or query or "Automotive Electrical").strip()
@@ -234,7 +240,7 @@ def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:
     lang = state.get("preferred_language", "en")
     skill = state.get("skill_level", "Beginner")
     resources = query_resource_agent(topic, lang, skill_level=skill)
-    print(f"[Tutor] Resources generated in {time.perf_counter() - t0:.1f}s ({len(resources)} items)")
+    print(f"[Pedagogical Stage 6/7] Resources generated in {time.perf_counter() - t0:.1f}s ({len(resources)} items)", flush=True)
     return {"recommended_resources": resources, "status": "resources_coordinated"}
 
 def node_maintain_continuity(state: TutoringState) -> Dict[str, Any]:
@@ -246,6 +252,7 @@ def node_maintain_continuity(state: TutoringState) -> Dict[str, Any]:
         "status": "completed"
     }
     update_learner_memory(student_id, interaction)
+    print(f"[Pedagogical Stage 7/7] Completed full tutoring cycle for intent='{state.get('intent')}'.", flush=True)
     return {"status": "completed"}
 
 # =====================================================================
