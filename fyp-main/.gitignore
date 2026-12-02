@@ -33,4 +33,13 @@ Data/
 __pycache__/
 *.pyc
 
+../._.DS_Store
+        ../._fyp-main
+        backend/.venv_linux/
+        backend/models/.hf_cache/
+        backend/models/.pip_cache/
+        backend/models/ollama_runtime/
+        backend/models/ollama_store/
+        ../presentation/
+
 updates.md
