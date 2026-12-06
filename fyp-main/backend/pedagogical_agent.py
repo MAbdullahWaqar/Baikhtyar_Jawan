@@ -130,12 +130,6 @@ def query_resource_agent(topic: str, language: str = "en", skill_level: str = "B
     from resource_agent_bridge import fetch_resource_comparison
     return fetch_resource_comparison(topic, skill_level=skill_level).get("qwen_tavily_resources") or []
 
-
-def query_resource_agent_comparison(topic: str, skill_level: str = "Beginner") -> Dict[str, Any]:
-    """Both retrieval stacks + per-path latency for the pedagogical demo."""
-    from resource_agent_bridge import fetch_resource_comparison
-    return fetch_resource_comparison(topic, skill_level=skill_level)
-
 # =====================================================================
 # PEDAGOGICAL REASONING AGENT CLASS
 # =====================================================================
