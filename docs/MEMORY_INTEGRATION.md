@@ -25,9 +25,18 @@ Ingestion commits history/queue state without a generation call. Retrieval
 embeds the English query on CPU and reads the database, without a generation
 call. Tutor responses must not wait for background extraction to finish.
 
-Starting the worker **does not automatically wire Flask/Sparky/LangGraph into
-memory**. Existing tutor hooks remain prototype stubs. There is no public HTTP
-memory endpoint and no browser-to-database integration.
+Flask uses a persistent event loop and pool in `tutor_memory.py`. Sparky saves
+the canonical English answer before localization. Its retry endpoint translates
+that saved answer using the language chosen for the turn. Once the reply is
+ready, `tutor_archive.py` forwards the original and English texts to memory.
+It normalizes older records that lack an English version. MongoDB chat history
+and PostgreSQL memory history use the authenticated account's stable learner ID.
+
+Sparky sends `preferred_language_update` on the learner message. The memory
+worker preserves the existing preference for `unchanged` and applies a new
+preference when it completes an exchange with an explicit standing request.
+Reply localization uses the turn's explicit request, then any new standing
+request, then the saved profile preference and the account fallback.
 
 ## Trusted-backend Python example
 
@@ -98,6 +107,7 @@ multiple workers cooperate through a DB lock but do not increase GPU capacity.
 | `english_text` | Nonempty normalized English, ≤100,000 characters/message |
 | `original_text` | Preserved original, same limit; required for Urdu/Roman Urdu |
 | `source_language` | `english`, `urdu`, `roman_urdu` |
+| `preferred_language_update` | Optional learner-message metadata. Use `unchanged` for an ordinary turn or a one-reply request. Use a supported language for an explicit standing preference. |
 
 English originals may be omitted and are copied from `english_text`. Normally
 send one user-assistant pair. For imports, partition chronologically into ≤32
@@ -154,9 +164,9 @@ earlier tests found duplicate/stale difficulty facts and unsupported inferences.
 Use memory as learner context, not authoritative assessment or safety-critical
 technical truth. Other components' task quality still needs evaluation on 12B.
 
-One llama.cpp slot serializes generation; there is no tutor-priority scheduler
-yet, so concurrent requests may add latency. Do not load another 12B copy per
-module on the 8 GB GPU. E4B Q8 can replace it under the same alias if needed.
+One llama.cpp slot serializes generation. The local inference queue prioritizes
+learner-facing completions and gives background normalization and consolidation
+regular turns. E4B Q8 can replace the selected model under the same alias.
 
 Keep transcripts, credentials, notes, weights, databases and logs local/ignored.
 This branch contains system source and teammate-facing documentation; qualification

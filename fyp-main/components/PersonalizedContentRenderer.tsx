@@ -38,6 +38,7 @@ type Props = {
 
 const RESOURCE_HEADINGS_EN = "### Personalized Recommendation Resources";
 const RESOURCE_HEADINGS_UR = "### ذاتی تجویز کردہ وسائل";
+const RESOURCE_HEADINGS_ROMAN_URDU = "### Tajweez Karda Taleemi Zarae";
 
 /** Table header brown — same as Course 1 learn `FOUNDATION_BROWN` */
 const HEADER_BROWN = "#968e8a";
@@ -172,7 +173,7 @@ function parseMarkdownResourceLine(line: string): { title?: string; url?: string
 
 function isResourceSectionHeading(line: string): boolean {
   const t = line.trim();
-  return t === RESOURCE_HEADINGS_EN || t === RESOURCE_HEADINGS_UR || t.startsWith(RESOURCE_HEADINGS_EN) || t.startsWith(RESOURCE_HEADINGS_UR);
+  return [RESOURCE_HEADINGS_EN, RESOURCE_HEADINGS_UR, RESOURCE_HEADINGS_ROMAN_URDU].some((heading) => t.startsWith(heading));
 }
 
 function splitContentAndResources(raw: string): { mainMarkdown: string; helperText: string; resources: ResourceItem[] } {

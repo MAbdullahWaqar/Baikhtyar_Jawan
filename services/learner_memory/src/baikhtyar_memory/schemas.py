@@ -13,7 +13,7 @@ class LearnerProfile(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     preferred_language: Literal["unknown", "english", "urdu", "roman_urdu"] = Field(
-        description="Explicit requested reply language; unknown if unstated. Preserve unless corrected."
+        description="Ongoing reply language preference; unknown if unstated. Preserve it for one-reply requests."
     )
     explanation_style: str = Field(description="Explicit explanation preference; empty string if unstated.")
     experience: str = Field(description="Explicit learner training/job background; empty string if unstated.")
@@ -58,9 +58,12 @@ class InteractionMessage(BaseModel):
     english_text: str = Field(min_length=1, max_length=100_000)
     original_text: str | None = Field(default=None, min_length=1, max_length=100_000)
     source_language: Literal["english", "urdu", "roman_urdu"] = "english"
+    preferred_language_update: Literal["unchanged", "english", "urdu", "roman_urdu"] | None = None
 
     @model_validator(mode="after")
     def validate_original(self):
+        if self.preferred_language_update is not None and self.role != "user":
+            raise ValueError("Only a learner message can carry a profile language update")
         if not self.english_text.strip():
             raise ValueError("english_text must not be blank")
         if self.original_text is None:

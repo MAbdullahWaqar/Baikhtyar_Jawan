@@ -256,7 +256,9 @@ class ResourceSearchTests(unittest.TestCase):
         response = self.search("relay testing", self.relay_index([]), provider)
         self.assertEqual([r.url for r in response.results],
                          ["https://example.org/steps", "https://example.org/basics"])
-        self.assertEqual(response.results[0].relevance_score, 1.0)
+        # relevance_score is now S(d) = α·SEM + β·BM25F + γ·RRF; the lexical evidence is kept alongside.
+        self.assertEqual(response.results[0].score_components["term_coverage"], 1.0)
+        self.assertEqual(response.results[0].score_components["bm25f"], 1.0)
 
     def test_qwen_web_tool_adapter_uses_ddgs_without_fake_scores(self):
         tool = DDGSSearchTool(FakeProvider([web("Battery parasitic draw test", "https://example.org/drain",

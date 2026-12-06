@@ -7,6 +7,7 @@ import logging
 from collections.abc import Sequence
 from contextlib import asynccontextmanager, suppress
 from importlib.resources import files
+from uuid import NAMESPACE_DNS, uuid5
 
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
@@ -50,11 +51,24 @@ def namespaces(learner_id: str):
 def payload_hash(interaction: Interaction) -> str:
     payload = {
         "session_id": interaction.session_id,
-        "messages": [message.model_dump() for message in interaction.messages],
+        "messages": [_stored_message(message) for message in interaction.messages],
     }
     return hashlib.sha256(
         json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def _stored_message(message: InteractionMessage) -> dict:
+    # Keep the serialized contract and hashes of exchanges recorded before language metadata existed.
+    exclude = {"preferred_language_update"} if message.preferred_language_update is None else set()
+    return message.model_dump(exclude=exclude)
+
+
+async def _profile_item(store, profile_ns):
+    items = await store.asearch(profile_ns, limit=2, refresh_ttl=False)
+    if len(items) > 1:
+        raise MemoryDataError("More than one current learner profile")
+    return items[0] if items else None
 
 
 class MemoryService:
@@ -196,7 +210,7 @@ class MemoryService:
                         learner_id,
                         session_id,
                         interaction_id,
-                        Jsonb([message.model_dump() for message in interaction.messages]),
+                        Jsonb([_stored_message(message) for message in interaction.messages]),
                         digest,
                     ),
                 )
@@ -224,12 +238,8 @@ class MemoryService:
             # One consistent view while an atomic profile/collection update commits.
             await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             async with self._store(conn) as store:
-                profiles = await store.asearch(profile_ns, limit=2, refresh_ttl=False)
-                if len(profiles) > 1:
-                    raise MemoryDataError("More than one current learner profile")
-                profile = LearnerProfile.model_validate(
-                    profiles[0].value["content"] if profiles else EMPTY_PROFILE
-                )
+                current = await _profile_item(store, profile_ns)
+                profile = LearnerProfile.model_validate(current.value["content"] if current else EMPTY_PROFILE)
                 items = await store.asearch(
                     memory_ns, query=query, limit=self.settings.retrieval_limit, refresh_ttl=False
                 )
@@ -266,6 +276,12 @@ class MemoryService:
             failed_updates=counts["failed"],
             last_processed_interaction_id=last["interaction_id"] if last else None,
         )
+
+    async def get_learner_profile(self, learner_id: str) -> LearnerProfile:
+        profile_ns, _ = namespaces(learner_id)
+        async with self.pool.connection() as conn, self._store(conn) as store:
+            item = await _profile_item(store, profile_ns)
+            return LearnerProfile.model_validate(item.value["content"] if item else EMPTY_PROFILE)
 
     async def get_interaction(self, learner_id: str, interaction_id: str):
         """Return preserved original/English history and processing state for one exchange."""
@@ -329,13 +345,16 @@ class MemoryService:
                     self.settings.history_char_budget,
                 )
                 cursor = Cursor(job["next_message_index"], job["next_char_offset"])
+                language_update = next((m["preferred_language_update"] for m in reversed(job["messages"])
+                                        if m.get("preferred_language_update") is not None), None)
                 while True:
                     batch = next_batch(job["messages"], cursor, rows, budget)
                     try:
                         # Guard failures roll back both managers before trying a smaller
                         # input. Previously committed chunks retain their checkpoints.
                         async with conn.transaction():
-                            await self._update_with_langmem(conn, job["learner_id"], batch.messages)
+                            await self._update_profile_and_facts(conn, job["learner_id"], batch.messages,
+                                                                 language_update, batch.complete)
                             status = "done" if batch.complete else "pending"
                             await conn.execute(
                                 "UPDATE bj_memory.interactions SET status=%s, error_code=NULL, "
@@ -391,6 +410,28 @@ class MemoryService:
                     error_code=type(exc).__name__,
                     chunks_processed=job["chunks_processed"],
                 )
+
+    async def _update_profile_and_facts(self, conn, learner_id, messages, language_update, complete):
+        if language_update is None:
+            await self._update_with_langmem(conn, learner_id, messages)
+            return
+
+        profile_ns, _ = namespaces(learner_id)
+        async with self._store(conn) as store:
+            before = await _profile_item(store, profile_ns)
+            previous_language = before.value["content"]["preferred_language"] if before else "unknown"
+            language = (language_update if complete and language_update != "unchanged" else previous_language)
+            await self._update_with_langmem(conn, learner_id, messages)
+            after = await _profile_item(store, profile_ns)
+            if after is None and language == "unknown":
+                return
+            content = after.value["content"] if after else EMPTY_PROFILE
+            if content["preferred_language"] == language:
+                return
+            value = dict(after.value) if after else {"kind": "LearnerProfile"}
+            value["content"] = LearnerProfile.model_validate({**content, "preferred_language": language}).model_dump()
+            key = after.key if after else uuid5(NAMESPACE_DNS, str((*profile_ns, "default"))).hex
+            await store.aput(profile_ns, key, value, index=False)
 
     async def _update_with_langmem(self, conn, learner_id: str, messages):
         profile_ns, memory_ns = namespaces(learner_id)

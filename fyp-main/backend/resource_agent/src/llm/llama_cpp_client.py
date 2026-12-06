@@ -45,6 +45,7 @@ class LlamaCppClient:
         self.format_json = format_json
         self.request_timeout = request_timeout
         self._session = requests.Session()
+        self._session.trust_env = False
         if api_key:
             self._session.headers["Authorization"] = f"Bearer {api_key}"
 
@@ -93,6 +94,7 @@ class LlamaCppClient:
         max_tokens: int | None = None,
         top_p: float = 1.0,
         repeat_penalty: float = 1.0,
+        schema: dict | None = None,
     ) -> LLMResponse:
         """Single non-streaming chat completion.
 
@@ -112,7 +114,9 @@ class LlamaCppClient:
             else self.max_tokens,
             "chat_template_kwargs": {"enable_thinking": False},
         }
-        if use_json:
+        if schema is not None:
+            payload["response_format"] = {"type": "json_object", "schema": schema}
+        elif use_json:
             payload["response_format"] = {"type": "json_object"}
 
         # Count the rendered request, not a character estimate. Never truncate input.

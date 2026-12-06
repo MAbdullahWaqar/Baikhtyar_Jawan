@@ -8,21 +8,22 @@ import { LandingNavbar } from "@/app/components/LandingNavbar";
 import ContentLoader from "@/components/ContentLoader";
 import QuizModal from "@/components/QuizModal";
 import PersonalizedContentRenderer from "@/components/PersonalizedContentRenderer";
-import { backendUrl } from "@/lib/backendUrl";
-import { isUrdu } from "@/lib/uiLanguage";
+import { learnerFetch } from "@/lib/backendUrl";
+import { isUrdu, normalizeLanguage } from "@/lib/uiLanguage";
+import { deliverLesson, type LessonDelivery } from "@/lib/lessonDelivery";
+import { LessonTranslationRetry } from "@/components/LessonTranslationRetry";
+import { QuizFeedbackRetry, type QuizFeedback } from "@/components/QuizFeedbackRetry";
 
-type ContentState = {
+type ContentState = Partial<Omit<LessonDelivery, "content">> & {
   title: string | null;
   content: string | null;
   loading: boolean;
   error: string | null;
 };
 
-type JudgeResult = { marks: number; suggestion: string };
-type QuizReview = {
+type QuizReview = QuizFeedback & {
   questions: { question: string; answer: string }[];
   userAnswers: string[];
-  judgeResults?: JudgeResult[] | null;
   submittedAt?: string | null;
 };
 
@@ -47,9 +48,9 @@ function ContentView() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) {
-      const returnTo = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
-      router.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+    const login = `/login?returnTo=${encodeURIComponent(`${pathname}?${searchParams}`)}`;
+    if (!isLoggedIn || !user?.sessionToken) {
+      router.replace(login);
       return;
     }
     if (!titleParam) {
@@ -59,14 +60,16 @@ function ContentView() {
 
     setState((s) => ({ ...s, loading: true, error: null }));
 
-    const userId = (user as { userId?: string } | null)?.userId || "";
-    const userEmail = (user as { email?: string } | null)?.email || "";
 
     (async () => {
       try {
-        const subtopicRes = await fetch(
-          `${backendUrl(`/api/subtopic/${encodeURIComponent(titleParam)}`)}?course=${encodeURIComponent("Course 2")}&userId=${encodeURIComponent(userId)}&email=${encodeURIComponent(userEmail)}`
+        const subtopicRes = await learnerFetch(
+          `/api/subtopic/${encodeURIComponent(titleParam)}?course=${encodeURIComponent("Course 2")}`, user,
         );
+        if (subtopicRes.status === 401) {
+          router.replace(login);
+          return;
+        }
         if (subtopicRes.ok) {
           const subtopicData = await subtopicRes.json();
           if (subtopicData?.quiz?.questions?.length) {
@@ -75,16 +78,30 @@ function ContentView() {
               questions: subtopicData.quiz.questions,
               userAnswers: subtopicData.quiz.userAnswers || [],
               judgeResults: subtopicData.quiz.judgeResults || [],
+              replyLanguage: subtopicData.quiz.replyLanguage,
+              translationPending: subtopicData.quiz.translationPending,
               submittedAt: subtopicData.quiz.submittedAt || null,
             });
           }
-          if (subtopicData?.contentGenerated && typeof subtopicData?.content === "string" && subtopicData.content.trim()) {
-            setState({
-              title: subtopicData.subtopic || decodeURIComponent(titleParam),
-              content: subtopicData.content,
-              loading: false,
-              error: null,
-            });
+          if (subtopicData.contentGenerated || subtopicData.translationPending) {
+            const title = subtopicData.subtopic || decodeURIComponent(titleParam);
+            const lesson = subtopicData.translationPending
+              ? await deliverLesson(user, { course: "Course 2", subtopicName: title })
+              : {
+                content: subtopicData.content,
+                replyLanguage: normalizeLanguage(subtopicData.replyLanguage),
+                translationPending: false,
+              };
+            setState({ title, ...lesson, loading: false, error: null });
+            if (!lesson.translationPending && subtopicData.translationPending) {
+              learnerFetch("/api/user/subtopic/status", user, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ course: "Course 2", subtopicName: title, topic: topicParam || "", studied: true }),
+              })
+                .then(() => window.dispatchEvent(new Event("teachus:progress-updated")))
+                .catch(() => {});
+            }
             return;
           }
         }
@@ -95,62 +112,46 @@ function ContentView() {
         );
         if (!res.ok) throw new Error("Content not found");
         const data: { title: string; content: string } = await res.json();
-        let finalContent = data.content;
-
-        // Personalize and store on miss
-        try {
-          const qaRes = await fetch(`/api/course2/quiz?title=${encodeURIComponent(titleParam)}&level=${userLevel}&all=true`);
-          const qaData = await qaRes.json();
-          const quizQAs = qaData.quizQAs ?? qaData.questions ?? [];
-          const personalizeRes = await fetch(backendUrl("/api/personalize/content"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              userId: userId || undefined,
-              email: userEmail || undefined,
-              course: "Course 2",
-              topic: topicParam || "",
-              subtopicName: data.title,
-              userLevel,
-              baseContent: data.content,
-              quizQAs: Array.isArray(quizQAs) ? quizQAs : [],
-            }),
-          });
-          if (personalizeRes.ok) {
-            const p = await personalizeRes.json();
-            if (typeof p.content === "string" && p.content.trim()) finalContent = p.content;
-          }
-        } catch (e) {
-          console.error("[Personalize] Failed, using base content:", e);
+        const qaData = await fetch(`/api/course2/quiz?title=${encodeURIComponent(titleParam)}&level=${encodeURIComponent(userLevel)}&all=true`)
+          .then((response) => response.json())
+          .catch(() => ({}));
+        const quizQAs = qaData.quizQAs ?? qaData.questions;
+        const lesson = await deliverLesson(user, {
+          course: "Course 2",
+          subtopicName: data.title,
+          topic: topicParam || "",
+          baseContent: data.content,
+          quizQAs: Array.isArray(quizQAs) ? quizQAs : [],
+        });
+        if (lesson.translationPending) {
+          setState({ title: data.title, ...lesson, loading: false, error: null });
+          return;
         }
 
-        await fetch(backendUrl("/api/user/subtopic/status"), {
+        await learnerFetch("/api/user/subtopic/status", user, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            userId: userId || undefined,
-            email: userEmail || undefined,
             course: "Course 2",
             topic: topicParam || "",
             subtopicName: data.title,
             studied: true,
-            content: finalContent,
           }),
         }).catch(() => {});
         window.dispatchEvent(new Event("teachus:progress-updated"));
 
         setState({
           title: data.title,
-          content: finalContent,
+          ...lesson,
           loading: false,
           error: null,
         });
-      } catch {
+      } catch (error) {
         setState({
           title: decodeURIComponent(titleParam),
           content: null,
           loading: false,
-          error: "Content not found",
+          error: error instanceof Error ? error.message : "Could not load this lesson.",
         });
       }
     })();
@@ -184,11 +185,11 @@ function ContentView() {
     return <ContentLoader urdu={urdu} />;
   }
 
-  if (state.error || !state.content) {
+  if (state.error || (!state.content && !state.translationPending)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] flex items-center justify-center text-gray-600">
         <div className="text-center p-8 max-w-md">
-          <p className="text-gray-900 font-medium mb-2">Content not found</p>
+          <p className="text-gray-900 font-medium mb-2">{state.error || "Content not found"}</p>
           <p className="text-sm mb-4 opacity-90">
             No easy-level content found for &quot;{state.title || titleParam}&quot;.
           </p>
@@ -223,8 +224,20 @@ function ContentView() {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 pb-5 border-b border-[#c3bebb]/30 leading-tight tracking-tight">
             {state.title}
           </h1>
-          <PersonalizedContentRenderer content={state.content} speechLang={urdu ? "ur-PK" : "en-US"} />
-          {!quizCompleted && (
+          {state.translationPending ? (
+            <LessonTranslationRetry
+              course="Course 2"
+              title={state.title || titleParam}
+              topic={topicParam || ""}
+              language={state.replyLanguage || "english"}
+              onDelivered={(lesson) => setState((current) => ({ ...current, ...lesson }))}
+            />
+          ) : (
+            <div dir={isUrdu(state.replyLanguage) ? "rtl" : "ltr"} className={isUrdu(state.replyLanguage) ? "urdu-text" : undefined}>
+              <PersonalizedContentRenderer content={state.content || ""} speechLang={isUrdu(state.replyLanguage) ? "ur-PK" : "en-US"} />
+            </div>
+          )}
+          {!state.translationPending && !quizCompleted && (
             <div className="mt-10 pt-8 border-t border-[#c3bebb]/25">
               <button
                 onClick={() => setShowQuiz(true)}
@@ -244,6 +257,14 @@ function ContentView() {
                 Submitted at:{" "}
                 {quizReview.submittedAt ? new Date(quizReview.submittedAt).toLocaleString() : "—"}
               </p>
+              {quizReview.translationPending && (
+                <QuizFeedbackRetry
+                  course="Course 2"
+                  title={state.title || titleParam}
+                  language={quizReview.replyLanguage || "english"}
+                  onFeedback={(feedback) => setQuizReview((review) => review ? { ...review, ...feedback } : review)}
+                />
+              )}
               <div className="space-y-4 text-base md:text-lg leading-relaxed">
                 {quizReview.questions.map((q, idx) => {
                   const judge = quizReview.judgeResults?.[idx];
@@ -257,7 +278,8 @@ function ContentView() {
                       <p className="text-gray-500 text-xs mt-1"><span className="font-semibold">Model answer:</span> {q.answer}</p>
                       {judge?.suggestion && (
                         <p className="mt-2 pt-2 border-t border-[#c3bebb]/25 text-gray-700 italic">
-                          <span className="font-semibold not-italic">Teacher suggestion:</span> {judge.suggestion}
+                          <span className="font-semibold not-italic">Teacher suggestion:</span>{" "}
+                          <span dir={isUrdu(quizReview.replyLanguage) ? "rtl" : "ltr"}>{judge.suggestion}</span>
                         </p>
                       )}
                     </div>
@@ -277,8 +299,6 @@ function ContentView() {
           subtopicTitle={state.title || titleParam || ""}
           course={2}
           userLevel={(user as { level?: string })?.level || "easy"}
-          userEmail={(user as { email?: string })?.email}
-          userId={(user as { userId?: string })?.userId}
           urdu={urdu}
         />
       </main>

@@ -1,13 +1,13 @@
 # Baikhtyar Jawan
 
-Multilingual automotive-electrician learning platform. Next.js/Flask prototype:
-`fyp-main/`. Independent LangMem learner memory: `services/learner_memory/`.
+Multilingual automotive-electrician learning platform. The Next.js and Flask app
+lives in `fyp-main/`. LangMem learner memory lives in `services/learner_memory/`.
 
 All language generation now uses **one llama.cpp server**: official Google Gemma
 4 12B QAT Q4 text GGUF, with E4B Q8 as backup. Tutoring, personalization, quiz
-judging, Sparky, resource-agent decisions and memory updates share
-`http://127.0.0.1:8080/v1`, alias `learner-backbone`. No Ollama or Gemini service/key
-is required. MiniLM embeddings run on CPU, not another generation engine.
+judging, resource-agent decisions and memory updates share the local inference
+queue at `http://127.0.0.1:8080/v1`, alias `learner-backbone`. MiniLM embeddings
+run on CPU.
 
 ## Quick local setup
 
@@ -29,8 +29,8 @@ python3 scripts/local.py
 ```
 
 The first command also prepares dependencies and the runtime. The second
-initializes databases, seeds a fresh curriculum index and starts llama.cpp,
-Flask, Next.js and the memory worker. Open **http://localhost:3000**; keep the
+initializes databases, seeds a fresh curriculum index and starts llama.cpp, the
+inference queue, Flask, Next.js and the memory worker. Open **http://localhost:3000** and keep the
 launcher running. Ctrl+C stops its processes. Databases/volumes are preserved.
 
 Google may require accepting the Gemma license/access conditions on
@@ -71,8 +71,9 @@ system-wide; existing frontend/backend `.env` files are not overwritten.
 | --- | --- | --- |
 | Next.js | `127.0.0.1:3000` | Frontend |
 | Flask | `127.0.0.1:5000` | Existing app API |
-| llama.cpp | `127.0.0.1:8080` | All generation; one 8192-token slot |
-| MongoDB | `127.0.0.1:27018` | Existing prototype account/course/session data |
+| Inference queue | `127.0.0.1:8080` | Shared endpoint for app and worker generation |
+| llama.cpp | `127.0.0.1:8081` | One loaded model and one 8192-token slot |
+| MongoDB | `127.0.0.1:27018` | Accounts, course data and durable chat exchanges |
 | PostgreSQL + pgvector | `127.0.0.1:55433` | Dedicated learner memory |
 
 Config/random PostgreSQL password, weights, environments, archives, Chroma index
@@ -91,17 +92,28 @@ keys and CPU models. The launcher does not provision that optional pipeline.
 Default local curriculum retrieval reuses verified MiniLM and existing BTEC chunks
 in a **fresh** `.local/rag/` index; old Chroma indexes remain untouched.
 
-## Memory integration and scope
+## Learner turns
 
-Read [the teammate integration guide](docs/MEMORY_INTEGRATION.md). Memory is a
-trusted-backend Python API, not a public endpoint. Starting its worker **does not
-automatically wire prototype chat/frontend routes to it**; the team still needs
-to add ingestion/context calls.
+Sign in and open Sparky to use the tutor. The language layer uses the shared
+local Gemma model to normalize English, Urdu and Roman Urdu queries before
+planning, curriculum and resource retrieval, and memory lookup. The tutor
+writes its answer in English, then delivers it in the language saved in the
+learner's memory profile. The account language is the fallback for a profile
+without a saved preference. A request such as “answer this one in English”
+applies to the current reply. An explicit ongoing preference is saved through
+the background memory update.
 
-One server queues callers, but there is no tutor-priority scheduler yet. Memory
-updates are eventually consistent. Vetted memory/task prompts are unchanged.
-Memory qualification does not establish tutor, judge or resource-controller
-quality on 12B; those components need their own evaluations.
+Sparky keeps the original question, the delivered reply and their English
+versions. If localization fails, the learner can retry the saved English
+answer. Personalized lessons and quiz feedback also reuse their English output
+on a translation retry. Quiz answers are normalized before grading.
+Sign in again if your existing browser session predates signed learner sessions.
+
+The inference queue gives learner-facing calls priority. When both queues have
+work, the oldest background call can run after four learner-facing calls.
+Priority applies between completions. Memory updates are eventually consistent,
+so Sparky includes recent dialogue on each turn. Read the
+[memory integration guide](docs/MEMORY_INTEGRATION.md) for the service contract.
 
 `.local/`, private `.local-notes/`, weights, secrets, databases and logs must not
 be pushed. Qualification tests, experiments, proposal documents and private

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
-import { backendUrl } from "@/lib/backendUrl";
+import { backendUrl, learnerFetch } from "@/lib/backendUrl";
 
 /** Matches Sparky / assessment brown theme */
 const HEADER_BROWN = "#968e8a";
@@ -135,15 +135,17 @@ export default function DashboardPage() {
     if (normalizeLanguage(userTyped.preferredLanguage) === nextLanguage || updatingLanguage) return;
     setUpdatingLanguage(true);
     try {
-      const res = await fetch(backendUrl("/api/user/language"), {
+      const res = await learnerFetch("/api/user/language", user, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: userTyped.userId,
-          email: userTyped.email,
           preferredLanguage: nextLanguage,
         }),
       });
+      if (res.status === 401) {
+        router.replace("/login?returnTo=/dashboard");
+        return;
+      }
       if (!res.ok) throw new Error("Failed to update language");
       setUser({ ...userTyped, preferredLanguage: nextLanguage });
     } catch (error) {
@@ -166,26 +168,17 @@ export default function DashboardPage() {
       <LandingNavbar
         rightPrefix={
           <>
-            <div className="flex items-center gap-1 rounded-lg border border-[#c3bebb]/40 bg-white/80 p-1">
-              <button
-                type="button"
-                onClick={() => handleLanguageSwitch("english")}
-                disabled={updatingLanguage}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${!urdu ? "text-white" : "text-gray-700 hover:bg-[#f4f3f2]"}`}
-                style={!urdu ? { backgroundColor: HEADER_BROWN } : undefined}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLanguageSwitch("urdu")}
-                disabled={updatingLanguage}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${urdu ? "text-white" : "text-gray-700 hover:bg-[#f4f3f2]"}`}
-                style={urdu ? { backgroundColor: HEADER_BROWN } : undefined}
-              >
-                اردو
-              </button>
-            </div>
+            <select
+              aria-label={urdu ? "سیکھنے کی زبان" : "Learning language"}
+              value={normalizeLanguage(userTyped.preferredLanguage)}
+              onChange={(event) => void handleLanguageSwitch(normalizeLanguage(event.target.value))}
+              disabled={updatingLanguage}
+              className="rounded-lg border border-[#c3bebb]/40 bg-white px-3 py-2 text-sm font-medium text-gray-700"
+            >
+              <option value="english">English</option>
+              <option value="urdu">اردو</option>
+              <option value="roman_urdu">Roman Urdu</option>
+            </select>
             <button
               type="button"
               onClick={handleLogout}

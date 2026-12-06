@@ -1,4 +1,4 @@
-"""Normalized contracts for local-first curriculum + DDGS resource search."""
+"""Normalized contracts for local-first curriculum + web resource search."""
 from __future__ import annotations
 
 from enum import Enum
@@ -41,6 +41,17 @@ class SearchResult(BaseModel):
     classification_basis: str | None = None
     provider_score: float | None = None
     provider_score_kind: str | None = None
+    # Ranking evidence: sem, bm25f, rrf, term_coverage, level_adjustment.
+    score_components: dict[str, float] | None = None
+    # ⑨ link check: "ok", "ok_blocked_<code>" (bot-protected but exists) or None (not checked).
+    link_status: str | None = None
+    # Where this result came from for this request: "catalogue", "curriculum_index",
+    # "cache", or the web provider ("tavily", "wikipedia", "youtube", "ddgs", "searxng").
+    origin: str | None = None
+    # Time the stage that produced it took (catalogue/cache lookup or that provider's call).
+    retrieval_ms: float | None = None
+    # Time spent opening the link in ⑨ (0 when remembered from an earlier check).
+    verify_ms: float | None = None
 
 
 class ProviderError(BaseModel):
@@ -60,6 +71,8 @@ class ProviderSearchOutcome(BaseModel):
     error: ProviderError | None = None
     configured_deadline_seconds: float | None = None
     raw_response: Any | None = Field(default=None, exclude=True)
+    # Per-provider outcomes when this outcome merges several providers (web retrieval chain).
+    children: list["ProviderSearchOutcome"] = Field(default_factory=list, exclude=True)
 
     @property
     def status(self) -> Literal["success", "empty", "failure"]:
