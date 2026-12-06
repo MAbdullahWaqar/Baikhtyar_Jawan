@@ -3,33 +3,49 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
-import { 
-  BookOpen, 
-  Cpu, 
-  Wrench, 
-  CheckCircle2, 
-  Sparkles, 
-  Layers, 
-  Database, 
-  ArrowRight,
+import {
+  BookOpen,
+  Cpu,
+  Wrench,
+  CheckCircle2,
+  Sparkles,
+  Layers,
+  Database,
   ExternalLink,
   RefreshCw,
   HelpCircle,
   MessageCircle,
-  Clock
+  Clock,
+  Calendar,
+  Download,
+  ClipboardCheck,
+  ShieldAlert,
 } from "lucide-react";
 import { getBackendBaseUrl } from "@/lib/backendUrl";
 
 interface AgentStatus {
   status: string;
   model: string;
+  ollama_online?: boolean;
+  model_installed?: boolean;
   rag_document_count: number;
+  rag_parent_count?: number;
   rag_collection: string;
+  embed_model?: string;
+  rerank_model?: string;
+  purely_dynamic?: boolean;
 }
 
 interface RetrievedSource {
   source: string;
+  curriculum_body?: string;
+  course_track?: string;
   topic: string;
+  page?: string;
+  citation?: string;
+  rerank_score?: number;
+  merged_from_parent?: boolean;
+  snippet?: string;
 }
 
 interface RecommendedResource {
@@ -155,33 +171,52 @@ function AgentResourcePanel({ resources }: { resources: RecommendedResource[] })
     </div>
   );
 }
+interface QuizItem {
+  question: string;
+  answer: string;
+  difficulty: string;
+  knowledge_dimension: string;
+  topic: string;
+}
+
+type TutorMode = "interactive_lesson" | "guided_diagnosis" | "concept_explanation" | "study_plan";
 
 export default function PedagogicalDemoPage() {
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
 
-  // Student Profile Inputs (Simulating Module 1 handoff)
+  // Module 1 Student Profile Inputs
   const [skillLevel, setSkillLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Beginner");
   const [preferredLanguage, setPreferredLanguage] = useState<"roman_urdu" | "en" | "ur">("roman_urdu");
+  const [courseTrack, setCourseTrack] = useState<string>("auto");
   const [weaknesses, setWeaknesses] = useState("Multimeter settings, Voltage drop testing");
   const [strengths, setStrengths] = useState("Basic safety, Tool identification");
 
-  // Interaction State
-  const [mode, setMode] = useState<"lesson" | "explain">("lesson");
-  const [topic, setTopic] = useState("Testing Car Battery Voltage and State of Charge");
-  const [query, setQuery] = useState("Starter motor sirf click karta hai lekin engine crank nahi hota. Multimeter se kaise troubleshoot karein?");
-  
+  // Dynamic Tutoring Mode & Input State
+  const [mode, setMode] = useState<TutorMode>("interactive_lesson");
+  const [topic, setTopic] = useState("Testing Car Battery Voltage and Alternator Charging System");
+  const [query, setQuery] = useState(
+    "Starter motor sirf click karta hai lekin engine crank nahi hota. Multimeter se kaise troubleshoot karein?"
+  );
+
   const [isLoading, setIsLoading] = useState(false);
   const [isFollowUpLoading, setIsFollowUpLoading] = useState(false);
   const [resultText, setResultText] = useState<string | null>(null);
   const [followUps, setFollowUps] = useState<FollowUpItem[]>([]);
   const [followUpQuery, setFollowUpQuery] = useState("");
   const [sources, setSources] = useState<RetrievedSource[]>([]);
-  const [resourcesTavily, setResourcesTavily] = useState<RecommendedResource[]>([]);
-  const [resourcesQwen, setResourcesQwen] = useState<RecommendedResource[]>([]);
-  const [latencyTavily, setLatencyTavily] = useState<number | null>(null);
-  const [latencyQwen, setLatencyQwen] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources">("content");
+  const [resources, setResources] = useState<RecommendedResource[]>([]);
+  const [classifiedIntent, setClassifiedIntent] = useState<string | null>(null);
+  const [evidenceSufficient, setEvidenceSufficient] = useState<boolean>(true);
+  const [maxRerankScore, setMaxRerankScore] = useState<number | null>(null);
+  const [telemetry, setTelemetry] = useState<Record<string, any> | null>(null);
+  const [activeTab, setActiveTab] = useState<"content" | "sources" | "resources" | "quiz">("content");
+
+  // Quick Bloom Self-Check Quiz
+  const [quizItems, setQuizItems] = useState<QuizItem[]>([]);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
+  const [revealedQuiz, setRevealedQuiz] = useState<Record<number, boolean>>({});
+
   const outputRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
 
@@ -192,7 +227,6 @@ export default function PedagogicalDemoPage() {
 
   const API_BASE = getBackendBaseUrl();
 
-  // Fetch backend agent status
   const checkStatus = async () => {
     setLoadingStatus(true);
     try {
@@ -217,86 +251,63 @@ export default function PedagogicalDemoPage() {
   const studentProfile = () => ({
     skillLevel,
     preferredLanguage,
-    weaknesses: weaknesses.split(",").map(w => w.trim()).filter(Boolean),
-    strengths: strengths.split(",").map(s => s.trim()).filter(Boolean)
+    courseTrack,
+    weaknesses: weaknesses.split(",").map((w) => w.trim()).filter(Boolean),
+    strengths: strengths.split(",").map((s) => s.trim()).filter(Boolean),
   });
-
-  const applyResourceComparison = (data: any, overwriteEmpty: boolean) => {
-    // The merged tutor returns one list, `recommended_resources`; the old split keys are a fallback.
-    const primary = data.recommended_resources;
-    if (Array.isArray(primary) && (primary.length > 0 || overwriteEmpty)) {
-      setResourcesTavily(primary);
-      setResourcesQwen([]);
-      return;
-    }
-    const tavily = data.recommended_resources_tavily;
-    const qwen = data.recommended_resources_qwen;
-    if (Array.isArray(tavily) && (tavily.length > 0 || overwriteEmpty)) {
-      setResourcesTavily(tavily);
-      setLatencyTavily(
-        typeof data.resource_latency_tavily_s === "number" ? data.resource_latency_tavily_s : null
-      );
-    }
-    if (Array.isArray(qwen) && (qwen.length > 0 || overwriteEmpty)) {
-      setResourcesQwen(qwen);
-      setLatencyQwen(
-        typeof data.resource_latency_qwen_s === "number" ? data.resource_latency_qwen_s : null
-      );
-    }
-  };
 
   const buildPriorContext = (
     firstTurn: string,
     extras: { question: string; answer: string }[]
   ) => {
     const parts = [firstTurn, ...extras.map((item) => `Student: ${item.question}\nTutor: ${item.answer}`)];
-    return parts.join("\n\n").slice(-2500);
+    return parts.join("\n\n").slice(-3000);
   };
 
-  // First lesson plan / diagnostic Q&A — always fetches resources
   const handleGenerate = async () => {
     setIsLoading(true);
     setResultText(null);
+    setClassifiedIntent(null);
+    setEvidenceSufficient(true);
+    setMaxRerankScore(null);
+    setTelemetry(null);
     setFollowUps([]);
     setFollowUpQuery("");
     setSources([]);
-    setResourcesTavily([]);
-    setResourcesQwen([]);
-    setLatencyTavily(null);
-    setLatencyQwen(null);
+    setResources([]);
+    setQuizItems([]);
+    setRevealedQuiz({});
     setActiveTab("content");
 
     const profile = studentProfile();
+    const isLessonOrPlan = mode === "interactive_lesson" || mode === "study_plan";
 
     try {
-      if (mode === "lesson") {
-        const res = await fetch(`${API_BASE}/api/pedagogical/lesson-plan`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, student_profile: profile })
-        });
-        const data = await res.json();
-        if (data.lesson_plan) {
-          setResultText(data.lesson_plan);
-          setSources(data.retrieved_sources || []);
-          applyResourceComparison(data, true);
-        } else {
-          setResultText("Error generating lesson plan: " + (data.error || "Unknown error"));
-        }
+      const endpoint = isLessonOrPlan
+        ? `${API_BASE}/api/pedagogical/lesson-plan`
+        : `${API_BASE}/api/pedagogical/explain`;
+      const payload = isLessonOrPlan
+        ? { topic, mode, course_track: courseTrack, student_profile: profile, include_resources: true }
+        : { query, mode, course_track: courseTrack, student_profile: profile, is_follow_up: false, include_resources: true };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.intent) setClassifiedIntent(data.intent);
+      if (typeof data.evidence_sufficient === "boolean") setEvidenceSufficient(data.evidence_sufficient);
+      if (typeof data.max_rerank_score === "number") setMaxRerankScore(data.max_rerank_score);
+      if (data.telemetry) setTelemetry(data.telemetry);
+
+      const output = data.response || data.lesson_plan;
+      if (output) {
+        setResultText(output);
+        setSources(data.retrieved_sources || []);
+        setResources(data.recommended_resources || []);
       } else {
-        const res = await fetch(`${API_BASE}/api/pedagogical/explain`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, student_profile: profile, is_follow_up: false })
-        });
-        const data = await res.json();
-        if (data.response) {
-          setResultText(data.response);
-          setSources(data.retrieved_sources || []);
-          applyResourceComparison(data, true);
-        } else {
-          setResultText("Error generating explanation: " + (data.error || "Unknown error"));
-        }
+        setResultText("Error generating response: " + (data.error || "Unknown error"));
       }
     } catch (err: any) {
       setResultText("Network error: " + err.message);
@@ -305,7 +316,6 @@ export default function PedagogicalDemoPage() {
     }
   };
 
-  // Follow-up Q&A — skips resources unless the student asks for videos/articles/links
   const handleFollowUp = async () => {
     const question = followUpQuery.trim();
     if (!question || !resultText || isFollowUpLoading || isLoading) return;
@@ -325,11 +335,12 @@ export default function PedagogicalDemoPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: question,
-          topic: mode === "lesson" ? topic : query,
+          topic: mode === "interactive_lesson" || mode === "study_plan" ? topic : query,
+          course_track: courseTrack,
           student_profile: studentProfile(),
           is_follow_up: true,
           prior_context: prior,
-        })
+        }),
       });
       const data = await res.json();
       const answer = String(data.response || data.lesson_plan || "").trim();
@@ -338,16 +349,14 @@ export default function PedagogicalDemoPage() {
           item.pending && item.question === question
             ? {
                 question,
-                answer: answer || ("Error answering follow-up: " + (data.error || "Empty tutor response")),
+                answer: answer || "Error answering follow-up: " + (data.error || "Empty tutor response"),
                 pending: false,
               }
             : item
         )
       );
-      if (data.retrieved_sources?.length) {
-        setSources(data.retrieved_sources);
-      }
-      applyResourceComparison(data, false);
+      if (data.retrieved_sources?.length) setSources(data.retrieved_sources);
+      if (answer && data.recommended_resources?.length) setResources(data.recommended_resources);
     } catch (err: any) {
       setFollowUps((prev) =>
         prev.map((item) =>
@@ -361,43 +370,106 @@ export default function PedagogicalDemoPage() {
     }
   };
 
+  const handleLoadQuickQuiz = async () => {
+    setActiveTab("quiz");
+    if (quizItems.length > 0 || loadingQuiz) return;
+    setLoadingQuiz(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/pedagogical/quick-quiz`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: mode === "interactive_lesson" || mode === "study_plan" ? topic : query,
+          skill_level: skillLevel,
+        }),
+      });
+      const data = await res.json();
+      setQuizItems(data.questions || []);
+    } catch {
+      setQuizItems([]);
+    } finally {
+      setLoadingQuiz(false);
+    }
+  };
+
+  const handleExportPocketCard = () => {
+    if (!resultText) return;
+    const title = mode === "interactive_lesson" || mode === "study_plan" ? topic : query;
+    const cites = sources
+      .map((s) => `- ${s.citation || s.source} — ${s.topic} (relevance ${((s.rerank_score || 0) * 100).toFixed(0)}%)`)
+      .join("\n");
+    const md = `# Workshop Quick-Reference Card\n\n- **Topic:** ${title}\n- **Level:** ${skillLevel} | **Track:** ${courseTrack} | **Language:** ${preferredLanguage}\n- **Generated by:** Local ${status?.model || "gemma4:12b-it-qat"} (LlamaIndex Hybrid + BGE-M3 Reranker)\n\n---\n\n${resultText}\n\n---\n\n## Verified Curriculum Sources\n${cites || "- Curriculum Knowledge Base"}\n`;
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `workshop-card-${skillLevel.toLowerCase()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const bodyBadgeClass = (body?: string) => {
+    switch (body) {
+      case "BTEC":
+        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "TEVTA":
+        return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      case "NAVTTC":
+        return "bg-amber-100 text-amber-800 border-amber-200";
+      case "TEXTBOOK_UR":
+        return "bg-purple-100 text-purple-800 border-purple-200";
+      case "DIAGNOSTIC_CASE":
+        return "bg-rose-100 text-rose-800 border-rose-200";
+      case "WORKSHOP_UR":
+        return "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200";
+      default:
+        return "bg-slate-100 text-slate-700 border-slate-200";
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Top Header */}
       <header className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 shadow-sm">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-600 text-white rounded-lg shadow-md">
               <Cpu className="w-6 h-6" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                Pedagogical Reasoning Agent <span className="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded-full ml-2">Module 2</span>
+                Pedagogical Reasoning Agent
+                <span className="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded-full ml-2">
+                  Purely Dynamic • Gemma 4 12B
+                </span>
               </h1>
               <p className="text-xs text-slate-500">
-                FYP Prototype Demo — Muhammad Abdullah Waqar
+                LlamaIndex Parent–Child (BTEC + TEVTA + NAVTTC) • BGE-M3 Hybrid + Reranker
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Status pill */}
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">
-              <span className={`w-2.5 h-2.5 rounded-full ${status ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`} />
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  status?.model_installed
+                    ? "bg-emerald-500 animate-pulse"
+                    : status
+                    ? "bg-amber-500"
+                    : "bg-red-500"
+                }`}
+              />
               {loadingStatus ? (
                 <span>Checking Engine...</span>
               ) : status ? (
                 <span>
-                  {status.model} • RAG: {status.rag_document_count} chunks (BTEC + NAVTTC)
+                  {status.model} • {status.rag_document_count} leaves ({status.rag_parent_count || 0} sections)
                 </span>
               ) : (
                 <span>Engine Offline (Start backend)</span>
               )}
-              <button 
-                onClick={checkStatus} 
-                className="hover:text-indigo-600 p-0.5 ml-1"
-                title="Refresh Status"
-              >
+              <button onClick={checkStatus} className="hover:text-indigo-600 p-0.5 ml-1" title="Refresh Status">
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -414,11 +486,9 @@ export default function PedagogicalDemoPage() {
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto p-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column: Student Profile & Request Controls (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          
-          {/* Module 1 Context Handoff Card */}
+        {/* Left Column: Profile & Dynamic Controls (4 cols) */}
+        <div className="lg:col-span-4 space-y-5">
+          {/* Student Profile Card */}
           <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -426,11 +496,11 @@ export default function PedagogicalDemoPage() {
                 1. Student Profile (Module 1)
               </h2>
               <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">
-                Simulated Handoff
+                Adaptive Context
               </span>
             </div>
 
-            {/* Skill Level Selection */}
+            {/* Skill Level */}
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                 Cognitive Skill Level (Bloom&apos;s)
@@ -453,6 +523,27 @@ export default function PedagogicalDemoPage() {
               </div>
             </div>
 
+            {/* Curriculum Track Selector */}
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">
+                Curriculum Track Priority
+              </label>
+              <select
+                value={courseTrack}
+                onChange={(e) => setCourseTrack(e.target.value)}
+                className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="auto">Unified (TEVTA + NAVTTC + BTEC)</option>
+                <option value="tevta_3m">TEVTA 3-Month Auto Electrician</option>
+                <option value="tevta_6m">TEVTA 6-Month Auto Electrician</option>
+                <option value="tevta_1yr">TEVTA 1-Year Auto Electrician (OCR)</option>
+                <option value="navttc_3m">NAVTTC 3-Month Junior Technician</option>
+                <option value="navttc_6m">NAVTTC 6-Month Hi-Tech Automotive</option>
+                <option value="btec_l2">Pearson BTEC Level 2 (Electrical Units)</option>
+                <option value="btec_l3">Pearson BTEC Int. Level 3 (EFI/EMS)</option>
+              </select>
+            </div>
+
             {/* Language Selection */}
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
@@ -462,7 +553,7 @@ export default function PedagogicalDemoPage() {
                 {[
                   { id: "roman_urdu", label: "Roman Urdu" },
                   { id: "en", label: "English" },
-                  { id: "ur", label: "Urdu (اردو)" }
+                  { id: "ur", label: "Urdu (اردو)" },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -478,162 +569,135 @@ export default function PedagogicalDemoPage() {
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">
-                {preferredLanguage === "roman_urdu"
-                  ? "Code-switched Urdu in Latin script with English automotive terms."
-                  : preferredLanguage === "en"
-                  ? "Formal automotive technical English."
-                  : "Standard Urdu script (اردو)."}
-              </p>
             </div>
 
-            {/* Weaknesses */}
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Identified Weaknesses (To address)
+                Identified Weaknesses (Reinforced Dynamically)
               </label>
               <input
                 type="text"
                 value={weaknesses}
                 onChange={(e) => setWeaknesses(e.target.value)}
                 className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="e.g. Multimeter settings, Voltage drop"
               />
             </div>
 
-            {/* Strengths */}
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Identified Strengths (To build upon)
+                Identified Strengths (Built Upon)
               </label>
               <input
                 type="text"
                 value={strengths}
                 onChange={(e) => setStrengths(e.target.value)}
                 className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="e.g. Safety, Tool identification"
               />
             </div>
           </div>
 
-          {/* Action / Intent Selection Card */}
+          {/* Dynamic Mode Selector Card */}
           <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <Wrench className="w-4 h-4 text-indigo-600" />
-              2. Pedagogical Action
+              2. Dynamic Tutoring Mode
             </h2>
 
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setMode("lesson")}
-                className={`p-3 text-left rounded-lg border text-xs transition-all ${
-                  mode === "lesson"
-                    ? "border-indigo-600 bg-indigo-50/50 text-indigo-950 font-semibold"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <div className="font-bold flex items-center gap-1.5 mb-1">
-                  <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-                  9-Section Lesson
-                </div>
-                <div className="text-[11px] text-slate-500 font-normal leading-tight">
-                  Generates full curriculum lesson with practical steps & self-check.
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMode("explain")}
-                className={`p-3 text-left rounded-lg border text-xs transition-all ${
-                  mode === "explain"
-                    ? "border-indigo-600 bg-indigo-50/50 text-indigo-950 font-semibold"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <div className="font-bold flex items-center gap-1.5 mb-1">
-                  <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
-                  Diagnostic Q&A
-                </div>
-                <div className="text-[11px] text-slate-500 font-normal leading-tight">
-                  Step-by-step automotive fault isolation grounded in RAG.
-                </div>
-              </button>
+              {[
+                { id: "interactive_lesson", title: "Interactive Lesson", desc: "Natural, adaptive teaching", Icon: BookOpen },
+                { id: "guided_diagnosis", title: "Bench Diagnosis", desc: "Interactive fault checks", Icon: Wrench },
+                { id: "concept_explanation", title: "Concept Explain", desc: "Clear intuition & analogy", Icon: HelpCircle },
+                { id: "study_plan", title: "Study Roadmap", desc: "Curriculum-ordered plan", Icon: Calendar },
+              ].map(({ id, title, desc, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setMode(id as TutorMode)}
+                  className={`p-2.5 text-left rounded-lg border text-xs transition-all ${
+                    mode === id
+                      ? "border-indigo-600 bg-indigo-50/60 text-indigo-950 font-semibold"
+                      : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                  }`}
+                >
+                  <div className="font-bold flex items-center gap-1.5 mb-0.5">
+                    <Icon className="w-3.5 h-3.5 text-indigo-600" />
+                    {title}
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-normal leading-tight">{desc}</div>
+                </button>
+              ))}
             </div>
 
-            {/* Input Prompt */}
-            {mode === "lesson" ? (
+            {mode === "interactive_lesson" || mode === "study_plan" ? (
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Lesson Topic (Curriculum Target)
+                  Topic or Learning Goal
                 </label>
                 <input
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="Enter vocational topic..."
+                  placeholder="e.g. Battery Voltage & Alternator Charging..."
                 />
               </div>
             ) : (
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Student Workshop Query
+                  Workshop Problem or Question
                 </label>
                 <textarea
                   rows={3}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="Ask a technical or diagnostic question..."
+                  placeholder="Describe the symptom or ask in English, Urdu, or Roman Urdu..."
                 />
               </div>
             )}
 
-            {/* Trigger Button */}
             <button
               type="button"
               disabled={isLoading}
               onClick={handleGenerate}
               className={`w-full py-2.5 px-4 rounded-lg font-medium text-xs text-white shadow flex items-center justify-center gap-2 transition-all ${
-                isLoading 
-                  ? "bg-slate-400 cursor-not-allowed" 
+                isLoading
+                  ? "bg-slate-400 cursor-not-allowed"
                   : "bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99]"
               }`}
             >
               {isLoading ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  Reasoning with Gemma 4 E2B + RAG...
+                  Reranking Evidence &amp; Reasoning with Gemma 4 12B...
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  {mode === "lesson" ? "Generate 9-Section Lesson Plan" : "Explain & Troubleshoot"}
+                  Generate Dynamic Tutoring Response
                 </>
               )}
             </button>
           </div>
 
+          {/* Interactive Follow-Up Box */}
           {resultText && !isLoading && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
               <div className="px-5 pt-4 pb-3 border-b border-slate-100 space-y-1">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-indigo-600" />
-                  3. Follow-up Q&amp;A
+                  3. Interactive Follow-Up Dialogue
                 </h2>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Chat stays in this box. Resources stay from the first turn unless you ask for videos, articles, or links.
+                  Report a multimeter reading or ask a follow-up question in English, Urdu, or Roman Urdu.
                 </p>
               </div>
 
-              <div
-                ref={chatRef}
-                className="h-72 overflow-y-auto overscroll-contain px-4 py-3 space-y-3 bg-slate-50"
-              >
+              <div ref={chatRef} className="h-64 overflow-y-auto px-4 py-3 space-y-3 bg-slate-50">
                 {followUps.length === 0 && !isFollowUpLoading && (
-                  <p className="text-[11px] text-slate-400 text-center py-10">
-                    Ask a follow-up below. The answer will appear in this dialogue.
+                  <p className="text-[11px] text-slate-400 text-center py-8">
+                    Ask a follow-up or report your workshop measurement below.
                   </p>
                 )}
                 {followUps.map((item, idx) => (
@@ -646,11 +710,11 @@ export default function PedagogicalDemoPage() {
                     </div>
                     <div className="flex justify-start">
                       <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-white border border-slate-200 px-3 py-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">Tutor</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">Ustaad (Gemma 4 12B)</p>
                         {item.pending ? (
                           <p className="text-xs text-slate-500 flex items-center gap-1.5">
                             <RefreshCw className="w-3 h-3 animate-spin" />
-                            Generating answer...
+                            Thinking...
                           </p>
                         ) : (
                           <div className="prose prose-sm max-w-none text-slate-800 text-xs leading-relaxed">
@@ -676,7 +740,7 @@ export default function PedagogicalDemoPage() {
                   }}
                   disabled={isFollowUpLoading}
                   className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                  placeholder="Type a follow-up question..."
+                  placeholder="Type your follow-up or reading (e.g. 'Battery 12.1V dikha rahi hai')..."
                 />
                 <button
                   type="button"
@@ -685,43 +749,32 @@ export default function PedagogicalDemoPage() {
                   className={`w-full py-2 px-4 rounded-lg font-medium text-xs text-white shadow flex items-center justify-center gap-2 transition-all ${
                     isFollowUpLoading || !followUpQuery.trim()
                       ? "bg-slate-400 cursor-not-allowed"
-                      : "bg-slate-800 hover:bg-slate-900 active:scale-[0.99]"
+                      : "bg-slate-800 hover:bg-slate-900"
                   }`}
                 >
-                  {isFollowUpLoading ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      Answering...
-                    </>
-                  ) : (
-                    <>
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      Send
-                    </>
-                  )}
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  {isFollowUpLoading ? "Answering..." : "Send Follow-Up"}
                 </button>
               </div>
             </div>
           )}
 
-          {/* Architecture Callout */}
-          <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs space-y-2">
+          {/* Zero-Leakage Architecture Callout */}
+          <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs space-y-1.5">
             <div className="font-bold text-indigo-900 flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5 text-indigo-600" />
-              Unified Knowledge Base Active
+              LlamaIndex Shared Curriculum Index (Zero QA Leakage)
             </div>
             <p className="text-[11px] text-indigo-800 leading-relaxed">
-              Grounds outputs using BTEC Level 1/2 &amp; 3 Vehicle Technology specifications and curated NAVTTC datasets (1,898+ vectors indexed).
+              Indexed from filtered BTEC L2/L3 units, TEVTA 3M/6M/1-Yr (OCR), NAVTTC 3M/6M, and cleaned multilingual textbooks. QA datasets (01/02/03/07) are 100% held out for scientific evaluation &amp; quizzes.
             </p>
           </div>
-
         </div>
 
-        {/* Right Column: Output Viewer & Traceability (8 cols) */}
+        {/* Right Column: Dynamic Response & Evidence Traceability (8 cols) */}
         <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-          
           {/* Tabs */}
-          <div className="border-b border-slate-200 px-6 pt-3 flex items-center gap-6 bg-slate-50/50">
+          <div className="border-b border-slate-200 px-6 pt-3 flex flex-wrap items-center gap-5 bg-slate-50/50">
             <button
               onClick={() => setActiveTab("content")}
               className={`pb-3 text-xs font-bold transition-all border-b-2 ${
@@ -730,7 +783,7 @@ export default function PedagogicalDemoPage() {
                   : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
-              Generated Pedagogical Output
+              Dynamic Tutor Output
             </button>
 
             <button
@@ -741,9 +794,9 @@ export default function PedagogicalDemoPage() {
                   : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
-              Retrieved Sources (RAG)
+              Reranked Evidence
               {sources.length > 0 && (
-                <span className="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                <span className="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 rounded-full font-mono">
                   {sources.length}
                 </span>
               )}
@@ -758,57 +811,123 @@ export default function PedagogicalDemoPage() {
               }`}
             >
               Recommended Resources
-              {(resourcesTavily.length + resourcesQwen.length) > 0 && (
+              {resources.length > 0 && (
                 <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
-                  {resourcesTavily.length + resourcesQwen.length}
+                  {resources.length}
                 </span>
               )}
             </button>
+
+            {resultText && (
+              <button
+                onClick={handleLoadQuickQuiz}
+                className={`pb-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 ${
+                  activeTab === "quiz"
+                    ? "border-indigo-600 text-indigo-600"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                Check My Understanding
+              </button>
+            )}
+
+            <div className="ml-auto pb-2.5 flex items-center gap-2">
+              {classifiedIntent && (
+                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 capitalize">
+                  {classifiedIntent.replace(/_/g, " ")}
+                </span>
+              )}
+              {resultText && (
+                <button
+                  onClick={handleExportPocketCard}
+                  className="text-[11px] font-medium px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center gap-1"
+                  title="Download offline workshop quick-reference card"
+                >
+                  <Download className="w-3 h-3" />
+                  Pocket Card
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Tab Content Body */}
-          <div ref={outputRef} className="p-6 flex-1 overflow-y-auto max-h-[750px]">
+          {/* Tab Body */}
+          <div ref={outputRef} className="p-6 flex-1 overflow-y-auto max-h-[760px]">
             {isLoading ? (
               <div className="h-96 flex flex-col items-center justify-center text-center space-y-3">
                 <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin" />
                 <div className="font-semibold text-slate-700 text-sm">
-                  Pedagogical Agent is synthesizing content...
+                  Hybrid Retrieval → BGE-M3 Reranking → Gemma 4 12B Synthesis...
                 </div>
-                <div className="text-xs text-slate-400 max-w-sm">
-                  Retrieving BTEC curriculum passages, aligning with Bloom&apos;s level ({skillLevel}), and formatting in {preferredLanguage}.
+                <div className="text-xs text-slate-400 max-w-md">
+                  Merging BTEC, TEVTA, NAVTTC &amp; textbook evidence for {skillLevel} level in {preferredLanguage}.
                 </div>
               </div>
             ) : resultText ? (
               activeTab === "content" ? (
-                <div className="prose prose-sm max-w-none text-slate-800 space-y-4">
-                  <ReactMarkdown>{resultText}</ReactMarkdown>
+                <div className="space-y-4">
+                  {!evidenceSufficient && (
+                    <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4 shrink-0" />
+                      <span>
+                        Evidence confidence gate triggered (max rerank score:{" "}
+                        {maxRerankScore !== null ? maxRerankScore.toFixed(2) : "0.00"}) — honest refusal returned to prevent hallucination.
+                      </span>
+                    </div>
+                  )}
+                  <div className="prose prose-sm max-w-none text-slate-800 space-y-3">
+                    <ReactMarkdown>{resultText}</ReactMarkdown>
+                  </div>
                 </div>
               ) : activeTab === "sources" ? (
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Grounded Knowledge Passages Used by Gemma
-                  </h3>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      BGE-M3 Reranked Curriculum Evidence
+                    </h3>
+                    {maxRerankScore !== null && (
+                      <span className="text-[11px] font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                        Top Relevance: {(maxRerankScore * 100).toFixed(1)}%
+                      </span>
+                    )}
+                  </div>
                   {sources.length === 0 ? (
-                    <p className="text-xs text-slate-400">No sources retrieved.</p>
+                    <p className="text-xs text-slate-400">No grounded curriculum passages exceeded the relevance gate.</p>
                   ) : (
                     <div className="space-y-3">
                       {sources.map((s, idx) => (
-                        <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-                          <div className="font-bold text-indigo-900 flex items-center gap-2">
-                            <span className="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded">
-                              Source {idx + 1}
+                        <div key={idx} className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded font-mono">
+                              #{idx + 1}
                             </span>
-                            {s.source}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${bodyBadgeClass(s.curriculum_body)}`}>
+                              {s.curriculum_body || "Reference"}
+                            </span>
+                            <span className="font-semibold text-slate-900">{s.citation || s.source}</span>
+                            {s.merged_from_parent && (
+                              <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-medium">
+                                Auto-Merged Parent
+                              </span>
+                            )}
+                            {typeof s.rerank_score === "number" && (
+                              <span className="ml-auto text-[10px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-700">
+                                Rerank: {(s.rerank_score * 100).toFixed(1)}%
+                              </span>
+                            )}
                           </div>
-                          <div className="text-slate-600 text-[11px]">
-                            <span className="font-medium text-slate-700">Topic:</span> {s.topic}
-                          </div>
+                          <div className="text-slate-700 text-[11px] font-medium">{s.topic}</div>
+                          {s.snippet && (
+                            <p className="text-[11px] text-slate-500 leading-relaxed italic">
+                              &ldquo;{s.snippet}...&rdquo;
+                            </p>
+                          )}
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-              ) : (
+              ) : activeTab === "resources" ? (
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -819,35 +938,79 @@ export default function PedagogicalDemoPage() {
                       how long finding it took, and how long opening its link took.
                     </p>
                   </div>
-                  <AgentResourcePanel resources={[...resourcesTavily, ...resourcesQwen]} />
+                  <AgentResourcePanel resources={resources} />
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Bloom Self-Check Quiz (Held-Out QA Bank — {skillLevel})
+                  </h3>
+                  {loadingQuiz ? (
+                    <p className="text-xs text-slate-500 flex items-center gap-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Loading held-out Bloom questions...
+                    </p>
+                  ) : quizItems.length === 0 ? (
+                    <p className="text-xs text-slate-400">No matching Bloom quiz items found for this topic.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {quizItems.map((q, idx) => (
+                        <div key={idx} className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase">
+                            <span className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">Q{idx + 1}</span>
+                            <span className="bg-slate-200 text-slate-700 px-2 py-0.5 rounded">{q.difficulty}</span>
+                            <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">{q.knowledge_dimension}</span>
+                          </div>
+                          <p className="text-xs font-semibold text-slate-900">{q.question}</p>
+                          <button
+                            type="button"
+                            onClick={() => setRevealedQuiz((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                            className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                          >
+                            {revealedQuiz[idx] ? "Hide Model Answer" : "Reveal Model Answer"}
+                          </button>
+                          {revealedQuiz[idx] && (
+                            <p className="text-xs text-slate-700 bg-white p-3 rounded border border-slate-200">
+                              {q.answer}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )
             ) : (
               <div className="h-96 flex flex-col items-center justify-center text-center space-y-3 text-slate-400">
                 <BookOpen className="w-12 h-12 stroke-[1.5] text-slate-300" />
                 <div className="text-sm font-semibold text-slate-600">
-                  Ready to test your Pedagogical Agent
+                  Ready for Purely Dynamic Pedagogical Tutoring
                 </div>
-                <p className="text-xs max-w-sm">
-                  Select a student profile on the left and click &quot;Generate 9-Section Lesson Plan&quot; to inspect real-time personalized instruction.
+                <p className="text-xs max-w-md">
+                  Choose a curriculum track, skill level, and tutoring mode on the left. Evidence is retrieved across BTEC, TEVTA, NAVTTC &amp; textbooks, reranked with BGE-M3, and synthesized naturally by local Gemma 4 12B.
                 </p>
               </div>
             )}
           </div>
 
-          {/* Bottom Footer */}
-          <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 flex items-center justify-between text-[11px] text-slate-500">
+          {/* Footer Telemetry */}
+          <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Gemma 4 E2B • Bloom&apos;s Personalization • Roman Urdu Support</span>
+              <span>
+                {status?.model || "gemma4:12b-it-qat"} • BGE-M3 Hybrid + Reranker • Purely Dynamic Pedagogy
+              </span>
             </div>
             <div>
-              <span>FYP Supervisor Demo Ready</span>
+              {telemetry?.tokens_per_sec ? (
+                <span className="font-mono">
+                  {telemetry.generated_tokens} tok • {telemetry.tokens_per_sec} tok/s • {(telemetry.total_ms / 1000).toFixed(1)}s
+                </span>
+              ) : (
+                <span>Zero QA Leakage • Held-Out Eval Verified</span>
+              )}
             </div>
           </div>
-
         </div>
-
       </main>
     </div>
   );

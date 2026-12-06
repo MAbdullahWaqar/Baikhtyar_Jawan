@@ -1,0 +1,209 @@
+{
+  "version": "1.0",
+  "source": "Hierarchy Chat.jpeg — Auto Electrician & EFI Course Curriculum",
+  "pillars": [
+    {
+      "id": "1",
+      "name": "Foundational Knowledge",
+      "subtopics": [
+        {
+          "id": "1.0",
+          "name": "Reading Schematics & Diagrams",
+          "topic_type": "both",
+          "keywords": [
+            "schematic", "wiring diagram", "circuit diagram", "symbol", "blueprint",
+            "pinout", "color code", "wire color", "terminal designation", "din 72552",
+            "ڈایاگرام", "اسکیمیٹک", "وائرنگ ڈایاگرام"
+          ]
+        },
+        {
+          "id": "1.1",
+          "name": "Basic Electrical Theory",
+          "topic_type": "theory",
+          "children": ["Voltage, Current, Resistance, Ohm's Law", "Series & Parallel Circuits"],
+          "keywords": [
+            "ohm", "ohms law", "voltage", "current", "resistance", "ampere", "volt",
+            "series circuit", "parallel circuit", "power", "watt", "conductor", "insulator",
+            "magnetism", "electromagnetism", "inductance", "capacitance", "diode", "transistor",
+            "semiconductor", "kirchhoff", "ac", "dc", "polarity", "ground", "earth", "short circuit",
+            "open circuit", "voltage drop", "وولٹیج", "کرنٹ", "مزاحمت", "اوہم", "سرکٹ", "سیریز", "پیرلل"
+          ]
+        },
+        {
+          "id": "1.2",
+          "name": "Safety & Workshop Practices",
+          "topic_type": "both",
+          "children": ["PPE & Safe Practices", "Basic Bench Work"],
+          "keywords": [
+            "safety", "ppe", "personal protective", "fire", "extinguisher", "first aid",
+            "hazard", "accident", "workshop", "bench work", "filing", "hacksaw", "drilling",
+            "housekeeping", "environmental", "acid", "hydrogen", "ventilation", "goggles",
+            "gloves", "insulation", "حفاظت", "حفاظتی", "آگ", "ورکشاپ", "احتیاط"
+          ]
+        },
+        {
+          "id": "1.3",
+          "name": "Tools & Equipment",
+          "topic_type": "practical",
+          "children": ["Using a Multimeter", "Using Diagnostic Scanners", "Soldering & Wire Repair"],
+          "keywords": [
+            "multimeter", "dmm", "voltmeter", "ammeter", "ohmmeter", "oscilloscope",
+            "test lamp", "logic probe", "scanner", "obd", "obd-ii", "obd2", "diagnostic tool",
+            "hydrometer", "load tester", "soldering", "solder", "crimping", "wire stripper",
+            "hand tool", "wrench", "spanner", "screwdriver", "pliers", "micrometer", "vernier",
+            "ملٹی میٹر", "اسکینر", "سولڈرنگ", "اوزار", "ٹولز"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Core Automotive Systems",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "name": "Battery & Charging",
+          "topic_type": "both",
+          "children": ["Battery Principles & Testing", "Alternator/Regulator Diagnosis"],
+          "keywords": [
+            "battery", "lead acid", "agm", "electrolyte", "specific gravity", "sulfation",
+            "state of charge", "cold cranking", "cca", "parasitic draw", "jump start",
+            "charging", "alternator", "dynamo", "stator", "rotor", "rectifier", "diode bridge",
+            "slip ring", "carbon brush", "voltage regulator", "overcharging", "undercharging",
+            "belt tension", "battery light", "بیٹری", "آلٹرنیٹر", "چارجنگ", "ریگولیٹر", "ڈائنامو"
+          ]
+        },
+        {
+          "id": "2.2",
+          "name": "Ignition & Starting",
+          "topic_type": "both",
+          "children": ["Starter Motor Diagnosis", "Ignition System Diagnosis"],
+          "keywords": [
+            "starter", "starter motor", "self starter", "crank", "cranking", "solenoid",
+            "bendix", "armature", "commutator", "flywheel", "ring gear", "pinion", "overrunning clutch",
+            "ignition", "spark plug", "ignition coil", "coil on plug", "cop", "distributor",
+            "contact breaker", "condenser", "cdi", "firing order", "ignition timing", "dwell",
+            "misfire", "no spark", "اسٹارٹر", "سیلف", "اگنیشن", "اسپارک پلگ", "کوائل", "سولینائیڈ"
+          ]
+        },
+        {
+          "id": "2.3",
+          "name": "Lighting & Wiring",
+          "topic_type": "both",
+          "children": ["Wiring Harness Fabrication & Repair", "Diagnosing Lighting Circuits"],
+          "keywords": [
+            "lighting", "headlight", "headlamp", "tail light", "brake light", "turn signal",
+            "indicator", "flasher", "hazard light", "horn", "wiper", "washer", "relay", "fuse",
+            "fusible link", "circuit breaker", "wiring harness", "loom", "connector", "terminal",
+            "splice", "switch", "dimmer", "bulb", "led", "xenon", "hid",
+            "لائٹ", "ہیڈ لائٹ", "فیوز", "ریلے", "وائرنگ", "ہارن", "وائپر", "انڈیکیٹر"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Advanced Electronics",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "name": "ECU, EFI & Engine Management",
+          "topic_type": "both",
+          "children": ["ECU Function & Principles", "EFI vs Carburetor", "Diagnosing Check Engine Light", "Fuel Pump & Injector Testing"],
+          "keywords": [
+            "ecu", "ecm", "pcm", "efi", "fuel injection", "petrol injection", "injector",
+            "fuel pump", "fuel rail", "fuel pressure", "carburetor", "throttle body", "etcs",
+            "idle air control", "iac", "check engine", "mil", "engine management", "stoichiometric",
+            "air fuel ratio", "closed loop", "open loop", "cng", "vvt", "variable valve", "p0075",
+            "ای سی یو", "ای ایف آئی", "انجیکٹر", "فیول پمپ", "چیک انجن"
+          ]
+        },
+        {
+          "id": "3.2",
+          "name": "Sensors & Diagnostics",
+          "topic_type": "both",
+          "children": ["Sensor Functions (Crank, Cam, O2 etc.)", "Testing & Diagnosing Sensors", "Interpreting DTCs & Live Data"],
+          "keywords": [
+            "sensor", "crankshaft", "ckp", "camshaft", "cmp", "oxygen sensor", "o2 sensor",
+            "lambda", "maf", "map", "tps", "throttle position", "ect", "coolant temperature",
+            "iat", "knock sensor", "hall effect", "inductive", "piezoelectric", "thermistor",
+            "potentiometer", "dtc", "trouble code", "live data", "freeze frame", "fuel trim",
+            "waveform", "fault diagnosis", "diagnostic", "سینسر", "کوڈ", "تشخیص", "لائیو ڈیٹا"
+          ]
+        },
+        {
+          "id": "3.3",
+          "name": "Body Control & Comfort",
+          "topic_type": "both",
+          "children": ["BCM Functionality", "Power Windows, Locks, Gauges"],
+          "keywords": [
+            "bcm", "body control", "power window", "central locking", "door lock", "gauge",
+            "instrument cluster", "speedometer", "tachometer", "odometer", "fuel gauge",
+            "air conditioning", "hvac", "ac compressor", "blower motor", "condenser fan",
+            "radiator fan", "cooling fan", "evaporator", "climate control", "seat heater",
+            "اے سی", "ایئر کنڈیشنر", "کمپریسر", "بلوئر", "پاور ونڈو", "گیج", "کلسٹر"
+          ]
+        },
+        {
+          "id": "3.4",
+          "name": "Transmission & Stability",
+          "topic_type": "both",
+          "children": ["ABS, VSC, TCM Principles", "Diagnosing Stability Systems"],
+          "keywords": [
+            "abs", "anti-lock", "wheel speed sensor", "vsc", "esp", "esc", "traction control",
+            "tcm", "tcu", "transmission control", "eps", "electric power steering", "power steering",
+            "shift solenoid", "a/t", "cvt", "اے بی ایس", "ای پی ایس", "اسٹیئرنگ"
+          ]
+        },
+        {
+          "id": "3.5",
+          "name": "Safety & Security (SRS)",
+          "topic_type": "both",
+          "children": ["SRS/Airbag Systems", "Immobilizer & Anti-theft"],
+          "keywords": [
+            "srs", "airbag", "clock spring", "pretensioner", "crash sensor", "impact sensor",
+            "immobilizer", "transponder", "key fob", "smart key", "anti-theft", "alarm",
+            "ایئر بیگ", "ایس آر ایس", "اموبلائزر"
+          ]
+        },
+        {
+          "id": "3.6",
+          "name": "Audio & Entertainment",
+          "topic_type": "practical",
+          "children": ["Custom Audio Installations"],
+          "keywords": [
+            "audio", "stereo", "speaker", "amplifier", "subwoofer", "head unit", "infotainment",
+            "antenna", "bluetooth", "radio", "آڈیو", "اسپیکر"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Basic Mechanical Understanding",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "name": "Engine Operation Principles",
+          "topic_type": "theory",
+          "keywords": [
+            "four stroke", "4-stroke", "2-stroke", "compression", "combustion", "piston",
+            "cylinder", "valve timing", "cam belt", "timing belt", "cooling system", "lubrication",
+            "thermostat", "radiator", "diesel", "petrol", "otto cycle", "engine operation",
+            "انجن", "پسٹن", "سلنڈر", "والو", "کولنگ"
+          ]
+        },
+        {
+          "id": "4.2",
+          "name": "CAN Bus Fundamentals",
+          "topic_type": "theory",
+          "keywords": [
+            "can bus", "can-bus", "can high", "can low", "lin bus", "flexray", "most bus",
+            "multiplex", "multiplexing", "terminating resistor", "120 ohm", "60 ohm",
+            "twisted pair", "network communication", "data bus", "کین بس"
+          ]
+        }
+      ]
+    }
+  ]
+}

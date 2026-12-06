@@ -1,6 +1,8 @@
 import os
 import json
 import random
+import sys
+import traceback
 from pathlib import Path
 from typing import Tuple, Any
 from datetime import datetime, timezone
@@ -18,6 +20,9 @@ from uuid import uuid4
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _BACKEND_DIR.parent
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
+
 load_dotenv(_BACKEND_DIR / ".env")
 from language_layer import (
   Language, LanguageLayerError, has_arabic_letters, localize_reply, localize_texts,
@@ -63,7 +68,7 @@ print(f"[CORS] Allowed origins ({len(cors_origins)}): {cors_origins}")
 MONGO_URI = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
 MONGO_DB = os.getenv("MONGODB_DB", "teachus_fyp")
 
-mongo_client = MongoClient(MONGO_URI)
+mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2500)
 db = mongo_client[MONGO_DB]
 users: Collection = db["users"]
 quiz_submissions: Collection = db["quiz_submissions"]
@@ -71,25 +76,29 @@ assessment_feedback: Collection = db["assessment_feedback"]
 assessment_feedback.create_index("createdAt", expireAfterSeconds=86400)
 personalized_content: Collection = db["personalized_content"]
 user_subtopics: Collection = db["user_subtopics"]
+sparky_sessions: Collection = db["sparky_sessions"]
 
 # Single source of truth for per-user subtopic learning artifacts
-user_subtopics.create_index(
-  [("userId", ASCENDING), ("course", ASCENDING), ("subtopic", ASCENDING)],
-  unique=True,
-  name="uniq_user_course_subtopic",
-)
-user_subtopics.create_index([("userId", ASCENDING), ("course", ASCENDING)], name="idx_user_course")
-user_subtopics.create_index([("userId", ASCENDING), ("studied", ASCENDING)], name="idx_user_studied")
-
 sparky_sessions: Collection = db["sparky_sessions"]
-sparky_sessions.create_index(
-  [("userId", ASCENDING), ("dateKey", ASCENDING)],
-  unique=True,
-  name="uniq_sparky_user_day",
-)
 sparky_turns: Collection = db["sparky_turns"]
-sparky_turns.create_index([("learnerId", ASCENDING), ("dateKey", -1), ("createdAt", -1), ("_id", -1)])
-sparky_turns.create_index([("memory.status", ASCENDING), ("createdAt", ASCENDING)])
+# Non-fatal when MongoDB is offline so standalone pedagogical endpoints still boot cleanly.
+try:
+  user_subtopics.create_index(
+    [("userId", ASCENDING), ("course", ASCENDING), ("subtopic", ASCENDING)],
+    unique=True,
+    name="uniq_user_course_subtopic",
+  )
+  user_subtopics.create_index([("userId", ASCENDING), ("course", ASCENDING)], name="idx_user_course")
+  user_subtopics.create_index([("userId", ASCENDING), ("studied", ASCENDING)], name="idx_user_studied")
+  sparky_sessions.create_index(
+    [("userId", ASCENDING), ("dateKey", ASCENDING)],
+    unique=True,
+    name="uniq_sparky_user_day",
+  )
+  sparky_turns.create_index([("learnerId", ASCENDING), ("dateKey", -1), ("createdAt", -1), ("_id", -1)])
+  sparky_turns.create_index([("memory.status", ASCENDING), ("createdAt", ASCENDING)])
+except Exception as _mongo_err:
+  print(f"[MongoDB] Offline at startup ({_mongo_err}); standalone pedagogical endpoints remain available.")
 tutor_archive = TutorArchive(sparky_turns)
 
 LEVEL_QUIZ_MIX_ASSESS = {
@@ -1657,13 +1666,33 @@ def migrate_user_subtopics():
 
 
 # =====================================================================
-# MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH ORCHESTRATED)
+# MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH + LLAMAINDEX + GEMMA 4 12B)
 # Lead: Muhammad Abdullah Waqar
 # =====================================================================
 def get_pedagogical_workflow():
     from pedagogical_langgraph import get_rag, MODEL_NAME, LLAMA_CPP_BASE_URL, pedagogical_graph
     return {"graph": pedagogical_graph, "get_rag": get_rag,
             "model_name": MODEL_NAME, "inference_url": LLAMA_CPP_BASE_URL}
+
+
+def _load_held_out_bloom_qas() -> list[dict]:
+    """Load strictly held-out 07_Senior_Bloom_QA.json for live micro-quizzes (never indexed in RAG)."""
+    global _bloom_qa_cache
+    if _bloom_qa_cache is not None:
+        return _bloom_qa_cache
+    fyp_root = Path(os.getenv("FYP_ROOT", str(_BACKEND_DIR.parents[3])))
+    p = fyp_root / "Datasets" / "Cleaned_Dataset_FYP" / "07_Senior_Bloom_QA.json"
+    if p.is_file():
+        try:
+            with p.open("r", encoding="utf-8") as f:
+                _bloom_qa_cache = json.load(f)
+        except Exception as exc:
+            print(f"[QuickQuiz] Failed loading {p}: {exc}")
+            _bloom_qa_cache = []
+    else:
+        _bloom_qa_cache = []
+    return _bloom_qa_cache
+
 
 @app.route("/api/pedagogical/status", methods=["GET"])
 def pedagogical_status():
@@ -1682,25 +1711,31 @@ def pedagogical_status():
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
+
 @app.route("/api/pedagogical/lesson-plan", methods=["POST"])
 def pedagogical_lesson_plan():
-    data = request.get_json() or {}
-    topic = data.get("topic")
+    """Generate a purely dynamic, curriculum-grounded interactive lesson or study plan."""
+    data = request.get_json(silent=True) or {}
+    topic = (data.get("topic") or "").strip()
     if not topic:
         return jsonify({"error": "topic is required"}), 400
     profile = data.get("student_profile") or {}
-    
+    requested_mode = (data.get("mode") or "interactive_lesson").strip().lower()
+    course_track = (data.get("course_track") or profile.get("courseTrack") or "auto").strip().lower()
+
     state_input = {
         "student_id": profile.get("studentId", "stu_guest"),
         "topic": topic,
-        "query": "",
-        "skill_level": profile.get("skillLevel", "Beginner"),
-        "strengths": profile.get("strengths", []),
-        "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu"),
+        "query": (data.get("query") or "").strip(),
+        "requested_mode": requested_mode,
+        "course_track": course_track,
+        "skill_level": profile.get("skillLevel") or data.get("skill_level") or "Beginner",
+        "strengths": profile.get("strengths") or data.get("strengths") or [],
+        "weaknesses": profile.get("weaknesses") or data.get("weaknesses") or [],
+        "preferred_language": profile.get("preferredLanguage") or data.get("preferred_language") or "roman_urdu",
         "is_follow_up": False,
         "prior_context": "",
-        "include_resources": True,
+        "include_resources": bool(data.get("include_resources", True)),
     }
     try:
         wf = get_pedagogical_workflow()
@@ -1723,25 +1758,30 @@ def pedagogical_lesson_plan():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route("/api/pedagogical/explain", methods=["POST"])
 def pedagogical_explain():
-    data = request.get_json() or {}
-    query = data.get("query")
+    """Dynamic explanation, guided workshop diagnosis, study plan, or follow-up Q&A."""
+    data = request.get_json(silent=True) or {}
+    query = (data.get("query") or "").strip()
     if not query:
         return jsonify({"error": "query is required"}), 400
     profile = data.get("student_profile") or {}
-    
+    course_track = (data.get("course_track") or profile.get("courseTrack") or "auto").strip().lower()
+
     state_input = {
         "student_id": profile.get("studentId", "stu_guest"),
         "query": query,
-        "topic": data.get("topic") or "",
-        "skill_level": profile.get("skillLevel", "Beginner"),
-        "strengths": profile.get("strengths", []),
-        "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu"),
+        "topic": (data.get("topic") or "").strip(),
+        "requested_mode": (data.get("mode") or "").strip().lower(),
+        "course_track": course_track,
+        "skill_level": profile.get("skillLevel") or data.get("skill_level") or "Beginner",
+        "strengths": profile.get("strengths") or data.get("strengths") or [],
+        "weaknesses": profile.get("weaknesses") or data.get("weaknesses") or [],
+        "preferred_language": profile.get("preferredLanguage") or data.get("preferred_language") or "roman_urdu",
         "is_follow_up": bool(data.get("is_follow_up")),
-        "prior_context": (data.get("prior_context") or "")[:2500],
-        "include_resources": bool(data.get("include_resources")),
+        "prior_context": (data.get("prior_context") or "")[:3000],
+        "include_resources": bool(data.get("include_resources", not bool(data.get("is_follow_up")))),
     }
     try:
         if state_input["prior_context"].strip():
@@ -1759,6 +1799,11 @@ def pedagogical_explain():
             "skill_level": result.get("skill_level"),
             "language": language,
             "intent": result.get("intent"),
+            "topic_type": result.get("topic_type"),
+            "taxonomy_subtopic": result.get("taxonomy_subtopic"),
+            "evidence_sufficient": result.get("evidence_sufficient", True),
+            "refused": not bool(result.get("evidence_sufficient", True)),
+            "max_rerank_score": result.get("max_rerank_score", 0.0),
             "response": response_text,
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
@@ -1770,6 +1815,47 @@ def pedagogical_explain():
         }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/pedagogical/quick-quiz", methods=["POST"])
+def pedagogical_quick_quiz():
+    """Return 3 Bloom-graded self-check questions from the held-out 07_Senior_Bloom_QA bank."""
+    data = request.get_json(silent=True) or {}
+    topic = (data.get("topic") or "").strip().lower()
+    skill = (data.get("skill_level") or "Beginner").strip().lower()
+    diff_target = "easy" if skill in ("beginner", "easy") else ("hard" if skill in ("advanced", "hard") else "intermediate")
+
+    pool = _load_held_out_bloom_qas()
+    if not pool:
+        return jsonify({"questions": []}), 200
+
+    keywords = [w for w in re.findall(r"[a-z0-9]{3,}", topic) if w not in {"the", "and", "for", "with", "how", "car", "vehicle"}]
+    scored = []
+    for item in pool:
+        if (item.get("difficulty") or "").lower() != diff_target:
+            continue
+        hay = f"{item.get('topic','')} {item.get('question','')}".lower()
+        hits = sum(1 for k in keywords if k in hay)
+        if hits > 0:
+            scored.append((hits, item))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    top_pool = [it for _, it in scored[:25]]
+    random.shuffle(top_pool)
+    picked = top_pool[:3]
+    return jsonify({
+        "topic": topic,
+        "difficulty": diff_target,
+        "questions": [
+            {
+                "question": q.get("question", ""),
+                "answer": q.get("answer", ""),
+                "difficulty": q.get("difficulty", diff_target),
+                "knowledge_dimension": q.get("knowledge_dimension") or "Conceptual",
+                "topic": q.get("topic", ""),
+            }
+            for q in picked
+        ],
+    }), 200
 
 
 if __name__ == "__main__":
