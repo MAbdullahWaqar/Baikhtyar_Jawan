@@ -14,7 +14,7 @@ import type { JudgeResult } from "@/components/QuizFeedbackRetry";
 const API = getBackendBaseUrl();
 
 /** Matches curriculum / Sparky brown header */
-const HEADER_BROWN = "#968e8a";
+const HEADER_BROWN = "#174d37";
 
 type AQ = {
   question: string;
@@ -148,7 +148,7 @@ export default function AssessmentPage() {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen flex flex-col bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-800"
+        className="min-h-screen flex flex-col bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-800"
       >
         <LandingNavbar />
         <div className="flex flex-1 items-center justify-center">
@@ -163,11 +163,11 @@ export default function AssessmentPage() {
   if (!["Course 1", "Course 2", "Course 3"].includes(enrolled)) {
     return (
       <div
-        className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}
+        className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-900 ${urdu ? "urdu-text" : ""}`}
       >
         <LandingNavbar />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-8 shadow-sm">
+          <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-8 shadow-sm">
             <h1 className="text-2xl font-bold text-gray-900 md:text-3xl mb-4">{urdu ? "سب سے پہلے اندراج کریں" : "Enrollment required"}</h1>
             <p className="text-base leading-relaxed text-gray-700 mb-8 md:text-lg">
               {urdu
@@ -189,12 +189,12 @@ export default function AssessmentPage() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-900 ${urdu ? "urdu-text" : ""}`}
     >
       <LandingNavbar />
       <main className="mx-auto w-full max-w-[min(100%,1100px)] px-4 py-8 sm:px-6 md:px-7 lg:px-8">
-        <section className="mb-8 overflow-hidden rounded-2xl border border-[#c3bebb]/45 bg-white shadow-sm">
-          <div className="border-b border-[#c3bebb]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
+        <section className="mb-8 overflow-hidden rounded-2xl border border-[#d6d3d1]/45 bg-white shadow-sm">
+          <div className="border-b border-[#d6d3d1]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">{urdu ? "خودکار اسیسمنٹ" : "Automated assessment"}</h1>
             <p className="mt-2 text-base text-white/95 md:text-lg">
               {urdu ? "کورس" : "Course"}: <span className="font-semibold text-white">{enrolled}</span>
@@ -222,7 +222,7 @@ export default function AssessmentPage() {
         ) : null}
 
         {results && totalMarks !== null ? (
-          <div className="mb-8 rounded-2xl border border-[#c3bebb]/40 bg-[#faf8f7] p-5 shadow-sm sm:p-6">
+          <div className="mb-8 rounded-2xl border border-[#d6d3d1]/40 bg-[#fafaf9] p-5 shadow-sm sm:p-6">
             <p className="text-xs font-bold uppercase tracking-wide md:text-sm" style={{ color: HEADER_BROWN }}>
               {urdu ? "نتیجہ" : "Score"}
             </p>
@@ -244,9 +244,9 @@ export default function AssessmentPage() {
             const open = reviewOpen[i] ?? false;
             const r = results?.[i];
             return (
-              <div key={i} className="rounded-2xl border border-[#c3bebb]/40 bg-white p-5 shadow-sm sm:p-6">
+              <div key={i} className="rounded-2xl border border-[#d6d3d1]/40 bg-white p-5 shadow-sm sm:p-6">
                 <div className="mb-3 flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#5c5755] md:text-sm">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#57534e] md:text-sm">
                     {urdu ? "سوال" : "Q"}
                     {i + 1} · {q.difficulty}
                   </span>
@@ -261,7 +261,7 @@ export default function AssessmentPage() {
                 </div>
                 <p className="mb-3 text-base font-medium leading-relaxed text-gray-900 md:text-lg">{q.question}</p>
                 <textarea
-                  className="w-full min-h-[100px] rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base outline-none transition focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:text-lg"
+                  className="w-full min-h-[100px] rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base outline-none transition focus:border-[#174d37] focus:ring-2 focus:ring-[#174d37]/25 md:text-lg"
                   placeholder={urdu ? "اپنا جواب لکھیں…" : "Your answer…"}
                   value={answers[i] ?? ""}
                   onChange={(e) => {
@@ -285,16 +285,16 @@ export default function AssessmentPage() {
                   }
                 >
                   {open ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-                  {urdu ? "ماڈل جواب اور ویڈیو" : "Review model answer & resource"}
+                  {urdu ? "صحیح جواب اور مزید مواد" : "See the answer & learn more"}
                 </button>
 
                 {open ? (
-                  <div className="mt-3 rounded-xl border border-[#c3bebb]/35 bg-[#f4f3f2] p-4 text-base leading-relaxed md:p-5">
-                    <p className="mb-2 font-semibold text-gray-900">{urdu ? "ماڈل جواب" : "Model answer"}</p>
+                  <div className="mt-3 rounded-xl border border-[#d6d3d1]/35 bg-[#f5f5f4] p-4 text-base leading-relaxed md:p-5">
+                    <p className="mb-2 font-semibold text-gray-900">{urdu ? "صحیح جواب" : "Correct answer"}</p>
                     <p className="mb-4 whitespace-pre-wrap text-gray-800">{q.modelAnswer || "—"}</p>
                     {q.sourceUrl ? (
                       <p>
-                        <span className="font-semibold text-gray-900">{urdu ? "وسیلہ (ویڈیو)" : "Resource (video)"}: </span>
+                        <span className="font-semibold text-gray-900">{urdu ? "مزید سیکھنے کے لیے" : "Learn more"}: </span>
                         <a
                           href={q.sourceUrl}
                           target="_blank"
@@ -306,13 +306,13 @@ export default function AssessmentPage() {
                         </a>
                       </p>
                     ) : (
-                      <p className="text-gray-500">{urdu ? "کوئی لنک دستیاب نہیں۔" : "No source URL for this item."}</p>
+                      <p className="text-gray-500">{urdu ? "اس سوال کے لیے کوئی اضافی لنک نہیں۔" : "No extra material for this question."}</p>
                     )}
                   </div>
                 ) : null}
 
                 {r?.suggestion ? (
-                  <div className="mt-4 rounded-xl border border-[#c3bebb]/35 bg-[#ebe8e6]/60 px-4 py-3 text-base md:px-5 md:py-4">
+                  <div className="mt-4 rounded-xl border border-[#d6d3d1]/35 bg-[#e7e5e4]/60 px-4 py-3 text-base md:px-5 md:py-4">
                     <p className="mb-1 font-semibold text-gray-900">{urdu ? "تجاویز" : "Feedback"}</p>
                     <p dir={isUrdu(feedbackLanguage) ? "rtl" : "ltr"} className="text-gray-800">{r.suggestion}</p>
                   </div>
@@ -328,7 +328,7 @@ export default function AssessmentPage() {
               type="button"
               onClick={() => void submitJudge()}
               disabled={grading}
-              className="inline-flex items-center gap-2 rounded-xl px-8 py-3 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#c3bebb] disabled:text-gray-600 md:text-lg"
+              className="inline-flex items-center gap-2 rounded-xl px-8 py-3 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#d6d3d1] disabled:text-gray-600 md:text-lg"
               style={{ backgroundColor: HEADER_BROWN }}
             >
               {grading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}

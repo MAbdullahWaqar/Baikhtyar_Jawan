@@ -41,7 +41,7 @@ const RESOURCE_HEADINGS_UR = "### ذاتی تجویز کردہ وسائل";
 const RESOURCE_HEADINGS_ROMAN_URDU = "### Tajweez Karda Taleemi Zarae";
 
 /** Table header brown — same as Course 1 learn `FOUNDATION_BROWN` */
-const HEADER_BROWN = "#968e8a";
+const HEADER_BROWN = "#174d37";
 
 // ─── Content Section Parser ─────────────────────────────────────────────────
 
@@ -291,8 +291,8 @@ const proseLessonClass =
   "[&_p]:my-3 [&_p]:text-base [&_p]:md:text-lg " +
   "[&_ul]:my-3 [&_ol]:my-3 [&_li]:ml-6 [&_li]:my-1.5 [&_li]:text-base [&_li]:md:text-lg " +
   "[&_strong]:font-semibold [&_strong]:text-gray-900 " +
-  "[&_code]:bg-[#ebe8e6] [&_code]:px-2 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm " +
-  "[&_blockquote]:border-l-4 [&_blockquote]:border-[#c3bebb] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-gray-700 " +
+  "[&_code]:bg-[#e7e5e4] [&_code]:px-2 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm " +
+  "[&_blockquote]:border-l-4 [&_blockquote]:border-[#d6d3d1] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-gray-700 " +
   "[&_hr]:hidden [&_hr]:m-0 [&_hr]:h-0 [&_hr]:border-0";
 
 const markdownComponents = {
@@ -309,10 +309,10 @@ function SectionAccordion({
   index: number;
 }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
-  const bodyZebra = index % 2 === 0 ? "bg-[#f5f4f3]" : "bg-[#e8e4e2]";
+  const bodyZebra = index % 2 === 0 ? "bg-[#f5f5f4]" : "bg-[#e7e5e4]";
 
   return (
-    <div className="rounded-xl border border-[#c3bebb]/40 overflow-hidden shadow-sm bg-[#ebe8e6]">
+    <div className="rounded-xl border border-[#d6d3d1]/40 overflow-hidden shadow-sm bg-[#e7e5e4]">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
@@ -335,7 +335,7 @@ function SectionAccordion({
       </button>
 
       {isOpen && (
-        <div className={`px-5 py-5 md:px-7 md:py-7 border-t border-[#c3bebb]/35 ${bodyZebra}`}>
+        <div className={`px-5 py-5 md:px-7 md:py-7 border-t border-[#d6d3d1]/35 ${bodyZebra}`}>
           <div className={proseLessonClass}>
             <ReactMarkdown components={markdownComponents}>{section.body}</ReactMarkdown>
           </div>
@@ -355,11 +355,11 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
       href={resource.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#c3bebb]/35 bg-[#faf8f7] shadow-sm transition-all duration-200 hover:border-[#968e8a]/55 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#968e8a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ebe8e6]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#d6d3d1]/35 bg-[#fafaf9] shadow-sm transition-all duration-200 hover:border-[#174d37]/55 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174d37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e7e5e4]"
       title={openLabel}
     >
       {ytId ? (
-        <div className="relative aspect-video w-full shrink-0 bg-[#2a2624]">
+        <div className="relative aspect-video w-full shrink-0 bg-[#1c1917]">
           <img
             src={youtubeThumbnailUrl(ytId)}
             alt={`${resource.title} — YouTube thumbnail`}
@@ -369,7 +369,7 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" aria-hidden />
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#968e8a] shadow-lg ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-110"
+            className="pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#174d37] shadow-lg ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-110"
             aria-hidden
           >
             <svg className="ml-0.5 h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -381,24 +381,24 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
           </span>
         </div>
       ) : (
-        <div className="flex h-36 w-full shrink-0 flex-col items-center justify-center gap-2 border-b border-[#c3bebb]/30 bg-gradient-to-br from-[#e8e4e2] to-[#d4cfcc] px-4">
-          <span className="rounded-md border border-[#c3bebb]/45 bg-[#faf8f7]/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#5c5755]">
+        <div className="flex h-36 w-full shrink-0 flex-col items-center justify-center gap-2 border-b border-[#d6d3d1]/30 bg-gradient-to-br from-[#e7e5e4] to-[#d6d3d1] px-4">
+          <span className="rounded-md border border-[#d6d3d1]/45 bg-[#fafaf9]/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#57534e]">
             {kindLabel}
           </span>
         </div>
       )}
 
       <div className="flex flex-1 flex-col p-4 md:p-5">
-        <p className="text-base font-bold leading-snug text-gray-900 decoration-[#968e8a] underline-offset-2 group-hover:underline md:text-lg">
+        <p className="text-base font-bold leading-snug text-gray-900 decoration-[#174d37] underline-offset-2 group-hover:underline md:text-lg">
           {resource.title}
         </p>
         {resource.description && (
           <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-gray-700 md:text-base">{resource.description}</p>
         )}
-        <p className="mt-2 break-all font-mono text-[11px] leading-snug text-[#968e8a] underline-offset-2 group-hover:underline md:text-xs" title={resource.url}>
+        <p className="mt-2 break-all font-mono text-[11px] leading-snug text-[#174d37] underline-offset-2 group-hover:underline md:text-xs" title={resource.url}>
           {resource.url}
         </p>
-        <span className="mt-2 inline-block text-xs font-semibold text-[#968e8a]">{openLabel} →</span>
+        <span className="mt-2 inline-block text-xs font-semibold text-[#174d37]">{openLabel} →</span>
       </div>
     </a>
   );
@@ -443,13 +443,13 @@ function FlashcardModal({
         onClick={onClose}
       />
       <div
-        className={`relative z-10 flex min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-[#c3bebb]/50 bg-white shadow-2xl transition-all duration-500 ease-out will-change-transform max-h-[min(88vh,52rem)] ${
+        className={`relative z-10 flex min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-[#d6d3d1]/50 bg-white shadow-2xl transition-all duration-500 ease-out will-change-transform max-h-[min(88vh,52rem)] ${
           entered ? "translate-y-0 scale-100 rotate-0 opacity-100" : "translate-y-10 scale-[0.88] rotate-[-8deg] opacity-0"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex shrink-0 justify-end border-b border-[#c3bebb]/35 px-3 py-2.5 sm:px-4 sm:py-3"
+          className="flex shrink-0 justify-end border-b border-[#d6d3d1]/35 px-3 py-2.5 sm:px-4 sm:py-3"
           style={{ backgroundColor: HEADER_BROWN }}
         >
           <button
@@ -468,7 +468,7 @@ function FlashcardModal({
             Question
           </p>
           <p className="mt-2 text-lg font-bold leading-snug text-gray-900 sm:text-xl md:text-2xl">{card.front}</p>
-          <div className="my-6 border-t-2 border-[#c3bebb]/35 sm:my-7" aria-hidden />
+          <div className="my-6 border-t-2 border-[#d6d3d1]/35 sm:my-7" aria-hidden />
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color: HEADER_BROWN }}>
             Answer
           </p>
@@ -516,9 +516,9 @@ export default function PersonalizedContentRenderer({ content, speechLang = "en-
 
       {/* ── Flashcard Panel ──────────────────────────────────────────────── */}
       {flashcards.length > 0 && (
-        <section className="rounded-2xl border border-[#c3bebb]/40 overflow-hidden shadow-sm bg-[#ebe8e6]">
+        <section className="rounded-2xl border border-[#d6d3d1]/40 overflow-hidden shadow-sm bg-[#e7e5e4]">
           <div
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 px-5 py-4 md:px-6 md:py-5 border-b border-[#c3bebb]/35 text-white"
+            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 px-5 py-4 md:px-6 md:py-5 border-b border-[#d6d3d1]/35 text-white"
             style={{ backgroundColor: HEADER_BROWN }}
           >
             <div>
@@ -534,7 +534,7 @@ export default function PersonalizedContentRenderer({ content, speechLang = "en-
               <button
                 type="button"
                 onClick={() => setShowFlashcards((v) => !v)}
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white text-gray-900 text-sm md:text-base font-bold hover:bg-[#f4f3f2] transition-colors shadow-md"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white text-gray-900 text-sm md:text-base font-bold hover:bg-[#f5f5f4] transition-colors shadow-md"
               >
                 {showFlashcards ? "Hide cards" : "Show cards"}
               </button>
@@ -542,13 +542,13 @@ export default function PersonalizedContentRenderer({ content, speechLang = "en-
           </div>
 
           {showFlashcards && (
-            <div className="grid grid-cols-1 gap-4 bg-[#ebe8e6] p-5 sm:grid-cols-2 md:gap-5 md:p-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 bg-[#e7e5e4] p-5 sm:grid-cols-2 md:gap-5 md:p-6 lg:grid-cols-3">
               {flashcards.map((card, idx) => (
                 <button
                   key={`${card.front}-${idx}`}
                   type="button"
                   onClick={() => setFlashModalIndex(idx)}
-                  className="group flex min-h-[10.5rem] flex-col rounded-xl border border-[#c3bebb]/40 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#968e8a] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#968e8a] md:min-h-[11rem] md:p-5"
+                  className="group flex min-h-[10.5rem] flex-col rounded-xl border border-[#d6d3d1]/40 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#174d37] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174d37] md:min-h-[11rem] md:p-5"
                   aria-label={`Open flashcard: ${card.front}`}
                 >
                   <p className="line-clamp-3 text-base font-bold leading-snug text-gray-900 md:text-lg">{card.front}</p>
@@ -584,9 +584,9 @@ export default function PersonalizedContentRenderer({ content, speechLang = "en-
 
       {/* ── Recommended Resources ────────────────────────────────────────── */}
       {resources.length > 0 && (
-        <section className="rounded-2xl border border-[#c3bebb]/40 overflow-hidden shadow-sm bg-[#ebe8e6]">
+        <section className="rounded-2xl border border-[#d6d3d1]/40 overflow-hidden shadow-sm bg-[#e7e5e4]">
           <div
-            className="px-5 py-4 md:px-6 md:py-5 border-b border-[#c3bebb]/35 text-white"
+            className="px-5 py-4 md:px-6 md:py-5 border-b border-[#d6d3d1]/35 text-white"
             style={{ backgroundColor: HEADER_BROWN }}
           >
             <h3 className="text-xl md:text-2xl font-bold tracking-tight">

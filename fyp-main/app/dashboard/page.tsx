@@ -9,7 +9,7 @@ import { LandingNavbar } from "@/app/components/LandingNavbar";
 import { backendUrl, learnerFetch } from "@/lib/backendUrl";
 
 /** Matches Sparky / assessment brown theme */
-const HEADER_BROWN = "#968e8a";
+const HEADER_BROWN = "#174d37";
 
 type User = {
   userId?: string;
@@ -74,7 +74,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5]">
+      <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4]">
         <LandingNavbar />
         <div className="flex flex-1 items-center justify-center">
           <div className="animate-pulse text-gray-600">Loading...</div>
@@ -85,11 +85,11 @@ export default function DashboardPage() {
 
   if (!loading && !userTyped) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900">
+      <div className="min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-900">
         <LandingNavbar />
         <div className="flex flex-col items-center justify-center px-4 py-20 text-center sm:px-6 sm:py-28">
           <div
-            className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#c3bebb]/50 bg-white shadow-sm"
+            className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#d6d3d1]/50 bg-white shadow-sm"
             style={{ color: HEADER_BROWN }}
           >
             <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -110,7 +110,7 @@ export default function DashboardPage() {
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border-2 px-8 py-3 font-semibold transition hover:bg-[#f4f3f2]"
+              className="rounded-xl border-2 px-8 py-3 font-semibold transition hover:bg-[#f5f5f4]"
               style={{ borderColor: HEADER_BROWN, color: HEADER_BROWN }}
             >
               Register
@@ -164,7 +164,7 @@ export default function DashboardPage() {
     "";
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}>
+    <div className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-900 ${urdu ? "urdu-text" : ""}`}>
       <LandingNavbar
         rightPrefix={
           <>
@@ -173,7 +173,7 @@ export default function DashboardPage() {
               value={normalizeLanguage(userTyped.preferredLanguage)}
               onChange={(event) => void handleLanguageSwitch(normalizeLanguage(event.target.value))}
               disabled={updatingLanguage}
-              className="rounded-lg border border-[#c3bebb]/40 bg-white px-3 py-2 text-sm font-medium text-gray-700"
+              className="rounded-lg border border-[#d6d3d1]/40 bg-white px-3 py-2 text-sm font-medium text-gray-700"
             >
               <option value="english">English</option>
               <option value="urdu">اردو</option>
@@ -193,7 +193,7 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-7xl px-5 pb-14 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">
         {/* Stats */}
         <div className="mb-10 grid grid-cols-2 gap-4 lg:mb-12 lg:grid-cols-4 lg:gap-5">
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
@@ -204,13 +204,13 @@ export default function DashboardPage() {
                 </svg>
               </div>
               <div className="min-w-0">
-                <p className="text-xl font-bold tabular-nums sm:text-2xl">{(userTyped.course || userTyped.courseEnrolled) ? "1" : "0"}</p>
-                <p className="text-xs text-gray-600 sm:text-sm">{urdu ? "داخلہ شدہ کورسز" : "Enrolled Courses"}</p>
+                <p className="text-xl font-bold tabular-nums sm:text-2xl"><span className="capitalize">{summary?.level || userTyped.level || "easy"}</span></p>
+                <p className="text-xs text-gray-600 sm:text-sm">{urdu ? "آپ کا لیول" : "Your level"}</p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
@@ -227,7 +227,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
@@ -244,7 +244,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
@@ -266,14 +266,14 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-8 lg:col-span-8">
             {(userTyped?.course || userTyped?.courseEnrolled) ? (
-              <div className="overflow-hidden rounded-2xl border border-[#c3bebb]/45 bg-white shadow-sm">
-                <div className="border-b border-[#c3bebb]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
-                  <h2 className="text-lg font-bold sm:text-xl">{urdu ? "آپ کا موجودہ کورس" : "Your Current Course"}</h2>
+              <div className="overflow-hidden rounded-2xl border border-[#d6d3d1]/45 bg-white shadow-sm">
+                <div className="border-b border-[#d6d3d1]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
+                  <h2 className="text-lg font-bold sm:text-xl">{urdu ? "آپ کا سیکھنے کا ٹریک" : "Your learning track"}</h2>
                 </div>
                 <div className="p-5 sm:p-6">
-                  <div className="flex flex-col gap-5 rounded-xl border border-[#c3bebb]/40 bg-[#f4f3f2]/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-6">
+                  <div className="flex flex-col gap-5 rounded-xl border border-[#d6d3d1]/40 bg-[#f5f5f4]/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-6">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xl font-semibold tracking-tight text-gray-900">{userTyped.course || userTyped.courseEnrolled}</h3>
+                      <h3 className="text-xl font-semibold tracking-tight text-gray-900">{({ "Course 1": "Entry-level helper · 3 months", "Course 2": "Electrician · 6 months", "Course 3": "Advanced auto electrics · 12 months" } as Record<string, string>)[String(userTyped.course || userTyped.courseEnrolled)] || String(userTyped.course || userTyped.courseEnrolled)}</h3>
                       <p className="mt-2 text-sm text-gray-600">{urdu ? "اپنی سیکھنے کی پیش رفت جاری رکھیں" : "Continue your learning journey"}</p>
                     </div>
                     <Link
@@ -287,84 +287,45 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-[#c3bebb]/45 bg-white shadow-sm">
-                <div className="border-b border-[#c3bebb]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
-                  <h2 className="text-lg font-bold sm:text-xl">{urdu ? "آپ کا موجودہ کورس" : "Your Current Course"}</h2>
+              <div className="overflow-hidden rounded-2xl border border-[#d6d3d1]/45 bg-white shadow-sm">
+                <div className="border-b border-[#d6d3d1]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
+                  <h2 className="text-lg font-bold sm:text-xl">{urdu ? "سیکھنا شروع کریں" : "Start learning"}</h2>
                 </div>
                 <div className="p-6 sm:p-8">
                   <div className="py-4 text-center sm:py-8">
                     <div
-                      className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#c3bebb]/40 bg-[#f4f3f2]"
+                      className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#d6d3d1]/40 bg-[#f5f5f4]"
                       style={{ color: HEADER_BROWN }}
                     >
                       <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                       </svg>
                     </div>
-                    <h3 className="mb-3 text-2xl font-bold text-gray-900">{urdu ? "ابھی کوئی کورس نہیں" : "No Courses Yet"}</h3>
+                    <h3 className="mb-3 text-2xl font-bold text-gray-900">{urdu ? "آئیے شروع کریں" : "Let's get started"}</h3>
                     <p className="mx-auto mb-8 max-w-md text-gray-600">
                       {urdu
-                        ? "آپ نے ابھی تک کسی کورس میں داخلہ نہیں لیا۔ ہمارے ووکیشنل ٹریننگ پروگرامز دیکھیں اور آج ہی جاب ریڈی اسکلز بنانا شروع کریں!"
-                        : "You haven't enrolled in any courses yet. Explore our vocational training programs and start building job-ready skills today!"}
+                        ? "اسپارکی سے اپنا پہلا سوال پوچھیں یا ٹیوٹر سے سبق مانگیں۔ جیسے جیسے آپ سیکھیں گے، سسٹم آپ کے مطابق ڈھلتا جائے گا۔"
+                        : "Ask Sparky your first question or request a lesson. The more you learn, the better the system fits you."}
                     </p>
                     <Link
-                      href="/#explore-courses"
+                      href="/tutor"
                       className="inline-block rounded-xl px-8 py-3 font-semibold text-white transition hover:opacity-95"
                       style={{ backgroundColor: HEADER_BROWN }}
                     >
-                      {urdu ? "کورسز دیکھیں" : "Explore Courses"}
+                      {urdu ? "رہنمائی کے ساتھ سیکھیں" : "Start guided learning"}
                     </Link>
                   </div>
 
-                  <div className="mt-6 border-t border-[#c3bebb]/35 pt-8 sm:mt-8">
-                    <h3 className="mb-5 text-lg font-semibold" style={{ color: HEADER_BROWN }}>
-                      {urdu ? "آپ کے لیے تجویز کردہ" : "Recommended for You"}
-                    </h3>
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-5">
-                      {[
-                        { name: "Course 1", duration: "3 Months", img: "/images/image2.png", href: "/course1" },
-                        { name: "Course 2", duration: "6 Months", img: "/images/image3.png", href: "/course2" },
-                        { name: "Course 3", duration: "12 Months", img: "/images/image4.png", href: "/course3" },
-                      ].map((course) => {
-                        const isCurrentCourse = (userTyped.course || userTyped.courseEnrolled) === course.name;
-                        const actionLabel = isCurrentCourse
-                          ? (urdu ? "سیکھنا جاری رکھیں" : "Continue Learning")
-                          : (urdu ? `${course.name} پر جائیں` : `Go to ${course.name}`);
-                        return (
-                          <Link
-                            key={course.name}
-                            href={course.href}
-                            className="group overflow-hidden rounded-xl border border-[#c3bebb]/40 transition hover:-translate-y-0.5 hover:shadow-md"
-                          >
-                            <div className="h-32 overflow-hidden sm:h-36">
-                              <img
-                                src={course.img}
-                                alt={course.name}
-                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                              />
-                            </div>
-                            <div className="bg-white p-4">
-                              <h4 className="text-sm font-semibold text-gray-900">{course.name}</h4>
-                              <p className="text-xs text-gray-500">{course.duration}</p>
-                              <p className="mt-1 text-xs font-medium" style={{ color: HEADER_BROWN }}>
-                                {actionLabel}
-                              </p>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
                 </div>
               </div>
             )}
 
             {/* Profile: welcome strip + details (below current course) */}
-            <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-4 text-lg font-bold" style={{ color: HEADER_BROWN }}>
-                {urdu ? "پروفائل معلومات" : "Profile Information"}
+                {urdu ? "آپ کا پروفائل" : "Your profile"}
               </h3>
-              <div className="mb-6 flex flex-col gap-5 border-b border-[#c3bebb]/35 pb-6 sm:flex-row sm:items-center sm:gap-6">
+              <div className="mb-6 flex flex-col gap-5 border-b border-[#d6d3d1]/35 pb-6 sm:flex-row sm:items-center sm:gap-6">
                 <div
                   className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-2xl font-bold text-white shadow-sm sm:h-24 sm:w-24 sm:text-3xl"
                   style={{ backgroundColor: HEADER_BROWN }}
@@ -378,13 +339,7 @@ export default function DashboardPage() {
                   <p className="mt-2 text-sm text-gray-500">{urdu ? `رکنیت کی تاریخ: ${joinedDate}` : `Member since ${joinedDate}`}</p>
                 </div>
               </div>
-              <dl className="space-y-0 divide-y divide-[#ebe8e6]">
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-gray-600">{urdu ? "یوزر آئی ڈی" : "User ID"}</dt>
-                  <dd className="min-w-0 text-right font-mono text-sm font-medium text-gray-900">
-                    <span className="inline-block max-w-full break-all rounded border border-[#c3bebb]/40 bg-[#faf8f7] px-2 py-1">{userTyped.userId ?? "—"}</span>
-                  </dd>
-                </div>
+              <dl className="space-y-0 divide-y divide-[#e7e5e4]">
                 <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
                   <dt className="shrink-0 text-sm text-gray-600">{urdu ? "علاقہ (شہر)" : "Region (City)"}</dt>
                   <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-gray-900">{userTyped.region || userTyped.city || "—"}</dd>
@@ -394,27 +349,20 @@ export default function DashboardPage() {
                   <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-gray-900">{userTyped.phone || "—"}</dd>
                 </div>
                 <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-gray-600">CNIC</dt>
-                  <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-gray-900">
-                    {typeof userTyped.cnic === "string" ? userTyped.cnic.replace(/(\d{5})(\d{7})(\d{1})/, "$1-$2-$3") : "—"}
-                  </dd>
-                </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
                   <dt className="shrink-0 text-sm text-gray-600">{urdu ? "لیول" : "Level"}</dt>
                   <dd className="text-sm font-medium capitalize text-gray-900">{summary?.level || userTyped.level || "easy"}</dd>
                 </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-gray-600">{urdu ? "پرسنلائزیشن اسکور" : "Personalization Score"}</dt>
-                  <dd className="text-sm font-medium tabular-nums text-gray-900">{summary?.personalizationScore ?? userTyped.personalizationScore ?? 40}</dd>
+                <div className="py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-sm text-gray-600">{urdu ? "سیکھنے کی پیش رفت" : "Learning progress"}</dt>
+                    <dd className="text-sm font-medium tabular-nums text-gray-900">{Math.max(0, Math.min(100, Math.round(summary?.personalizationScore ?? userTyped.personalizationScore ?? 40)))}%</dd>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#174d37] to-amber-400" style={{ width: `${Math.max(0, Math.min(100, Math.round(summary?.personalizationScore ?? userTyped.personalizationScore ?? 40)))}%` }} />
+                  </div>
                 </div>
                 <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-gray-600">{urdu ? "آخری پڑھے گئے سب ٹاپک" : "Last Subtopic Studied"}</dt>
-                  <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-gray-900" title={typeof userTyped.lastSubTopicStudied === "string" ? userTyped.lastSubTopicStudied : ""}>
-                    <span className="break-words">{typeof userTyped.lastSubTopicStudied === "string" ? userTyped.lastSubTopicStudied : "—"}</span>
-                  </dd>
-                </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-gray-600">{urdu ? "موجودہ ٹاپک" : "Current Topic"}</dt>
+                  <dt className="shrink-0 text-sm text-gray-600">{urdu ? "اب سیکھ رہے ہیں" : "Currently learning"}</dt>
                   <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-gray-900" title={typeof userTyped.currentTopic === "string" ? userTyped.currentTopic : ""}>
                     <span className="break-words">{typeof userTyped.currentTopic === "string" ? userTyped.currentTopic : "—"}</span>
                   </dd>
@@ -424,14 +372,14 @@ export default function DashboardPage() {
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
-            <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-4 text-lg font-bold" style={{ color: HEADER_BROWN }}>
                 {urdu ? "فوری ایکشنز" : "Quick Actions"}
               </h3>
               <div className="space-y-2">
                 <Link
-                  href="/#explore-courses"
-                  className="group flex items-center gap-3 rounded-xl border border-transparent p-3 transition hover:border-[#c3bebb]/50 hover:bg-[#f4f3f2]/80"
+                  href="/tutor"
+                  className="group flex items-center gap-3 rounded-xl border border-transparent p-3 transition hover:border-[#d6d3d1]/50 hover:bg-[#f5f5f4]/80"
                 >
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-lg text-white transition group-hover:opacity-90"
@@ -442,14 +390,14 @@ export default function DashboardPage() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{urdu ? "کورسز دیکھیں" : "Browse Courses"}</p>
-                    <p className="text-xs text-gray-500">{urdu ? "اپنی اگلی اسکل تلاش کریں" : "Find your next skill"}</p>
+                    <p className="text-sm font-medium text-gray-900">{urdu ? "رہنمائی کے ساتھ سیکھیں" : "Guided learning"}</p>
+                    <p className="text-xs text-gray-500">{urdu ? "اپنے مطابق سبق حاصل کریں" : "A lesson made for you"}</p>
                   </div>
                 </Link>
 
                 <Link
-                  href="/sparky"
-                  className="group flex w-full items-center gap-3 rounded-xl border border-transparent p-3 text-left transition hover:border-[#c3bebb]/50 hover:bg-[#f4f3f2]/80"
+                  href="/tutor?view=chat"
+                  className="group flex w-full items-center gap-3 rounded-xl border border-transparent p-3 text-left transition hover:border-[#d6d3d1]/50 hover:bg-[#f5f5f4]/80"
                 >
                   <div
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition group-hover:opacity-90"
@@ -461,13 +409,13 @@ export default function DashboardPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-900">{urdu ? "اسپارکی سے چیٹ کریں" : "Chat with Sparky"}</p>
-                    <p className="text-xs text-gray-500">{urdu ? "اے آئی کی مدد" : "AI-powered assistance"}</p>
+                    <p className="text-xs text-gray-500">{urdu ? "فوری جوابات اور مدد" : "Quick answers and help"}</p>
                   </div>
                 </Link>
 
                 <Link
                   href="/assessment"
-                  className="group flex w-full items-center gap-3 rounded-xl border border-transparent p-3 text-left transition hover:border-[#c3bebb]/50 hover:bg-[#f4f3f2]/80"
+                  className="group flex w-full items-center gap-3 rounded-xl border border-transparent p-3 text-left transition hover:border-[#d6d3d1]/50 hover:bg-[#f5f5f4]/80"
                 >
                   <div
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition group-hover:opacity-90"
@@ -485,7 +433,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-4 text-lg font-bold" style={{ color: HEADER_BROWN }}>
                 {urdu ? "پڑھے گئے سب ٹاپکس" : "Studied Subtopics"}
               </h3>
@@ -501,7 +449,7 @@ export default function DashboardPage() {
                         ? `/course3/content?semester=1&title=${encodeURIComponent(s.title)}`
                         : `${courseContentBase}?title=${encodeURIComponent(s.title)}`
                     }
-                    className="block truncate rounded-lg border border-[#c3bebb]/35 bg-[#faf8f7] px-3 py-2.5 text-sm text-gray-900 transition-colors hover:border-[#968e8a]/50 hover:bg-[#f4f3f2]"
+                    className="block truncate rounded-lg border border-[#d6d3d1]/35 bg-[#fafaf9] px-3 py-2.5 text-sm text-gray-900 transition-colors hover:border-[#174d37]/50 hover:bg-[#f5f5f4]"
                     title={s.title}
                   >
                     {s.title}

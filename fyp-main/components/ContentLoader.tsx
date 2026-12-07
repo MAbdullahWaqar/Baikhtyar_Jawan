@@ -79,7 +79,7 @@ export default function ContentLoader({ urdu = false }: { urdu?: boolean }) {
   return (
     <div
       className={`min-h-screen flex flex-col items-center justify-start sm:justify-center px-5 sm:px-10 py-12 sm:py-16 lg:py-20 select-none
-        bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-black
+        bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-black
         ${urdu ? "urdu-text" : ""}`}
     >
       <div className="w-full max-w-2xl lg:max-w-3xl mx-auto flex flex-col items-center">
@@ -109,7 +109,7 @@ export default function ContentLoader({ urdu = false }: { urdu?: boolean }) {
               {dots.map((active, i) => (
                 <span
                   key={i}
-                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#6f6461]" : "w-2.5 sm:w-3 bg-gray-300"}`}
+                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#174d37]" : "w-2.5 sm:w-3 bg-gray-300"}`}
                   aria-hidden
                 />
               ))}

@@ -7,9 +7,9 @@ const BAR_DATA = {
   qa: [2288, 11679, 20000],
 };
 
-const COURSES = ["Course 1", "Course 2", "Course 3"];
-const BAR_COLORS = ["#6f6461", "#a89a96", "#c3bebb"];
-const BAR_BORDERS = ["#4a3f3c", "#7a6e6b", "#9c918e"];
+const COURSES = ["Track 1 · 3 mo", "Track 2 · 6 mo", "Track 3 · 12 mo"];
+const BAR_COLORS = ["#174d37", "#78716c", "#d6d3d1"];
+const BAR_BORDERS = ["#1c1917", "#44403c", "#a8a29e"];
 
 function makeTrend(data: number[]) {
   const n = data.length;
@@ -76,9 +76,9 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
 
       const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const GRID = isDark ? "rgba(195,190,187,0.12)" : "rgba(111,100,97,0.09)";
-      const TICK = isDark ? "#b8aca8" : "#7a6e6b";
-      const LABEL = isDark ? "#e8ddd9" : "#4a3f3c";
-      const TREND_COLOR = isDark ? "#d4c8c4" : "#9c918e";
+      const TICK = isDark ? "#a8a29e" : "#44403c";
+      const LABEL = isDark ? "#e7e5e4" : "#1c1917";
+      const TREND_COLOR = isDark ? "#d6d3d1" : "#a8a29e";
       const trend = makeTrend(data);
 
       const barDatasets = COURSES.map((c, i) => ({
@@ -113,7 +113,7 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
 
       chartRef.current = new Chart(canvasRef.current, {
         data: {
-          labels: urdu ? ["کورس 1", "کورس 2", "کورس 3"] : COURSES,
+          labels: urdu ? ["ٹریک 1 · 3 ماہ", "ٹریک 2 · 6 ماہ", "ٹریک 3 · 12 ماہ"] : COURSES,
           datasets: [...barDatasets, trendDataset],
         },
         options: {
@@ -132,8 +132,8 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: isDark ? "#3a2e2b" : "#ffffff",
-              borderColor: isDark ? "#6f6461" : "#c3bebb",
+              backgroundColor: isDark ? "#292524" : "#ffffff",
+              borderColor: isDark ? "#174d37" : "#d6d3d1",
               borderWidth: 1,
               titleColor: LABEL,
               bodyColor: TICK,
@@ -225,7 +225,7 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
       </h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="rounded-xl p-4" style={{ background: "#c3bebb" }}>
+        <div className="rounded-xl p-4" style={{ background: "#d6d3d1" }}>
           <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "#000000" }}>
             {urdu ? "اسکریپ شدہ ویب سائٹس" : "Websites scraped"}
           </p>
@@ -235,32 +235,32 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f5f4)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #44403c)" }}>
             {urdu ? "کل منتقلاً" : "Total transcripts"}
           </p>
           <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>3,632</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
-            {urdu ? "3 کورسز میں" : "Across 3 courses"}
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #44403c)" }}>
+            {urdu ? "3 نصابی ٹریکس میں" : "Across 3 curriculum tracks"}
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f5f4)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #44403c)" }}>
             {urdu ? "کل سوال جواب" : "Total QA pairs"}
           </p>
           <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>33,967</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
-            {urdu ? "3 کورسز میں" : "Across 3 courses"}
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #44403c)" }}>
+            {urdu ? "3 نصابی ٹریکس میں" : "Across 3 curriculum tracks"}
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f5f4)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #44403c)" }}>
             {urdu ? "اوسط توسیع" : "Avg expansion"}
           </p>
           <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>9.4×</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #44403c)" }}>
             {urdu ? "سوال جواب بہ منتقلاً" : "QA per transcript"}
           </p>
         </div>
@@ -268,8 +268,8 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-xl p-5" style={{ background: "var(--color-background-primary, #fff)", border: "0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1))" }}>
-          <p className="text-2xl font-bold mb-4" style={{ color: "#4a3f3c" }}>
-            {urdu ? "کورس کے مطابق منتقلاں" : "Transcripts per course"}
+          <p className="text-2xl font-bold mb-4" style={{ color: "#1c1917" }}>
+            {urdu ? "ٹریک کے مطابق ٹرانسکرپٹس" : "Transcripts per curriculum track"}
           </p>
           <div className="relative" style={{ height: "420px" }}>
             <SingleChart key={`transcripts-${animKey}`} id="chart-transcripts" data={BAR_DATA.transcripts} yLabel={urdu ? "تعداد" : "Count"} yMax={2800} animate={inView} urdu={urdu} />
@@ -277,8 +277,8 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
         </div>
 
         <div className="rounded-xl p-5" style={{ background: "var(--color-background-primary, #fff)", border: "0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1))" }}>
-          <p className="text-2xl font-bold mb-4" style={{ color: "#4a3f3c" }}>
-            {urdu ? "کورس کے مطابق سوال جواب" : "QA pairs per course"}
+          <p className="text-2xl font-bold mb-4" style={{ color: "#1c1917" }}>
+            {urdu ? "ٹریک کے مطابق سوال جواب" : "QA pairs per curriculum track"}
           </p>
           <div className="relative" style={{ height: "420px" }}>
             <SingleChart key={`qa-${animKey}`} id="chart-qa" data={BAR_DATA.qa} yLabel={urdu ? "تعداد" : "Count"} yMax={23000} animate={inView} urdu={urdu} />

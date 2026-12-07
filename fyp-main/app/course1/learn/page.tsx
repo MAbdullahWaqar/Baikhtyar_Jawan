@@ -65,9 +65,9 @@ function buildFlatList(data: TocData): FlatSubtopic[] {
   return list;
 }
 
-const FOUNDATION_BROWN = "#968e8a";
+const FOUNDATION_BROWN = "#174d37";
 const courseContentPanelClass =
-  "rounded-2xl border border-gray-200/70 bg-[#f4f3f2] overflow-hidden shadow-none";
+  "rounded-2xl border border-gray-200/70 bg-[#f5f5f4] overflow-hidden shadow-none";
 
 /** Matches course 1 hero body copy (“Designed for beginners…”) */
 const curriculumBodyTextClass = "text-gray-600 text-lg leading-relaxed";
@@ -77,12 +77,12 @@ const tableRefHeadClass =
   "text-left pl-4 pr-8 sm:pr-10 py-3 text-base font-bold text-white whitespace-nowrap";
 const tableTopicHeadClass = "text-left pl-2 sm:pl-4 pr-4 py-3 text-base font-bold text-white";
 const tableRefCellClass =
-  "pl-4 pr-8 sm:pr-10 py-3 align-middle text-[#5c5755] w-20 shrink-0 tabular-nums";
+  "pl-4 pr-8 sm:pr-10 py-3 align-middle text-[#57534e] w-20 shrink-0 tabular-nums";
 const tableTopicCellClass = "pl-2 sm:pl-4 pr-4 py-3 align-middle min-w-0";
 
 /** Expanded sub-rows under a main topic (smaller text + tighter rows than topic header rows) */
 const subtopicRefCellClass =
-  "pl-4 pr-6 sm:pr-8 py-1.5 align-top text-[#5c5755] shrink-0 tabular-nums text-xs font-mono font-semibold min-w-[4rem]";
+  "pl-4 pr-6 sm:pr-8 py-1.5 align-top text-[#57534e] shrink-0 tabular-nums text-xs font-mono font-semibold min-w-[4rem]";
 const subtopicTopicCellClass =
   "pl-2 sm:pl-3 pr-3 py-1.5 align-top min-w-0";
 const subtopicLockCellClass =
@@ -217,7 +217,7 @@ export default function Course1LearnPage() {
 
   const renderSubtopicSkeletonRows = (count: number) =>
     Array.from({ length: count }).map((_, i) => (
-      <tr key={`sk-${i}`} className="border-b border-gray-300/35 bg-[#faf8f7]">
+      <tr key={`sk-${i}`} className="border-b border-gray-300/35 bg-[#fafaf9]">
         <td className={`${subtopicRefCellClass} w-24`}>
           <div className="h-3 rounded bg-gray-200 animate-pulse w-12" />
         </td>
@@ -243,7 +243,7 @@ export default function Course1LearnPage() {
       const isLocked = !isStudied && flat.globalIndex > maxUnlockedIndex;
 
       return [
-        <tr key={sub.id} className="border-b border-gray-300/30 bg-[#faf8f7] hover:bg-[#f0ebe8]/90 transition-colors">
+        <tr key={sub.id} className="border-b border-gray-300/30 bg-[#fafaf9] hover:bg-[#f5f5f4]/90 transition-colors">
           <td className={subtopicRefCellClass}>{label}</td>
           <td className={subtopicTopicCellClass}>
             <button
@@ -259,7 +259,7 @@ export default function Course1LearnPage() {
               className={`w-full text-left text-sm font-normal leading-snug rounded px-0.5 py-px -mx-0.5 transition-colors ${
                 isLocked
                   ? "text-gray-400 cursor-not-allowed"
-                  : "text-gray-800 hover:bg-[#eae4e2]/70 cursor-pointer"
+                  : "text-gray-800 hover:bg-[#e7e5e4]/70 cursor-pointer"
               }`}
             >
               <TocBilingualLabel
@@ -280,7 +280,7 @@ export default function Course1LearnPage() {
 
   if (!toc) {
     return (
-      <div className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-600 ${urdu ? "urdu-text" : ""}`}>
+      <div className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-600 ${urdu ? "urdu-text" : ""}`}>
         <LandingNavbar />
         <main className="px-6 pb-16 max-w-7xl mx-auto pt-12">
           {loading && (
@@ -299,18 +299,18 @@ export default function Course1LearnPage() {
   }
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-600 ${urdu ? "urdu-text" : ""}`}>
+    <div className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-600 ${urdu ? "urdu-text" : ""}`}>
       <LandingNavbar />
 
       <header className="px-6 pt-8 pb-10 sm:pb-12 max-w-7xl mx-auto">
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 text-gray-900 leading-tight">
           {urdu ? (
             <>
-              کورس 1 <span className="text-[#968e8a]">نصاب کا جائزہ</span>
+              کورس 1 <span className="text-[#174d37]">نصاب کا جائزہ</span>
             </>
           ) : (
             <>
-              Course 1 <span className="text-[#968e8a]">Curriculum Explorer</span>
+              Course 1 <span className="text-[#174d37]">Curriculum Explorer</span>
             </>
           )}
         </h1>
@@ -327,7 +327,7 @@ export default function Course1LearnPage() {
             <div className="mb-4">
               <h2 className="text-xl font-bold text-gray-900">{urdu ? "نظریہ" : "Theory"}</h2>
             </div>
-            <div className="overflow-x-auto rounded-xl bg-[#ebe8e6]">
+            <div className="overflow-x-auto rounded-xl bg-[#e7e5e4]">
               <table className="w-full">
                 <thead>
                   <tr style={{ backgroundColor: FOUNDATION_BROWN }}>
@@ -341,7 +341,7 @@ export default function Course1LearnPage() {
                 <tbody>
                   {toc.theoryTopics.map((topic, topicIdx) => {
                     const open = openTheoryTopics[topic.id];
-                    const zebra = topicIdx % 2 === 0 ? "bg-[#f5f4f3]" : "bg-[#e8e4e2]";
+                    const zebra = topicIdx % 2 === 0 ? "bg-[#f5f5f4]" : "bg-[#e7e5e4]";
                     return (
                       <Fragment key={topic.id}>
                         <tr className={`border-b border-gray-300/40 ${zebra}`}>
@@ -353,7 +353,7 @@ export default function Course1LearnPage() {
                               className="w-full flex items-center gap-2 text-left font-medium text-gray-900 text-base hover:opacity-90 transition-opacity"
                             >
                               <ChevronRight
-                                className={`w-4 h-4 text-[#968e8a] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
+                                className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
                               />
                               <TocBilingualLabel
                                 english={topic.title}
@@ -363,7 +363,7 @@ export default function Course1LearnPage() {
                               />
                             </button>
                           </td>
-                          <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#5c5755] shrink-0">
+                          <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#57534e] shrink-0">
                             {topic.subtopics.length}{" "}
                             {urdu ? "ذیلی عنوانات" : "subtopics"}
                           </td>
@@ -383,7 +383,7 @@ export default function Course1LearnPage() {
             <div className="mb-4">
               <h2 className="text-xl font-bold text-gray-900">{urdu ? "عملی" : "Practical"}</h2>
             </div>
-            <div className="overflow-x-auto rounded-xl bg-[#ebe8e6]">
+            <div className="overflow-x-auto rounded-xl bg-[#e7e5e4]">
               <table className="w-full">
                 <thead>
                   <tr style={{ backgroundColor: FOUNDATION_BROWN }}>
@@ -397,7 +397,7 @@ export default function Course1LearnPage() {
                 <tbody>
                   {toc.practicalTopics.map((topic, topicIdx) => {
                     const open = openPracticalTopics[topic.id];
-                    const zebra = topicIdx % 2 === 0 ? "bg-[#f5f4f3]" : "bg-[#e8e4e2]";
+                    const zebra = topicIdx % 2 === 0 ? "bg-[#f5f5f4]" : "bg-[#e7e5e4]";
                     return (
                       <Fragment key={topic.id}>
                         <tr className={`border-b border-gray-300/40 ${zebra}`}>
@@ -409,7 +409,7 @@ export default function Course1LearnPage() {
                               className="w-full flex items-center gap-2 text-left font-medium text-gray-900 text-base hover:opacity-90 transition-opacity"
                             >
                               <ChevronRight
-                                className={`w-4 h-4 text-[#968e8a] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
+                                className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
                               />
                               <TocBilingualLabel
                                 english={topic.title}
@@ -419,7 +419,7 @@ export default function Course1LearnPage() {
                               />
                             </button>
                           </td>
-                          <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#5c5755] shrink-0">
+                          <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#57534e] shrink-0">
                             {topic.subtopics.length}{" "}
                             {urdu ? "ذیلی عنوانات" : "subtopics"}
                           </td>

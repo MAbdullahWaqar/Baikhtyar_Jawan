@@ -50,9 +50,9 @@ function buildFlatContentKeys(topics: Topic[]): { contentKey: string; globalInde
   return list;
 }
 
-const FOUNDATION_BROWN = "#968e8a";
+const FOUNDATION_BROWN = "#174d37";
 const courseContentPanelClass =
-  "rounded-2xl border border-gray-200/70 bg-[#f4f3f2] overflow-hidden shadow-none";
+  "rounded-2xl border border-gray-200/70 bg-[#f5f5f4] overflow-hidden shadow-none";
 const curriculumBodyTextClass = "text-gray-600 text-lg leading-relaxed";
 
 /** Extra spacing between Ref. and Topic columns */
@@ -60,12 +60,12 @@ const tableRefHeadClass =
   "text-left pl-4 pr-8 sm:pr-10 py-3 text-base font-bold text-white whitespace-nowrap";
 const tableTopicHeadClass = "text-left pl-2 sm:pl-4 pr-4 py-3 text-base font-bold text-white";
 const tableRefCellClass =
-  "pl-4 pr-8 sm:pr-10 py-3 align-middle text-[#5c5755] w-20 shrink-0 tabular-nums";
+  "pl-4 pr-8 sm:pr-10 py-3 align-middle text-[#57534e] w-20 shrink-0 tabular-nums";
 const tableTopicCellClass = "pl-2 sm:pl-4 pr-4 py-3 align-middle min-w-0";
 
 /** Expanded sub-rows: same typography as Course 1/2 nested lesson rows */
 const subtopicRefCellClass =
-  "pl-4 pr-6 sm:pr-8 py-1.5 align-top text-[#5c5755] shrink-0 tabular-nums text-xs font-mono font-semibold min-w-[4rem]";
+  "pl-4 pr-6 sm:pr-8 py-1.5 align-top text-[#57534e] shrink-0 tabular-nums text-xs font-mono font-semibold min-w-[4rem]";
 const subtopicTopicCellClass =
   "pl-2 sm:pl-3 pr-3 py-1.5 align-top min-w-0";
 const subtopicLockCellClass =
@@ -76,7 +76,7 @@ const subtopicNestedChildTopicCellClass =
   "pl-10 sm:pl-11 pr-3 py-1.5 align-top min-w-0";
 
 const nestedSubtopicRowClass =
-  "border-b border-gray-300/30 bg-[#faf8f7] hover:bg-[#f0ebe8]/90 transition-colors";
+  "border-b border-gray-300/30 bg-[#fafaf9] hover:bg-[#f5f5f4]/90 transition-colors";
 
 /** Display refs like Course 2: "1.1", nested "1.2.1"; not raw API/content keys */
 function lessonDisplayRef(topicId: string, subOrdinal: number, subSubOrdinal?: number): string {
@@ -261,7 +261,7 @@ export default function Course3LearnPage() {
 
   const renderLessonSkeletonRows = (topicId: string, count: number) =>
     Array.from({ length: count }).map((_, i) => (
-      <tr key={`sk-${topicId}-${i}`} className="border-b border-gray-300/35 bg-[#faf8f7]">
+      <tr key={`sk-${topicId}-${i}`} className="border-b border-gray-300/35 bg-[#fafaf9]">
         <td className={`${subtopicRefCellClass} w-24`}>
           <div className="h-3 rounded bg-gray-200 animate-pulse w-12" />
         </td>
@@ -275,7 +275,7 @@ export default function Course3LearnPage() {
     `text-left text-sm font-normal leading-snug rounded px-0.5 py-px -mx-0.5 transition-colors ${
       locked
         ? "text-gray-400 cursor-not-allowed"
-        : "text-gray-800 hover:bg-[#eae4e2]/70 cursor-pointer"
+        : "text-gray-800 hover:bg-[#e7e5e4]/70 cursor-pointer"
     }`;
 
   /** Inline `<tr>` siblings in the same table as topic headers (same pattern as Course 1/2). */
@@ -298,11 +298,11 @@ export default function Course3LearnPage() {
                 <button
                   type="button"
                   onClick={() => toggleSubtopic(sub.id)}
-                  className="shrink-0 flex items-center justify-center text-gray-500 hover:bg-[#eae4e2]/70 rounded p-1 -ml-1"
+                  className="shrink-0 flex items-center justify-center text-gray-500 hover:bg-[#e7e5e4]/70 rounded p-1 -ml-1"
                   aria-expanded={subOpen}
                 >
                   <ChevronRight
-                    className={`w-4 h-4 text-[#968e8a] shrink-0 transform transition-transform duration-300 ${
+                    className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${
                       subOpen ? "rotate-90" : ""
                     }`}
                   />
@@ -407,7 +407,7 @@ export default function Course3LearnPage() {
     list.map((topic, topicIdx) => {
       const open = openTopics[topic.id];
       const subtopicCount = topic.subtopics.length;
-      const zebra = topicIdx % 2 === 0 ? "bg-[#f5f4f3]" : "bg-[#e8e4e2]";
+      const zebra = topicIdx % 2 === 0 ? "bg-[#f5f5f4]" : "bg-[#e7e5e4]";
       return (
         <Fragment key={topic.id}>
           <tr className={`border-b border-gray-300/40 ${zebra}`}>
@@ -419,7 +419,7 @@ export default function Course3LearnPage() {
                 className="w-full flex items-center gap-2 text-left font-medium text-gray-900 text-base hover:opacity-90 transition-opacity"
               >
                 <ChevronRight
-                  className={`w-4 h-4 text-[#968e8a] shrink-0 transform transition-transform duration-300 ${
+                  className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${
                     open ? "rotate-90" : ""
                   }`}
                 />
@@ -431,7 +431,7 @@ export default function Course3LearnPage() {
                 />
               </button>
             </td>
-            <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#5c5755] shrink-0">
+            <td className="pl-2 pr-4 sm:pr-6 py-3 align-middle text-right tabular-nums text-[#57534e] shrink-0">
               {subtopicCount}{" "}
               {urdu
                 ? subtopicCount === 1
@@ -449,7 +449,7 @@ export default function Course3LearnPage() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-600 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-600 ${urdu ? "urdu-text" : ""}`}
     >
       <LandingNavbar />
 
@@ -457,11 +457,11 @@ export default function Course3LearnPage() {
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 text-gray-900 leading-tight">
           {urdu ? (
             <>
-              کورس 3 <span className="text-[#968e8a]">نصاب کا جائزہ</span>
+              کورس 3 <span className="text-[#174d37]">نصاب کا جائزہ</span>
             </>
           ) : (
             <>
-              Course 3 <span className="text-[#968e8a]">Curriculum Explorer</span>
+              Course 3 <span className="text-[#174d37]">Curriculum Explorer</span>
             </>
           )}
         </h1>
@@ -473,7 +473,7 @@ export default function Course3LearnPage() {
 
         <div
           role="tablist"
-          className="inline-flex rounded-xl bg-[#ebe8e6] p-1 border border-gray-200/70"
+          className="inline-flex rounded-xl bg-[#e7e5e4] p-1 border border-gray-200/70"
           aria-label={urdu ? "سمسٹر منتخب کریں" : "Select semester"}
         >
           <button
@@ -515,7 +515,7 @@ export default function Course3LearnPage() {
           </div>
         )}
         {!loading && !error && topics.length === 0 && (
-          <div className={`${courseContentPanelClass} p-8 text-center text-[#5c5755] text-lg`}>
+          <div className={`${courseContentPanelClass} p-8 text-center text-[#57534e] text-lg`}>
             No table of contents for this semester yet.
           </div>
         )}
@@ -526,7 +526,7 @@ export default function Course3LearnPage() {
                 <div className="mb-4">
                   <h2 className="text-xl font-bold text-gray-900">{urdu ? "نظریہ" : "Theory"}</h2>
                 </div>
-                <div className="overflow-x-auto rounded-xl bg-[#ebe8e6]">
+                <div className="overflow-x-auto rounded-xl bg-[#e7e5e4]">
                   <table className="w-full">
                     <thead>
                       <tr style={{ backgroundColor: FOUNDATION_BROWN }}>
@@ -548,7 +548,7 @@ export default function Course3LearnPage() {
                 <div className="mb-4">
                   <h2 className="text-xl font-bold text-gray-900">{urdu ? "عملی" : "Practical"}</h2>
                 </div>
-                <div className="overflow-x-auto rounded-xl bg-[#ebe8e6]">
+                <div className="overflow-x-auto rounded-xl bg-[#e7e5e4]">
                   <table className="w-full">
                     <thead>
                       <tr style={{ backgroundColor: FOUNDATION_BROWN }}>
@@ -563,9 +563,9 @@ export default function Course3LearnPage() {
                       {practicalTopicsPartition.length > 0 ? (
                         renderTopicTableRows(practicalTopicsPartition)
                       ) : (
-                        <tr className="bg-[#f5f4f3] border-b border-gray-300/40">
+                        <tr className="bg-[#f5f5f4] border-b border-gray-300/40">
                           <td
-                            className="px-4 py-8 text-center text-[#5c5755]"
+                            className="px-4 py-8 text-center text-[#57534e]"
                             colSpan={3}
                           >
                             Additional modules appear in Theory for this semester.

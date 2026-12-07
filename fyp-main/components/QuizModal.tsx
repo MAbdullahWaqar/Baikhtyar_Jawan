@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { learnerFetch } from "@/lib/backendUrl";
 import type { QuizFeedback } from "@/components/QuizFeedbackRetry";
 
-const HEADER_BROWN = "#968e8a";
+const HEADER_BROWN = "#174d37";
 
 type QuizQuestion = { question: string; answer: string; difficulty: string };
 
@@ -147,12 +147,12 @@ export default function QuizModal({
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#c3bebb]/50 bg-white shadow-2xl"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#d6d3d1]/50 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 z-10 rounded-full p-2 text-gray-600 transition hover:bg-[#f4f3f2] sm:top-6 sm:right-6"
+          className="absolute top-5 right-5 z-10 rounded-full p-2 text-gray-600 transition hover:bg-[#f5f5f4] sm:top-6 sm:right-6"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -164,7 +164,7 @@ export default function QuizModal({
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1 }}
-              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#c3bebb]/40 shadow-sm"
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#d6d3d1]/40 shadow-sm"
               style={{ backgroundColor: HEADER_BROWN }}
             >
               <BookOpen className="h-10 w-10 text-white" />
@@ -222,7 +222,7 @@ export default function QuizModal({
                   value={answers[i]}
                   onChange={(e) => updateAnswer(i, e.target.value)}
                   placeholder={urdu ? "اپنا جواب یہاں لکھیں..." : "Type your answer here..."}
-                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:text-lg"
+                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#174d37] focus:ring-2 focus:ring-[#174d37]/25 md:text-lg"
                   rows={4}
                   />
                 </motion.div>
@@ -232,7 +232,7 @@ export default function QuizModal({
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
               <button
                 onClick={onClose}
-                className="rounded-xl border border-[#c3bebb]/50 bg-white px-6 py-3 text-base font-semibold text-gray-800 transition hover:bg-[#f4f3f2] md:text-lg"
+                className="rounded-xl border border-[#d6d3d1]/50 bg-white px-6 py-3 text-base font-semibold text-gray-800 transition hover:bg-[#f5f5f4] md:text-lg"
               >
                 {urdu ? "منسوخ کریں" : "Cancel"}
               </button>
@@ -262,7 +262,7 @@ export default function QuizModal({
             className="p-8 md:p-12 text-center"
           >
             <div
-              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#c3bebb]/35 bg-[#f4f3f2]"
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#d6d3d1]/35 bg-[#f5f5f4]"
             >
               <CheckCircle2 className="h-12 w-12" style={{ color: HEADER_BROWN }} />
             </div>

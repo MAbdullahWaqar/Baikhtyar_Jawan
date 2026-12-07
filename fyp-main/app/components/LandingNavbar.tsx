@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import LogoMark from "@/app/components/LogoMark";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Menu, User, X } from "lucide-react";
+import { BookOpen, ClipboardCheck, LayoutDashboard, Menu, MessageCircle, Sparkles, User, X } from "lucide-react";
 import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import { isUrdu } from "@/lib/uiLanguage";
 
@@ -13,9 +14,20 @@ type LandingNavbarProps = {
   rightPrefix?: ReactNode;
 };
 
-const linkClass =
-  "text-sm text-gray-800 py-2.5 px-2 rounded-lg hover:bg-gray-50 transition-colors";
-const linkClassDesktop = "text-sm text-gray-800 hover:text-gray-600 transition-colors";
+type NavItem = {
+  href: string;
+  en: string;
+  ur: string;
+  icon: typeof BookOpen;
+  /** Path prefixes that mark this item as the current page. */
+  match: string[];
+};
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/tutor", en: "Tutor", ur: "ٹیوٹر", icon: Sparkles, match: ["/tutor", "/studio", "/sparky", "/pedagogical-demo"] },
+  { href: "/assessment", en: "Practice", ur: "پریکٹس", icon: ClipboardCheck, match: ["/assessment"] },
+  { href: "/dashboard", en: "Dashboard", ur: "ڈیش بورڈ", icon: LayoutDashboard, match: ["/dashboard"] },
+];
 
 export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
   const pathname = usePathname();
@@ -36,116 +48,123 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  const navLinks = (
-    <>
-      <Link href="/pedagogical-demo" className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
-        {urdu ? "پیڈاگوگیکل ایجنٹ" : "Pedagogical Agent (Demo)"}
-      </Link>
-      <Link href="/sparky" className={linkClassDesktop}>
-        {urdu ? "اسپارکی" : "Sparky"}
-      </Link>
-      <Link href="/assessment" className={linkClassDesktop}>
-        {urdu ? "خودکار اسیسمنٹ" : "Automated Assessment"}
-      </Link>
-      <Link href="/#explore-courses" className={linkClassDesktop}>
-        {urdu ? "کورسز" : "Courses"}
-      </Link>
-      <Link href="/dashboard" className={`cursor-pointer ${linkClassDesktop}`}>
-        {urdu ? "یوزر ڈیش بورڈ" : "User Dashboard"}
-      </Link>
-    </>
-  );
-
-  const mobileNavLinks = (
-    <>
-      <Link href="/pedagogical-demo" className="text-sm font-semibold text-indigo-600 py-2.5 px-2 rounded-lg hover:bg-gray-50 transition-colors" onClick={() => setMenuOpen(false)}>
-        {urdu ? "پیڈاگوگیکل ایجنٹ" : "Pedagogical Agent (Demo)"}
-      </Link>
-      <Link href="/sparky" className={linkClass} onClick={() => setMenuOpen(false)}>
-        {urdu ? "اسپارکی" : "Sparky"}
-      </Link>
-      <Link href="/assessment" className={linkClass} onClick={() => setMenuOpen(false)}>
-        {urdu ? "خودکار اسیسمنٹ" : "Automated Assessment"}
-      </Link>
-      <Link href="/#explore-courses" className={linkClass} onClick={() => setMenuOpen(false)}>
-        {urdu ? "کورسز" : "Courses"}
-      </Link>
-      <Link href="/dashboard" className={linkClass} onClick={() => setMenuOpen(false)}>
-        {urdu ? "یوزر ڈیش بورڈ" : "User Dashboard"}
-      </Link>
-    </>
-  );
+  const isActive = (item: NavItem) => item.match.some((m) => pathname === m || pathname?.startsWith(`${m}/`));
 
   return (
-    <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm">
-      <nav className="flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-8 py-4">
-        <div className="flex items-center min-w-0 flex-1 gap-4 lg:gap-10">
-          <Link href="/" className="flex items-center gap-2 group cursor-pointer shrink-0 min-w-0">
-            <div className="w-9 h-9 bg-black rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0">
-              <span className="text-white font-bold text-lg">T</span>
-            </div>
-            <span className="text-base sm:text-lg font-bold text-black tracking-wide transition-colors duration-200 group-hover:text-gray-700 truncate">
-              Teachus
-            </span>
+    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <div className="flex min-w-0 flex-1 items-center gap-6 lg:gap-10">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Teachus home">
+            <LogoMark size={38} className="shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105" />
+            <span className="text-lg font-bold tracking-tight text-brand-900">Teachus</span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-6 shrink-0">{navLinks}</div>
+          <div className="hidden items-center gap-1 lg:flex">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                  }`}
+                >
+                  {urdu ? item.ur : item.en}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {rightPrefix ? (
-            <div className="hidden items-center gap-3 sm:gap-4 lg:flex">{rightPrefix}</div>
-          ) : null}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {rightPrefix ? <div className="hidden items-center gap-3 lg:flex">{rightPrefix}</div> : null}
+
           {!isLoading && isLoggedIn && user ? (
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-900 px-2.5 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 max-w-[10rem] sm:max-w-none"
+              className="flex max-w-[10rem] items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pe-3 ps-1 text-sm font-medium text-stone-800 shadow-sm transition hover:border-brand-200 hover:shadow sm:max-w-none"
             >
-              <span className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                <User className="w-4 h-4" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+                <User className="h-4 w-4" />
               </span>
-              <span className="hidden sm:inline max-w-[120px] truncate">{getDisplayName(user)}</span>
+              <span className="hidden max-w-[120px] truncate sm:inline">{getDisplayName(user)}</span>
             </Link>
           ) : !isLoading ? (
-            <Link
-              href="/login"
-              className="bg-black text-white px-3 sm:px-6 py-2 rounded text-sm font-medium transition-all duration-300 hover:bg-gray-800 whitespace-nowrap shrink-0"
-            >
-              {urdu ? "لاگ اِن" : "Login"}
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/register"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 sm:inline-block"
+              >
+                {urdu ? "رجسٹر" : "Register"}
+              </Link>
+              <Link
+                href="/login"
+                className="whitespace-nowrap rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-5"
+              >
+                {urdu ? "لاگ اِن" : "Login"}
+              </Link>
+            </div>
           ) : (
-            <div className="h-10 w-20 sm:w-24 rounded bg-gray-100 animate-pulse shrink-0" aria-hidden="true" />
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-stone-100" aria-hidden="true" />
           )}
 
           <button
             type="button"
-            className="lg:hidden p-2 rounded-lg text-gray-800 hover:bg-gray-100 border border-gray-200 shrink-0"
+            className="shrink-0 rounded-lg border border-stone-200 p-2 text-stone-700 transition hover:bg-stone-100 lg:hidden"
             aria-expanded={menuOpen}
-            aria-controls="landing-nav-mobile-menu"
+            aria-controls="site-nav-mobile-menu"
             aria-label={menuOpen ? (urdu ? "مینو بند کریں" : "Close menu") : urdu ? "مینو کھولیں" : "Open menu"}
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {menuOpen ? <X className="w-6 h-6" strokeWidth={2} /> : <Menu className="w-6 h-6" strokeWidth={2} />}
+            {menuOpen ? <X className="h-5 w-5" strokeWidth={2} /> : <Menu className="h-5 w-5" strokeWidth={2} />}
           </button>
         </div>
       </nav>
 
       {menuOpen ? (
         <div
-          id="landing-nav-mobile-menu"
-          className="lg:hidden border-t border-gray-100 bg-white px-4 py-3 flex flex-col gap-0.5 shadow-inner max-h-[min(70vh,calc(100dvh-5rem))] overflow-y-auto"
+          id="site-nav-mobile-menu"
+          className="max-h-[min(70vh,calc(100dvh-5rem))] overflow-y-auto border-t border-stone-100 bg-white px-4 py-3 shadow-lg lg:hidden"
         >
           {rightPrefix ? (
-            <div
-              className="mb-2 flex flex-wrap items-center gap-3 border-b border-gray-100 pb-3 sm:gap-4"
-              onClick={() => setMenuOpen(false)}
-            >
+            <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-stone-100 pb-3" onClick={() => setMenuOpen(false)}>
               {rightPrefix}
             </div>
           ) : null}
-          {mobileNavLinks}
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
+                    active ? "bg-brand-50 text-brand-700" : "text-stone-700 hover:bg-stone-50"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {urdu ? item.ur : item.en}
+                </Link>
+              );
+            })}
+            {!isLoggedIn && !isLoading ? (
+              <Link
+                href="/register"
+                className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <User className="h-4 w-4 shrink-0" />
+                {urdu ? "رجسٹر" : "Register"}
+              </Link>
+            ) : null}
+          </div>
         </div>
       ) : null}
-    </div>
+    </header>
   );
 }

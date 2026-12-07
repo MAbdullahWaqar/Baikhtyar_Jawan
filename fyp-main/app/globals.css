@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Teachus design tokens
+   Brand: deep forest green (growth, trust) + "spark" amber accent.
+   Neutrals: warm stone. Light theme only (pages are designed on white).
+------------------------------------------------------------------- */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1c1917;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -10,20 +16,170 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-brand-50: #f0f7f3;
+  --color-brand-100: #dcede3;
+  --color-brand-200: #b9dac8;
+  --color-brand-300: #8bc1a4;
+  --color-brand-400: #55a07a;
+  --color-brand-500: #2f8059;
+  --color-brand-600: #1f6446;
+  --color-brand-700: #174d37;
+  --color-brand-800: #10382a;
+  --color-brand-900: #0a251c;
+
+  --color-spark-300: #fcd34d;
+  --color-spark-400: #fbbf24;
+  --color-spark-500: #f59e0b;
+  --color-spark-600: #d97706;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), var(--font-geist-mono), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+
+::selection {
+  background: var(--color-spark-300);
+  color: var(--color-brand-900);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-spark-500);
+  outline-offset: 2px;
+}
+
+/* Shared building blocks used by the landing page and shell */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+
+.section-eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--color-spark-500);
+  border-radius: 2px;
+}
+
+.card-surface {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.card-surface:hover {
+  border-color: var(--color-brand-200);
+  box-shadow: 0 12px 28px -12px rgb(15 31 54 / 0.22);
+  transform: translateY(-2px);
+}
+
+.grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 35%, transparent 75%);
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise-in { animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-in-1 { animation-delay: 0.08s; }
+.rise-in-2 { animation-delay: 0.16s; }
+.rise-in-3 { animation-delay: 0.24s; }
+
+@keyframes logo-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-logo-reveal { animation: logo-reveal 0.55s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise-in, .animate-logo-reveal { animation: none; opacity: 1; }
+  .card-surface:hover { transform: none; }
+}
+
+/* Auth screens */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-slow { animation: float-slow 7s ease-in-out infinite; }
+.float-slower { animation: float-slow 9s ease-in-out infinite reverse; }
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-line { stroke-dasharray: 1000; animation: draw-line 4s ease-out forwards; }
+
+@keyframes bar-grow {
+  from { width: 0; }
+}
+.bar-grow { animation: bar-grow 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 2.6s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-slow, .float-slower, .draw-line, .bar-grow, .pulse-ring { animation: none; }
+  .draw-line { stroke-dashoffset: 0; }
+}
+
+/* Readable styling for tutor answers (markdown). Does not need the typography plugin. */
+.tutor-prose { line-height: 1.75; color: #292524; overflow-wrap: anywhere; }
+.tutor-prose > * + * { margin-top: 0.9em; }
+.tutor-prose h1, .tutor-prose h2, .tutor-prose h3, .tutor-prose h4 {
+  font-weight: 700; color: var(--color-brand-900); line-height: 1.3; letter-spacing: -0.01em; margin-top: 1.5em;
+}
+.tutor-prose h1 { font-size: 1.4rem; }
+.tutor-prose h2 { font-size: 1.2rem; padding-bottom: 0.3rem; border-bottom: 1px solid #e7e5e4; }
+.tutor-prose h3 { font-size: 1.05rem; }
+.tutor-prose h4 { font-size: 0.95rem; }
+.tutor-prose ul { list-style: disc; padding-inline-start: 1.4rem; }
+.tutor-prose ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.tutor-prose li { margin-top: 0.4em; padding-inline-start: 0.2rem; }
+.tutor-prose li::marker { color: var(--color-brand-400); font-weight: 600; }
+.tutor-prose strong { font-weight: 650; color: #1c1917; }
+.tutor-prose a { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 2px; }
+.tutor-prose code { background: #f5f5f4; padding: 0.1em 0.38em; border-radius: 0.35rem; font-size: 0.9em; }
+.tutor-prose pre { background: #1c1917; color: #e7e5e4; padding: 0.9rem 1rem; border-radius: 0.75rem; overflow-x: auto; }
+.tutor-prose pre code { background: transparent; padding: 0; color: inherit; }
+.tutor-prose blockquote {
+  border-inline-start: 3px solid var(--color-spark-500); background: #fffbeb; padding: 0.6rem 0.95rem; border-radius: 0.5rem; color: #78350f;
+}
+.tutor-prose table { width: 100%; border-collapse: collapse; font-size: 0.92em; display: block; overflow-x: auto; }
+.tutor-prose th, .tutor-prose td { border: 1px solid #e7e5e4; padding: 0.45rem 0.65rem; text-align: start; }
+.tutor-prose th { background: #fafaf9; font-weight: 600; }
+.tutor-prose hr { border: 0; border-top: 1px solid #e7e5e4; margin: 1.5em 0; }
 
 .no-scrollbar {
   scrollbar-width: none;
@@ -87,4 +243,66 @@ body {
 
 .urdu-text pre {
   padding: 0.5em 0.35em;
+}
+
+/* Landing hero: live demo + circuit background */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(209, 250, 229, 0.7);
+  animation: dot-bounce 1s ease-in-out infinite;
+}
+.trace-run {
+  stroke-dasharray: 14 240;
+  animation: trace-run 5s linear infinite;
+}
+.trace-run.slow {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
+.hero-glow {
+  background:
+    radial-gradient(60% 55% at 85% 10%, rgba(245, 158, 11, 0.22), transparent 60%),
+    radial-gradient(50% 60% at 0% 100%, rgba(47, 128, 89, 0.45), transparent 65%),
+    linear-gradient(160deg, #0a251c 0%, #0d3325 55%, #08201a 100%);
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+@keyframes trace-run {
+  to {
+    stroke-dashoffset: -254;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trace-run,
+  .caret,
+  .dot {
+    animation: none;
+  }
 }
