@@ -1,0 +1,71 @@
+{
+  "all_checks_passed": true,
+  "models": {
+    "qwen": {
+      "real_corpus_cases": 40,
+      "control_translation_cases": 40,
+      "policy_probes": 12,
+      "agent_llm_calls": 151,
+      "action_schema_passes": 148,
+      "duplicate_key_responses": [],
+      "max_reported_prompt_tokens": 4026,
+      "max_reported_prompt_plus_output_tokens": 4050,
+      "output_limit_events": 0
+    },
+    "gemma": {
+      "real_corpus_cases": 40,
+      "control_translation_cases": 40,
+      "policy_probes": 12,
+      "agent_llm_calls": 69,
+      "action_schema_passes": 34,
+      "duplicate_key_responses": [
+        {
+          "case_id": "battery_drain_urdu",
+          "action_number": 1,
+          "duplicate_keys": [
+            "query"
+          ]
+        },
+        {
+          "case_id": "battery_drain_roman_urdu",
+          "action_number": 1,
+          "duplicate_keys": [
+            "query"
+          ]
+        },
+        {
+          "case_id": "charging_urdu",
+          "action_number": 1,
+          "duplicate_keys": [
+            "query"
+          ]
+        },
+        {
+          "case_id": "starter_roman_urdu",
+          "action_number": 1,
+          "duplicate_keys": [
+            "query",
+            "action"
+          ]
+        },
+        {
+          "case_id": "fuse_urdu",
+          "action_number": 1,
+          "duplicate_keys": [
+            "query"
+          ]
+        }
+      ],
+      "max_reported_prompt_tokens": 2494,
+      "max_reported_prompt_plus_output_tokens": 2541,
+      "output_limit_events": 0
+    }
+  },
+  "code_hashes": {
+    "benchmark.py": "4b894c6c7a6315ed51db6e0e505924a02143a5bc824548c7530c5ecf24dfd56d",
+    "benchmark_original_run.py": "2264ca692a4be50062c09a82f239a5096b6b3d789f72a2e7999a2741ecff8eec",
+    "build_cases.py": "acbfc380f127efbe876372fc69c8d58c123b9cdeabee0b97e8e496bd8b2a6735",
+    "translation_control.py": "f5bdb9053eb43261019531dd1ea7b70038e029b9686315970d4e82f2b7bbab55",
+    "probe_models.py": "0dc557c91ec6fefa7df3d0abb20f09fd4414d914b3a31af7cc6e29a11843250c"
+  }
+}

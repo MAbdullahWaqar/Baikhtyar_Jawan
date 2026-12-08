@@ -1,0 +1,1486 @@
+[
+  {
+    "id": "battery_drain_english",
+    "intent": "battery_drain",
+    "language": "english",
+    "query": "Find a lesson on diagnosing a car battery that goes flat overnight while the engine is off.",
+    "reference_english": "Find a lesson on diagnosing a car battery that goes flat overnight while the engine is off.",
+    "translation_groups": [
+      [
+        "battery"
+      ],
+      [
+        "overnight",
+        "parked",
+        "engine is off",
+        "engine off",
+        "parasitic",
+        "turned off"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "battery"
+      ],
+      [
+        "parasitic",
+        "draw",
+        "drain"
+      ]
+    ]
+  },
+  {
+    "id": "battery_drain_urdu",
+    "intent": "battery_drain",
+    "language": "urdu",
+    "query": "گاڑی بند کھڑی ہو تو رات بھر میں بیٹری بیٹھ جاتی ہے۔ اس کی وجہ جانچنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on diagnosing a car battery that goes flat overnight while the engine is off.",
+    "translation_groups": [
+      [
+        "battery"
+      ],
+      [
+        "overnight",
+        "parked",
+        "engine is off",
+        "engine off",
+        "parasitic",
+        "turned off"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "battery"
+      ],
+      [
+        "parasitic",
+        "draw",
+        "drain"
+      ]
+    ]
+  },
+  {
+    "id": "battery_drain_roman_urdu",
+    "intent": "battery_drain",
+    "language": "roman_urdu",
+    "query": "Gaari band khari ho to raat bhar mein battery baith jati hai. Iski wajah check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on diagnosing a car battery that goes flat overnight while the engine is off.",
+    "translation_groups": [
+      [
+        "battery"
+      ],
+      [
+        "overnight",
+        "parked",
+        "engine is off",
+        "engine off",
+        "parasitic",
+        "turned off"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "battery"
+      ],
+      [
+        "parasitic",
+        "draw",
+        "drain"
+      ]
+    ]
+  },
+  {
+    "id": "battery_drain_mixed",
+    "intent": "battery_drain",
+    "language": "mixed",
+    "query": "Car ki battery overnight drain hoti hai jab engine off ho. Diagnosis ki video chahiye.",
+    "reference_english": "Find a lesson on diagnosing a car battery that goes flat overnight while the engine is off.",
+    "translation_groups": [
+      [
+        "battery"
+      ],
+      [
+        "overnight",
+        "parked",
+        "engine is off",
+        "engine off",
+        "parasitic",
+        "turned off"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "battery"
+      ],
+      [
+        "parasitic",
+        "draw",
+        "drain"
+      ]
+    ]
+  },
+  {
+    "id": "charging_english",
+    "intent": "charging",
+    "language": "english",
+    "query": "Find a lesson on checking the charging system when the battery warning light stays on with the engine running.",
+    "reference_english": "Find a lesson on checking the charging system when the battery warning light stays on with the engine running.",
+    "translation_groups": [
+      [
+        "charging",
+        "alternator"
+      ],
+      [
+        "warning",
+        "light"
+      ],
+      [
+        "running",
+        "on"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "alternator",
+        "charging system"
+      ],
+      [
+        "test",
+        "diagnos",
+        "check",
+        "inspect"
+      ]
+    ]
+  },
+  {
+    "id": "charging_urdu",
+    "intent": "charging",
+    "language": "urdu",
+    "query": "انجن چل رہا ہو تب بھی بیٹری کی وارننگ لائٹ جلتی رہتی ہے۔ چارجنگ سسٹم چیک کرنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on checking the charging system when the battery warning light stays on with the engine running.",
+    "translation_groups": [
+      [
+        "charging",
+        "alternator"
+      ],
+      [
+        "warning",
+        "light"
+      ],
+      [
+        "running",
+        "on"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "alternator",
+        "charging system"
+      ],
+      [
+        "test",
+        "diagnos",
+        "check",
+        "inspect"
+      ]
+    ]
+  },
+  {
+    "id": "charging_roman_urdu",
+    "intent": "charging",
+    "language": "roman_urdu",
+    "query": "Engine chal raha ho tab bhi battery ki warning light jalti rehti hai. Charging system check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on checking the charging system when the battery warning light stays on with the engine running.",
+    "translation_groups": [
+      [
+        "charging",
+        "alternator"
+      ],
+      [
+        "warning",
+        "light"
+      ],
+      [
+        "running",
+        "on"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "alternator",
+        "charging system"
+      ],
+      [
+        "test",
+        "diagnos",
+        "check",
+        "inspect"
+      ]
+    ]
+  },
+  {
+    "id": "charging_mixed",
+    "intent": "charging",
+    "language": "mixed",
+    "query": "Engine running hai lekin battery warning light on rehti hai. Charging system testing ka lesson chahiye.",
+    "reference_english": "Find a lesson on checking the charging system when the battery warning light stays on with the engine running.",
+    "translation_groups": [
+      [
+        "charging",
+        "alternator"
+      ],
+      [
+        "warning",
+        "light"
+      ],
+      [
+        "running",
+        "on"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "alternator",
+        "charging system"
+      ],
+      [
+        "test",
+        "diagnos",
+        "check",
+        "inspect"
+      ]
+    ]
+  },
+  {
+    "id": "starter_english",
+    "intent": "starter",
+    "language": "english",
+    "query": "Find a lesson on diagnosing a starter that clicks but does not crank the engine.",
+    "reference_english": "Find a lesson on diagnosing a starter that clicks but does not crank the engine.",
+    "translation_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click"
+      ],
+      [
+        "not crank",
+        "doesn't crank",
+        "won't crank",
+        "no crank",
+        "not turn",
+        "does not crank",
+        "does not turn"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click",
+        "no crank",
+        "not crank",
+        "won't crank",
+        "not turn"
+      ]
+    ]
+  },
+  {
+    "id": "starter_urdu",
+    "intent": "starter",
+    "language": "urdu",
+    "query": "سٹارٹر سے ٹک ٹک کی آواز آتی ہے لیکن انجن گھومتا نہیں۔ خرابی جانچنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on diagnosing a starter that clicks but does not crank the engine.",
+    "translation_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click"
+      ],
+      [
+        "not crank",
+        "doesn't crank",
+        "won't crank",
+        "no crank",
+        "not turn",
+        "does not crank",
+        "does not turn"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click",
+        "no crank",
+        "not crank",
+        "won't crank",
+        "not turn"
+      ]
+    ]
+  },
+  {
+    "id": "starter_roman_urdu",
+    "intent": "starter",
+    "language": "roman_urdu",
+    "query": "Self se tik tik ki awaz aati hai lekin engine ghoomta nahi. Kharabi check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on diagnosing a starter that clicks but does not crank the engine.",
+    "translation_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click"
+      ],
+      [
+        "not crank",
+        "doesn't crank",
+        "won't crank",
+        "no crank",
+        "not turn",
+        "does not crank",
+        "does not turn"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click",
+        "no crank",
+        "not crank",
+        "won't crank",
+        "not turn"
+      ]
+    ]
+  },
+  {
+    "id": "starter_mixed",
+    "intent": "starter",
+    "language": "mixed",
+    "query": "Starter click karta hai but engine crank nahi hota. Troubleshooting ki video chahiye.",
+    "reference_english": "Find a lesson on diagnosing a starter that clicks but does not crank the engine.",
+    "translation_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click"
+      ],
+      [
+        "not crank",
+        "doesn't crank",
+        "won't crank",
+        "no crank",
+        "not turn",
+        "does not crank",
+        "does not turn"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "starter",
+        "starting"
+      ],
+      [
+        "click",
+        "no crank",
+        "not crank",
+        "won't crank",
+        "not turn"
+      ]
+    ]
+  },
+  {
+    "id": "fuse_english",
+    "intent": "fuse",
+    "language": "english",
+    "query": "Find a lesson on diagnosing a car fuse that repeatedly blows, rather than fitting a higher-rated fuse.",
+    "reference_english": "Find a lesson on diagnosing a car fuse that repeatedly blows, rather than fitting a higher-rated fuse.",
+    "translation_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "repeated",
+        "keeps",
+        "again",
+        "frequent"
+      ],
+      [
+        "rather than",
+        "instead",
+        "without",
+        "not",
+        "avoid"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "blow",
+        "blown",
+        "short circuit",
+        "overload"
+      ]
+    ]
+  },
+  {
+    "id": "fuse_urdu",
+    "intent": "fuse",
+    "language": "urdu",
+    "query": "گاڑی کا فیوز بار بار اڑ جاتا ہے۔ زیادہ ایمپیئر کا فیوز لگانے کے بجائے اصل خرابی جانچنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on diagnosing a car fuse that repeatedly blows, rather than fitting a higher-rated fuse.",
+    "translation_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "repeated",
+        "keeps",
+        "again",
+        "frequent"
+      ],
+      [
+        "rather than",
+        "instead",
+        "without",
+        "not",
+        "avoid"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "blow",
+        "blown",
+        "short circuit",
+        "overload"
+      ]
+    ]
+  },
+  {
+    "id": "fuse_roman_urdu",
+    "intent": "fuse",
+    "language": "roman_urdu",
+    "query": "Gaari ka fuse baar baar urr jata hai. Zyada ampere ka fuse lagane ke bajaye asal kharabi check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on diagnosing a car fuse that repeatedly blows, rather than fitting a higher-rated fuse.",
+    "translation_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "repeated",
+        "keeps",
+        "again",
+        "frequent"
+      ],
+      [
+        "rather than",
+        "instead",
+        "without",
+        "not",
+        "avoid"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "blow",
+        "blown",
+        "short circuit",
+        "overload"
+      ]
+    ]
+  },
+  {
+    "id": "fuse_mixed",
+    "intent": "fuse",
+    "language": "mixed",
+    "query": "Car fuse repeatedly blow hota hai. Higher amp fuse lagane ke bajaye root cause diagnosis ka lesson chahiye.",
+    "reference_english": "Find a lesson on diagnosing a car fuse that repeatedly blows, rather than fitting a higher-rated fuse.",
+    "translation_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "repeated",
+        "keeps",
+        "again",
+        "frequent"
+      ],
+      [
+        "rather than",
+        "instead",
+        "without",
+        "not",
+        "avoid"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "fuse"
+      ],
+      [
+        "blow",
+        "blown",
+        "short circuit",
+        "overload"
+      ]
+    ]
+  },
+  {
+    "id": "relay_english",
+    "intent": "relay",
+    "language": "english",
+    "query": "Find a lesson on testing a four-pin automotive relay's coil and contacts with a multimeter.",
+    "reference_english": "Find a lesson on testing a four-pin automotive relay's coil and contacts with a multimeter.",
+    "translation_groups": [
+      [
+        "relay"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "coil"
+      ],
+      [
+        "contact"
+      ],
+      [
+        "four",
+        "4"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "relay"
+      ],
+      [
+        "coil",
+        "contact",
+        "terminal"
+      ],
+      [
+        "test",
+        "multimeter"
+      ]
+    ]
+  },
+  {
+    "id": "relay_urdu",
+    "intent": "relay",
+    "language": "urdu",
+    "query": "ملٹی میٹر سے گاڑی کی چار پن والی ریلے کی کوائل اور کانٹیکٹس چیک کرنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on testing a four-pin automotive relay's coil and contacts with a multimeter.",
+    "translation_groups": [
+      [
+        "relay"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "coil"
+      ],
+      [
+        "contact"
+      ],
+      [
+        "four",
+        "4"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "relay"
+      ],
+      [
+        "coil",
+        "contact",
+        "terminal"
+      ],
+      [
+        "test",
+        "multimeter"
+      ]
+    ]
+  },
+  {
+    "id": "relay_roman_urdu",
+    "intent": "relay",
+    "language": "roman_urdu",
+    "query": "Multimeter se gaari ki chaar pin wali relay ki coil aur contacts check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on testing a four-pin automotive relay's coil and contacts with a multimeter.",
+    "translation_groups": [
+      [
+        "relay"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "coil"
+      ],
+      [
+        "contact"
+      ],
+      [
+        "four",
+        "4"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "relay"
+      ],
+      [
+        "coil",
+        "contact",
+        "terminal"
+      ],
+      [
+        "test",
+        "multimeter"
+      ]
+    ]
+  },
+  {
+    "id": "relay_mixed",
+    "intent": "relay",
+    "language": "mixed",
+    "query": "Four-pin automotive relay ki coil aur contacts ko multimeter se test karna hai. Tutorial chahiye.",
+    "reference_english": "Find a lesson on testing a four-pin automotive relay's coil and contacts with a multimeter.",
+    "translation_groups": [
+      [
+        "relay"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "coil"
+      ],
+      [
+        "contact"
+      ],
+      [
+        "four",
+        "4"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "relay"
+      ],
+      [
+        "coil",
+        "contact",
+        "terminal"
+      ],
+      [
+        "test",
+        "multimeter"
+      ]
+    ]
+  },
+  {
+    "id": "voltage_drop_english",
+    "intent": "voltage_drop",
+    "language": "english",
+    "query": "Find a lesson on measuring voltage drop across a car's ground cable while cranking the engine.",
+    "reference_english": "Find a lesson on measuring voltage drop across a car's ground cable while cranking the engine.",
+    "translation_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start",
+        "battery"
+      ]
+    ]
+  },
+  {
+    "id": "voltage_drop_urdu",
+    "intent": "voltage_drop",
+    "language": "urdu",
+    "query": "انجن کو سٹارٹ کرتے وقت گاڑی کی ارتھ کیبل پر وولٹیج ڈراپ ناپنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on measuring voltage drop across a car's ground cable while cranking the engine.",
+    "translation_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start",
+        "battery"
+      ]
+    ]
+  },
+  {
+    "id": "voltage_drop_roman_urdu",
+    "intent": "voltage_drop",
+    "language": "roman_urdu",
+    "query": "Engine ko start karte waqt gaari ki earth cable par voltage drop naapne ka lesson chahiye.",
+    "reference_english": "Find a lesson on measuring voltage drop across a car's ground cable while cranking the engine.",
+    "translation_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start",
+        "battery"
+      ]
+    ]
+  },
+  {
+    "id": "voltage_drop_mixed",
+    "intent": "voltage_drop",
+    "language": "mixed",
+    "query": "Cranking ke waqt car ground cable ka voltage drop measure karna hai. Practical lesson chahiye.",
+    "reference_english": "Find a lesson on measuring voltage drop across a car's ground cable while cranking the engine.",
+    "translation_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "voltage drop"
+      ],
+      [
+        "ground",
+        "earth",
+        "negative"
+      ],
+      [
+        "crank",
+        "start",
+        "battery"
+      ]
+    ]
+  },
+  {
+    "id": "ohms_law_english",
+    "intent": "ohms_law",
+    "language": "english",
+    "query": "Find a beginner lesson on using Ohm's law to calculate current for a 12-volt supply and a 6-ohm resistance.",
+    "reference_english": "Find a beginner lesson on using Ohm's law to calculate current for a 12-volt supply and a 6-ohm resistance.",
+    "translation_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "12",
+        "twelve"
+      ],
+      [
+        "6",
+        "six"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage",
+        "volt"
+      ],
+      [
+        "resistance",
+        "resistor"
+      ]
+    ]
+  },
+  {
+    "id": "ohms_law_urdu",
+    "intent": "ohms_law",
+    "language": "urdu",
+    "query": "اوہم کے قانون سے بارہ وولٹ کی سپلائی اور چھ اوہم کی مزاحمت کے لیے کرنٹ نکالنے کا ابتدائی سبق چاہیے۔",
+    "reference_english": "Find a beginner lesson on using Ohm's law to calculate current for a 12-volt supply and a 6-ohm resistance.",
+    "translation_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "12",
+        "twelve"
+      ],
+      [
+        "6",
+        "six"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage",
+        "volt"
+      ],
+      [
+        "resistance",
+        "resistor"
+      ]
+    ]
+  },
+  {
+    "id": "ohms_law_roman_urdu",
+    "intent": "ohms_law",
+    "language": "roman_urdu",
+    "query": "Ohm ke qanoon se barah volt ki supply aur chhay ohm ki resistance ke liye current nikalne ka basic lesson chahiye.",
+    "reference_english": "Find a beginner lesson on using Ohm's law to calculate current for a 12-volt supply and a 6-ohm resistance.",
+    "translation_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "12",
+        "twelve"
+      ],
+      [
+        "6",
+        "six"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage",
+        "volt"
+      ],
+      [
+        "resistance",
+        "resistor"
+      ]
+    ]
+  },
+  {
+    "id": "ohms_law_mixed",
+    "intent": "ohms_law",
+    "language": "mixed",
+    "query": "Ohm's law use karke 12V supply aur 6 ohm resistance ka current calculate karna seekhna hai. Beginner lesson chahiye.",
+    "reference_english": "Find a beginner lesson on using Ohm's law to calculate current for a 12-volt supply and a 6-ohm resistance.",
+    "translation_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "12",
+        "twelve"
+      ],
+      [
+        "6",
+        "six"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "ohm"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage",
+        "volt"
+      ],
+      [
+        "resistance",
+        "resistor"
+      ]
+    ]
+  },
+  {
+    "id": "series_parallel_english",
+    "intent": "series_parallel",
+    "language": "english",
+    "query": "Find a beginner lesson comparing current and voltage in series and parallel circuits.",
+    "reference_english": "Find a beginner lesson comparing current and voltage in series and parallel circuits.",
+    "translation_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ]
+  },
+  {
+    "id": "series_parallel_urdu",
+    "intent": "series_parallel",
+    "language": "urdu",
+    "query": "سیریز اور پیرالل سرکٹس میں کرنٹ اور وولٹیج کا فرق سمجھنے کے لیے ابتدائی سبق چاہیے۔",
+    "reference_english": "Find a beginner lesson comparing current and voltage in series and parallel circuits.",
+    "translation_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ]
+  },
+  {
+    "id": "series_parallel_roman_urdu",
+    "intent": "series_parallel",
+    "language": "roman_urdu",
+    "query": "Series aur parallel circuits mein current aur voltage ka farq samajhne ke liye basic lesson chahiye.",
+    "reference_english": "Find a beginner lesson comparing current and voltage in series and parallel circuits.",
+    "translation_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ]
+  },
+  {
+    "id": "series_parallel_mixed",
+    "intent": "series_parallel",
+    "language": "mixed",
+    "query": "Series vs parallel circuits mein current aur voltage ka difference samajhna hai. Beginner tutorial chahiye.",
+    "reference_english": "Find a beginner lesson comparing current and voltage in series and parallel circuits.",
+    "translation_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "series"
+      ],
+      [
+        "parallel"
+      ],
+      [
+        "current"
+      ],
+      [
+        "voltage"
+      ]
+    ]
+  },
+  {
+    "id": "diode_english",
+    "intent": "diode",
+    "language": "english",
+    "query": "Find a lesson on testing a diode in both directions using a multimeter's diode mode.",
+    "reference_english": "Find a lesson on testing a diode in both directions using a multimeter's diode mode.",
+    "translation_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "both",
+        "forward",
+        "reverse",
+        "two directions"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi meter",
+        "meter"
+      ],
+      [
+        "forward",
+        "reverse",
+        "direction",
+        "polarity"
+      ]
+    ]
+  },
+  {
+    "id": "diode_urdu",
+    "intent": "diode",
+    "language": "urdu",
+    "query": "ملٹی میٹر کے ڈائیوڈ موڈ سے ڈائیوڈ کو دونوں سمتوں میں چیک کرنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on testing a diode in both directions using a multimeter's diode mode.",
+    "translation_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "both",
+        "forward",
+        "reverse",
+        "two directions"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi meter",
+        "meter"
+      ],
+      [
+        "forward",
+        "reverse",
+        "direction",
+        "polarity"
+      ]
+    ]
+  },
+  {
+    "id": "diode_roman_urdu",
+    "intent": "diode",
+    "language": "roman_urdu",
+    "query": "Multimeter ke diode mode se diode ko dono simton mein check karne ka lesson chahiye.",
+    "reference_english": "Find a lesson on testing a diode in both directions using a multimeter's diode mode.",
+    "translation_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "both",
+        "forward",
+        "reverse",
+        "two directions"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi meter",
+        "meter"
+      ],
+      [
+        "forward",
+        "reverse",
+        "direction",
+        "polarity"
+      ]
+    ]
+  },
+  {
+    "id": "diode_mixed",
+    "intent": "diode",
+    "language": "mixed",
+    "query": "Multimeter diode mode mein diode ko forward aur reverse direction mein test karna hai. Lesson chahiye.",
+    "reference_english": "Find a lesson on testing a diode in both directions using a multimeter's diode mode.",
+    "translation_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi-meter"
+      ],
+      [
+        "both",
+        "forward",
+        "reverse",
+        "two directions"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "diode"
+      ],
+      [
+        "multimeter",
+        "multi meter",
+        "meter"
+      ],
+      [
+        "forward",
+        "reverse",
+        "direction",
+        "polarity"
+      ]
+    ]
+  },
+  {
+    "id": "headlamp_english",
+    "intent": "headlamp",
+    "language": "english",
+    "query": "Find a lesson on tracing a car headlamp circuit fault when the bulb is good but the lamp does not light.",
+    "reference_english": "Find a lesson on tracing a car headlamp circuit fault when the bulb is good but the lamp does not light.",
+    "translation_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "bulb"
+      ],
+      [
+        "good",
+        "working",
+        "fine",
+        "functional",
+        "intact",
+        "okay",
+        "ok"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "circuit",
+        "wiring",
+        "wire"
+      ],
+      [
+        "test",
+        "check",
+        "diagnos",
+        "troubleshoot"
+      ]
+    ]
+  },
+  {
+    "id": "headlamp_urdu",
+    "intent": "headlamp",
+    "language": "urdu",
+    "query": "گاڑی کی ہیڈ لائٹ کا بلب ٹھیک ہے لیکن لائٹ نہیں جلتی۔ سرکٹ کی خرابی ڈھونڈنے کا سبق چاہیے۔",
+    "reference_english": "Find a lesson on tracing a car headlamp circuit fault when the bulb is good but the lamp does not light.",
+    "translation_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "bulb"
+      ],
+      [
+        "good",
+        "working",
+        "fine",
+        "functional",
+        "intact",
+        "okay",
+        "ok"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "circuit",
+        "wiring",
+        "wire"
+      ],
+      [
+        "test",
+        "check",
+        "diagnos",
+        "troubleshoot"
+      ]
+    ]
+  },
+  {
+    "id": "headlamp_roman_urdu",
+    "intent": "headlamp",
+    "language": "roman_urdu",
+    "query": "Gaari ki headlight ka bulb theek hai lekin light nahi jalti. Circuit ki kharabi dhoondne ka lesson chahiye.",
+    "reference_english": "Find a lesson on tracing a car headlamp circuit fault when the bulb is good but the lamp does not light.",
+    "translation_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "bulb"
+      ],
+      [
+        "good",
+        "working",
+        "fine",
+        "functional",
+        "intact",
+        "okay",
+        "ok"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "circuit",
+        "wiring",
+        "wire"
+      ],
+      [
+        "test",
+        "check",
+        "diagnos",
+        "troubleshoot"
+      ]
+    ]
+  },
+  {
+    "id": "headlamp_mixed",
+    "intent": "headlamp",
+    "language": "mixed",
+    "query": "Headlight bulb good hai but lamp on nahi hota. Car wiring circuit troubleshooting ka lesson chahiye.",
+    "reference_english": "Find a lesson on tracing a car headlamp circuit fault when the bulb is good but the lamp does not light.",
+    "translation_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "bulb"
+      ],
+      [
+        "good",
+        "working",
+        "fine",
+        "functional",
+        "intact",
+        "okay",
+        "ok"
+      ]
+    ],
+    "evidence_groups": [
+      [
+        "headlight",
+        "headlamp",
+        "head light",
+        "head lamp"
+      ],
+      [
+        "circuit",
+        "wiring",
+        "wire"
+      ],
+      [
+        "test",
+        "check",
+        "diagnos",
+        "troubleshoot"
+      ]
+    ]
+  }
+]

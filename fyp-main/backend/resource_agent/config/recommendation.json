@@ -1,0 +1,25 @@
+{
+  "model": "gemma4:12b-it-qat",
+  "ollama_host": "http://127.0.0.1:11434",
+  "data_paths": [
+    "../data/resources",
+    "../../content1/Course1QAs.json",
+    "../../content2/Course2QAs.json",
+    "../../content3/Course3-1/Course3-1QAs.json",
+    "../../content3/Course3-2/Course3-2QAs.json"
+  ],
+  "local_threshold": 0.35,
+  "web_threshold": 0.45,
+  "candidate_count": 6,
+  "result_count": 3,
+  "max_steps": 6,
+  "max_local_searches": 2,
+  "max_web_searches": 1,
+  "max_inspections": 2,
+  "context_length": 8192,
+  "max_tokens": 384,
+  "llm_timeout": 180,
+  "verify_web_links": true,
+  "link_timeout": 6,
+  "preferred_domains": ["fluke.com", "picoauto.com", "denso-am.eu", "ngksparkplugs.com", "hella.com", "boschaftermarket.com", "autoshop101.com", "allaboutcircuits.com"]
+}

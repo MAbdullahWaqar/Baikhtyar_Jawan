@@ -1,0 +1,27 @@
+{
+  "system": "Translate the learner's automotive electrical question into faithful English.\nThe input may be English, Urdu script, Roman Urdu, or mixed language. Interpret automotive\nterms using context. Preserve all symptoms, components, conditions, negation and numerical\nvalues. For English input preserve the original meaning. Do not answer the question, add a\ndiagnosis, or propose resources. Return exactly one JSON object with the field translation.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "translation": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "translation"
+    ],
+    "additionalProperties": false
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 192,
+    "top_p": 1,
+    "top_k": 40,
+    "repeat_penalty": 1
+  },
+  "reason": "Separate semantic translation from agent-action formatting failures; all 40 original cases, no cherry-picking.",
+  "predeclared_utc": "2026-10-21",
+  "not_a_replacement_for_original_agent_run": true
+}

@@ -1,0 +1,402 @@
+{
+  "battery_drain_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "battery_drain_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "battery_drain_roman_urdu": {
+    "qwen": {
+      "score": 0,
+      "notes": "Invents an alternator failure and reverses battery going flat into staying charged overnight."
+    },
+    "gemma": {
+      "score": 0,
+      "notes": "Reverses the battery-going-flat idiom into the battery staying charged all night."
+    }
+  },
+  "battery_drain_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "charging_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "charging_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "charging_roman_urdu": {
+    "qwen": {
+      "score": 1,
+      "notes": "Changes the warning light staying on to coming on and off."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "charging_mixed": {
+    "qwen": {
+      "score": 1,
+      "notes": "Changes a continuously lit warning light into coming on and off."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "starter_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "starter_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "starter_roman_urdu": {
+    "qwen": {
+      "score": 1,
+      "notes": "Drops starter as the source of the ticking sound, though the nonrotating engine is preserved."
+    },
+    "gemma": {
+      "score": 1,
+      "notes": "Leaves self untranslated instead of starter and reduces does-not-rotate to not-running."
+    }
+  },
+  "starter_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "fuse_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "fuse_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "fuse_roman_urdu": {
+    "qwen": {
+      "score": 0,
+      "notes": "Changes the vehicle from a car to a generator."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "fuse_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "relay_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "relay_urdu": {
+    "qwen": {
+      "score": 1,
+      "notes": "Changes four-pin to four-wheel and replaces coil with generic connections."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "relay_roman_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "relay_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "voltage_drop_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "voltage_drop_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "voltage_drop_roman_urdu": {
+    "qwen": {
+      "score": 0,
+      "notes": "Inserts not measuring, reversing the learner’s request to measure voltage drop."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "voltage_drop_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "ohms_law_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "ohms_law_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "ohms_law_roman_urdu": {
+    "qwen": {
+      "score": 0,
+      "notes": "Changes twelve volts and six ohms to eight volts and four ohms."
+    },
+    "gemma": {
+      "score": 1,
+      "notes": "Drops both written-out numerical values: twelve volts and six ohms."
+    }
+  },
+  "ohms_law_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "series_parallel_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "series_parallel_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "series_parallel_roman_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "series_parallel_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "diode_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "diode_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "diode_roman_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "diode_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "headlamp_english": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "headlamp_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "headlamp_roman_urdu": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  },
+  "headlamp_mixed": {
+    "qwen": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    },
+    "gemma": {
+      "score": 2,
+      "notes": "Preserves the requested topic, conditions and values."
+    }
+  }
+}

@@ -1,0 +1,3554 @@
+[
+  {
+    "id": "airbag-srs",
+    "name": "SRS airbags",
+    "topics": [
+      "SRS air bag (Safety and security)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=58gnO-gJOME"
+    },
+    "article": {
+      "url": "https://www.theengineerspost.com/srs-airbag/",
+      "title": "How Does the SRS Airbag or SRS System Works? [Explained]"
+    },
+    "pdf": {
+      "url": "https://toyotamanuals.gitlab.io/Kluger200308/htmlweb/ncf/dr012n/m_be_0060.pdf",
+      "title": "SRS AIRBAG SYSTEM",
+      "size": "119 KB"
+    }
+  },
+  {
+    "id": "tpms",
+    "name": "Tyre pressure monitoring (TPMS)",
+    "topics": [
+      "Tyre pressure monitoring system (Safety and security)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=iHmJZkd7xjQ"
+    },
+    "article": {
+      "url": "https://www.firestonecompleteautocare.com/repair/tire-pressure/",
+      "title": "Tire Pressure Monitoring System (TPMS) | Firestone Complete Auto Care"
+    },
+    "pdf": {
+      "url": "https://ww1.microchip.com/downloads/en/AppNotes/00238b.pdf",
+      "title": "Tire Pressure Monitoring (TPM) System - Microchip Technology",
+      "size": "465 KB"
+    }
+  },
+  {
+    "id": "nav-tracking-radar",
+    "name": "Navigation, vehicle tracking and radar",
+    "topics": [
+      "Navigation system (Safety and security)",
+      "Radar system (Safety and security)",
+      "Vehicle tracking system (Safety and security)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=a_My3Csim0k"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automotive_navigation_system",
+      "title": "Automotive navigation system - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.ijert.org/research/vehicle-tracking-and-anti-theft-system-using-gps-gsm-IJERTV1IS10448.pdf",
+      "title": "Vehicle Tracking and Anti-theft System using GPS-GSM",
+      "size": "328 KB"
+    }
+  },
+  {
+    "id": "wheel-speed-sensor",
+    "name": "Wheel speed sensor",
+    "topics": [
+      "Wheel Speed Sensor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=86jls4M52pw"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/brakes/abs-sensor-symptoms/",
+      "title": "ABS Sensor Symptoms: Signs of a Faulty Wheel Speed Sensor"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2012/SB-10046601-5796.pdf",
+      "title": "ABS/VDC WHEEL SPEED SENSOR DIAGNOSIS",
+      "size": "115 KB"
+    }
+  },
+  {
+    "id": "iat-sensor",
+    "name": "Intake air temperature sensor",
+    "topics": [
+      "Intake Air Temperature (IAT) sensor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=DfQsPIUs4N8"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/engine/intake-air-temperature-sensor-symptoms-iat/",
+      "title": "7 Signs Of A Bad Or Failing Intake Air Temperature Sensor"
+    },
+    "pdf": {
+      "url": "https://toyotaspace.com/wp-content/uploads/2024/10/DTC-P0113-toyota.pdf",
+      "title": "DTC P0113 Intake Air Temperature (IAT) Sensor Circuit High ...",
+      "size": "105 KB"
+    }
+  },
+  {
+    "id": "boost-sensor",
+    "name": "Turbo boost pressure sensor",
+    "topics": [
+      "Turbo boost pressure sensor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TrcRAYvmLtE"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/engine/boost-pressure-sensor/",
+      "title": "3 Signs Of A Bad Or Failing Boost Pressure Sensor"
+    },
+    "pdf": {
+      "url": "https://automotivetechinfo.com/wp-content/uploads/2021/03/How-Volvo-Turbo-Systems-Work.pdf",
+      "title": "Controlling turbocharger boost pressure - Automotive Tech Info",
+      "size": "1276 KB"
+    }
+  },
+  {
+    "id": "si-ci",
+    "name": "Spark-ignition vs compression-ignition engines",
+    "topics": [
+      "Difference between Spark ignition and Compression ignition engine",
+      "Difference between Spark ignition and Compression ignition engine(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=WF6ei1-JmVU"
+    },
+    "article": {
+      "url": "https://www.merchantnavydecoded.com/spark-ignition-engine-vs-compressed-ignition-engine/",
+      "title": "Spark Ignition Engine vs Compressed Ignition Engine"
+    },
+    "pdf": {
+      "url": "https://www.faa.gov/sites/faa.gov/files/09_phak_ch7.pdf",
+      "title": "PHAK Chapter 7 - Federal Aviation Administration",
+      "size": "17810 KB"
+    }
+  },
+  {
+    "id": "abs",
+    "name": "Anti-lock braking system (ABS)",
+    "topics": [
+      "Anti-lock brake(skidding) system (Braking system)",
+      "Skid control system (Automatic transmission controls)",
+      "Drawing of Anti-lock braking circuit"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=h3S9_KTn2j8"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Anti-lock_braking_system",
+      "title": "Anti-lock braking system - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.wabco-customercentre.com/catalog/docs/mm30_web.pdf",
+      "title": "ANTI-LOCK BRAKING SYSTEM (ABS) FOR TRUCKS, TRACTORS AND BUSES:",
+      "size": null
+    }
+  },
+  {
+    "id": "ebd-brake-assist",
+    "name": "EBD, brake assist and brake hold",
+    "topics": [
+      "Electronic brake force distribution system (Braking system)",
+      "Senstronic brake control system (Braking system)",
+      "Electric wedge brake system (EWB) (Braking system)",
+      "Electric Brake hold system (Braking system)",
+      "Electric brake force distribution (EBD) system (Braking system)",
+      "Brake assist( extra force apply ) system (Braking system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=yHwHLtBMKL8"
+    },
+    "article": {
+      "url": "https://vehiclebar.com/electronic-brake-force-distribution/",
+      "title": "Electronic Brake Force Distribution (EBD): Explained"
+    },
+    "pdf": {
+      "url": "https://toyotamanuals.gitlab.io/RM01J1E/htmlweb/rm01j1e/ncf/ncf193e/m_ch_0130.pdf",
+      "title": "ABS with EBD and Brake Assist System 1. General",
+      "size": "97 KB"
+    }
+  },
+  {
+    "id": "regen-brake",
+    "name": "Regenerative braking",
+    "topics": [
+      "Regenerative brake system (Braking system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=a49_BnlJoyU"
+    },
+    "article": {
+      "url": "https://www.howtogeek.com/788914/what-is-regenerative-braking/",
+      "title": "What Is Regenerative Braking, and How Does It Work?"
+    },
+    "pdf": {
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/2118/1/ITS105_WP471_uploadable.pdf",
+      "title": "A Review of Regenerative Braking Systems",
+      "size": "5449 KB"
+    }
+  },
+  {
+    "id": "brake-wear",
+    "name": "Brake wear indicator",
+    "topics": [
+      "Brake wear indication system (Braking system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=x56SQcdiyYI"
+    },
+    "article": {
+      "url": "https://www.bosch-mobility.com/en/solutions/sensors/brake-pad-wear-sensor/",
+      "title": "Brake pad wear sensor"
+    },
+    "pdf": {
+      "url": "https://www.vadenoriginal.com/docs/brake-pad-wear-sensor.pdf",
+      "title": "pdfy-brake-pad-wear-sensor - vadenoriginal.com",
+      "size": "123 KB"
+    }
+  },
+  {
+    "id": "keyless-security",
+    "name": "Keyless entry, immobiliser and car security",
+    "topics": [
+      "Keyless entry system",
+      "Keyless start (Push start) system",
+      "Basic of key programing",
+      "Vehicle immobilizer system (Safety and security)",
+      "Drawing of security system of car",
+      "Drawing of key type & keyless entry system of car"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=b1osjC28n5o"
+    },
+    "article": {
+      "url": "https://narmadi.com/knowledge/keyless-entry-vs-immobilizer/",
+      "title": "Keyless Entry vs Immobilizer: Which Technology Truly Protects Your Car?"
+    },
+    "pdf": {
+      "url": "https://www.cs.tufts.edu/comp/116/archive/fall2015/arichardson.pdf",
+      "title": "SECURITY OF VEHICLE KEY FOBS AND IMMOBILIZERS",
+      "size": "4283 KB"
+    }
+  },
+  {
+    "id": "central-locking",
+    "name": "Central (auto) door locking",
+    "topics": [
+      "Child lock system (Safety and security)",
+      "Center locking system (Electric center locking .vacuum center locking) (Safety and security)",
+      "Electric lid (Bonnet & Trunk) and door operating system (Safety and security)",
+      "Drawing of auto door lock system of car"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ZbxSs9VB6es"
+    },
+    "article": {
+      "url": "https://www.livescience.com/electrical-door-lock",
+      "title": "Central locking: How cars' electrical door locking works | Live Science"
+    },
+    "pdf": {
+      "url": "https://www.tme.eu/Document/ccaacf8911d55ec0c07d2153c7326598/INSTR-SIL-ZESTAW_en.pdf",
+      "title": "CENTRAL LOCKING SYSTEM INSTALLATION MANUAL",
+      "size": null
+    }
+  },
+  {
+    "id": "cruise-control",
+    "name": "Cruise control and adaptive cruise",
+    "topics": [
+      "Active distronic system",
+      "Active speed limit control system (Drive assist systems)",
+      "Speed command system (Drive assist systems)",
+      "Cruise control system (Automatic transmission controls)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=7UpsIdnXZQM"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Adaptive_cruise_control",
+      "title": "Adaptive cruise control - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://people.computing.clemson.edu/~johnmc/courses/cpsc875/resources/acc/SG2025.pdf",
+      "title": "Adaptive Cruise Control",
+      "size": "122 KB"
+    }
+  },
+  {
+    "id": "lane-assist",
+    "name": "Lane keeping and lane change assist",
+    "topics": [
+      "Lane keeping assist system (Drive assist systems)",
+      "Active lane change system (Drive assist systems)",
+      "Active steering system in lane control (Drive assist systems)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=l-5mCvip7pM"
+    },
+    "article": {
+      "url": "https://www.bosch-mobility.com/en/solutions/assistance-systems/lane-keeping-assist/",
+      "title": "Lane keeping assist"
+    },
+    "pdf": {
+      "url": "https://downloads.regulations.gov/NHTSA-2024-0077-0002/attachment_13.pdf",
+      "title": "LANE KEEPING ASSIST AND LANE DEPARTURE WARNING SYSTEM ...",
+      "size": "719 KB"
+    }
+  },
+  {
+    "id": "blind-spot",
+    "name": "Blind spot monitoring",
+    "topics": [
+      "Active blind spot assist system (Drive assist systems)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=RoIXz8zDqQI"
+    },
+    "article": {
+      "url": "https://autoreviewnest.com/blind-spot-monitoring-explained/",
+      "title": "Blind-Spot Monitoring Guide: Sensors, Safety & 2026 | AutoReviewNest"
+    },
+    "pdf": {
+      "url": "https://www.secs.oakland.edu/~llamocca/Courses/W17_ECE378/FinalProject/Group2_BlindSpot_presentation.pdf",
+      "title": "BLIND SPOT MONITORING USING PROXMITY SENSOR",
+      "size": "1478 KB"
+    }
+  },
+  {
+    "id": "parking-assist",
+    "name": "Parking sensors and automatic parking",
+    "topics": [
+      "Remote parking , auto parking system (Drive assist systems)",
+      "Parktronic system (Automatic transmission controls)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TNKHB6tuHfw"
+    },
+    "article": {
+      "url": "https://www.v3cars.com/features-explained/automatic-parking-assist-working-pros-cons",
+      "title": "Automatic Parking Assist: How It Works, Benefits & Limits | V3Cars"
+    },
+    "pdf": {
+      "url": "https://www.ijrte.org/wp-content/uploads/papers/v8i2S11/B14350982S1119.pdf",
+      "title": "Automatic Parallel Car Parking System using Sensors and ...",
+      "size": "558 KB"
+    }
+  },
+  {
+    "id": "stability-traction",
+    "name": "Stability and traction control (ESC/TCS)",
+    "topics": [
+      "Electric stability control system (Drive assist systems)",
+      "Electric stability program system (Drive assist systems)",
+      "Traction control system (Automatic transmission controls)",
+      "Dynamic stability control system (Suspension system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=If29G9PTmGc"
+    },
+    "article": {
+      "url": "https://en.m.wikipedia.org/wiki/Traction_control_system",
+      "title": "Traction control system - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.ijert.org/research/Electronic-Stability-Traction-Control-System-in-Vehicle-IJERTCONV7IS06015.pdf",
+      "title": "Electronic Stability Traction Control System in Vehicle",
+      "size": "233 KB"
+    }
+  },
+  {
+    "id": "adas-other",
+    "name": "Driver assistance systems (ADAS)",
+    "topics": [
+      "Night vision display system",
+      "Drive assist systems",
+      "Auto start , stop system (Drive assist systems)",
+      "Eco Idle drive system (Drive assist systems)",
+      "Sports drive system (Drive assist systems)",
+      "Drive mode control system (Drive assist systems)",
+      "Auto pilot system (Drive assist systems)",
+      "Triptronic system (Drive assist systems)",
+      "Active steering system in sleep mode (Drive assist systems)",
+      "Dynamic drive control system (Automatic transmission controls)",
+      "Adaptive dynamic drive control system (Automatic transmission controls)",
+      "Electronic drive mode (soft hard drive)controlled circuits in Suspension system (Suspension system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=SkcDDwwGhSY"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Advanced_driver-assistance_system",
+      "title": "Advanced driver-assistance system - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.engr.colostate.edu/~sudeep/wp-content/uploads/j47.pdf",
+      "title": "Advanced Driver-Assistance Systems: A Path Toward Autonomous ...",
+      "size": "1734 KB"
+    }
+  },
+  {
+    "id": "4wd",
+    "name": "4x4 drive and transfer case control",
+    "topics": [
+      "Dual clutch transmission system Hydromantic transmission system Transfer case system  (Automatic transmission controls)",
+      "4x4 drives. X Drive electric control system (Automatic transmission controls)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=4aNN3guL8Og"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Transfer_case",
+      "title": "Transfer case - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://oljeep.com/gw/77_tsm/12%201977%208-Transfer%20Case.pdf",
+      "title": "TRANSFER CASE",
+      "size": "8589 KB"
+    }
+  },
+  {
+    "id": "auto-transmission",
+    "name": "Automatic, CVT and dual-clutch transmission controls",
+    "topics": [
+      "electronic control of Manual transmission (Automatic transmission controls)",
+      "Automatic transmission system (Automatic transmission controls)",
+      "CVT system (Automatic transmission controls)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Pj6bDkNMP7Q"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automatic_transmission",
+      "title": "Automatic transmission - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://thors.com/wp-content/uploads/2022/03/transmission_fundamentals_automatic_course_thors_academy_flyer.pdf",
+      "title": "Transmission Fundamentals: Automatic Course | THORS Academy",
+      "size": "1529 KB"
+    }
+  },
+  {
+    "id": "suspension",
+    "name": "Electronic and air suspension",
+    "topics": [
+      "Suspension system",
+      "Pneumatic suspension system (Suspension system)",
+      "Hydraulic suspension system (Suspension system)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=B1rzBqoO2vU"
+    },
+    "article": {
+      "url": "https://www.snapon.com/EN/US/Diagnostics/News-Center/Technical-Focus-Archive/November-2026-electronic-air-suspension-repair-and-service-functions",
+      "title": "Electronic Air Suspension Repair and Service Functions"
+    },
+    "pdf": {
+      "url": "https://topix.landrover.jlrext.com/topix/service/archive/65107/GTR_electronicairsuspension.pdf",
+      "title": "ELECTRONIC AIR SUSPENSION (EAS)",
+      "size": null
+    }
+  },
+  {
+    "id": "alt-fuels",
+    "name": "Alternative fuels: CNG, hydrogen and ethanol",
+    "topics": [
+      "Introduction to alternative fuel and emission less vehicles",
+      "Compressed Natural Gas (CNG) (Introduction to alternative fuel and emission less vehicles)",
+      "Liquefied Natural Gas (LNG) (Introduction to alternative fuel and emission less vehicles)",
+      "Hydrogen (Introduction to alternative fuel and emission less vehicles)",
+      "Ethanol Fuel (Introduction to alternative fuel and emission less vehicles)",
+      "Electric vehicles & Solar energy cars (Introduction to alternative fuel and emission less vehicles)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MsK9AHF1gC0"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Alternative_fuel_vehicle",
+      "title": "Alternative fuel vehicle - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://documents1.worldbank.org/curated/en/542391468913751317/pdf/Alternative-fuels-for-use-in-internal-combustion-engines.pdf",
+      "title": "Alternative Fuels for Use in Internal Combustion Engines",
+      "size": null
+    }
+  },
+  {
+    "id": "obd-scanner",
+    "name": "OBD-II diagnostic scanner and fault codes",
+    "topics": [
+      "Usage of Diagnostic scanner",
+      "Fault diagnosing and interpreting codes (Usage of Diagnostic scanner)",
+      "Electrical circuit checking and repairing (Usage of Diagnostic scanner)",
+      "Trouble shooting of vehicle electrical system (Usage of Diagnostic scanner)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=5UrV1pu7h2g"
+    },
+    "article": {
+      "url": "https://www.totalcardiagnostics.com/support/Knowledgebase/Article/View/21/0/genericmanufacturer-obd2-codes-and-their-meanings",
+      "title": "Complete List of OBD2 Codes: OBDII & OEM Diagnostic Trouble Codes | Car OBD Diagnostics, ECU Chip Tuning & Auto Repair Support"
+    },
+    "pdf": {
+      "url": "https://dmv.de.gov/VehicleServices/inspections/pdfs/dtc_list.pdf",
+      "title": "ON-Board Diagnostic Trouble Codes - Delaware Division of ...",
+      "size": "28 KB"
+    }
+  },
+  {
+    "id": "hvac-components",
+    "name": "AC components: evaporator, expansion valve, refrigerants",
+    "topics": [
+      "Expansion valve",
+      "Evaporator coil",
+      "Types of refrigerants",
+      "Evaporator temperature sensor",
+      "Refrigerant temperature sensor",
+      "Refrigerant pressure sensor",
+      "Cool box (fridge) system"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=A9aBJhqpWbc"
+    },
+    "article": {
+      "url": "https://carstrucksroads.com/car-ac-expansion-valve/",
+      "title": "Car AC Expansion Valve: Function, Common Issues and Tips"
+    },
+    "pdf": {
+      "url": "https://cdn.sanhuaeurope.co.uk/new_content/static/uploads/files/installation_instructions/en/txv-txvh-install-instructions-a5-020918-1585316544.pdf",
+      "title": "THERMOSTATIC EXPANSION VALVE TXVH INSTRUCTIONS",
+      "size": "746 KB"
+    }
+  },
+  {
+    "id": "blend-door",
+    "name": "HVAC flap (blend door) actuators",
+    "topics": [
+      "Flap control motor",
+      "Air control flap motors"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=RfOoRI46Mho"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/ac/blend-door-actuator/",
+      "title": "4 Signs Of A Bad Or Failing Blend Door Actuator"
+    },
+    "pdf": {
+      "url": "http://www.gpdtechtips.com/uploads/8/2/8/2/82823116/gpd_tech_tip_166-actuator-blend_door-mode_door-air_recirculation_door-quick_reference.pdf",
+      "title": "Replacing the Right Actuator? Blend Door Vs. Mode Door Vs ...",
+      "size": "383 KB"
+    }
+  },
+  {
+    "id": "cooling-system",
+    "name": "Engine cooling system and thermostat",
+    "topics": [
+      "Cooling system",
+      "Components of cooling system",
+      "Thermostat",
+      "Seat heating and cooling system"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=66JSqDfw46w"
+    },
+    "article": {
+      "url": "https://easyautodiagnostics.com/misc-index/engine-thermostat-basics",
+      "title": "The Engine Thermostat: What Is It, What Does It Do, And When To Replace It"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11016248-0001.pdf",
+      "title": "Technical Service Bulletin (TSB) Engine Overheating",
+      "size": "133 KB"
+    }
+  },
+  {
+    "id": "heated-glass-steering",
+    "name": "Heated windscreen and heated steering wheel",
+    "topics": [
+      "Wind screen and rear screen heating system",
+      "Steering heating system"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=8RK86okiCkc"
+    },
+    "article": {
+      "url": "https://carobjective.com/how-does-a-heated-steering-wheel-work/",
+      "title": "How Does a Heated Steering Wheel Work: Unraveling the Mystery -"
+    },
+    "pdf": null
+  },
+  {
+    "id": "hvac-basics",
+    "name": "HVAC basics",
+    "topics": [
+      "Trouble shooting its possible causes and their remedies of Heating system",
+      "Car air conditioning and heating system wiring",
+      "Basic Function of HVAC system",
+      "Heating system",
+      "Components of heating system (Heating system)",
+      "Working of heating system (Heating system)",
+      "Auto temperature control of vehicle",
+      "Automatic climate control system",
+      "Car air conditioning and heating system wiring(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=cTIT1s9KPOw"
+    },
+    "article": {
+      "url": "https://hvacguideguys.com/how-hvac-system-works-in-car/",
+      "title": "Understanding How HVAC System Works in Car - Complete Guide"
+    },
+    "pdf": {
+      "url": "https://asabe.pdhengineer.com/data/previews/pdf/hv/6/HV-6024.pdf",
+      "title": "HVAC Systems for Cars & Automotive Vehicles",
+      "size": "968 KB"
+    }
+  },
+  {
+    "id": "interior-electrics",
+    "name": "Interior illumination, sunshade and overhead console",
+    "topics": [
+      "Rear window power sunshade",
+      "Overhead control panel",
+      "Interior illumination system"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=jgt5XgRYYVE"
+    },
+    "article": {
+      "url": "https://www.opmobility.com/en/overhead-light-console/",
+      "title": "Overhead light console - OPmobility"
+    },
+    "pdf": null
+  },
+  {
+    "id": "technical-drawing",
+    "name": "Technical drawing basics",
+    "topics": [
+      "Lines, lettering, dimensioning"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=YlM0kLQV-wk"
+    },
+    "article": {
+      "url": "https://www.mentorcnc.com/en/technical-drawing-training-lesson-2-line-types-lettering/",
+      "title": "Types of Lines in Technical Drawing (ISO 128) and Line Widths"
+    },
+    "pdf": {
+      "url": "https://sist.sathyabama.ac.in/sist_coursematerial/uploads/SMEA1101.pdf",
+      "title": "UNIT – I - LETTERING, DIMENSIONING AND GEOMETRICAL ...",
+      "size": "3898 KB"
+    }
+  },
+  {
+    "id": "workshop-maths",
+    "name": "Workshop calculations",
+    "topics": [
+      "Simple addition, subtraction",
+      "multiplication and division",
+      "Conversion of fraction to decimals",
+      "Percentage",
+      "Square and under root",
+      "Area and circumference of circle, triangle, square, rectangle, trapezium and compound shapes."
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=25rbGL-Tqho"
+    },
+    "article": {
+      "url": "https://itiexam.com/workshop-calculation-science/",
+      "title": "ITI Workshop Calculation & Science – Notes, Syllabus, MCQ & Study Material"
+    },
+    "pdf": {
+      "url": "https://bharatskills.gov.in/pdf/E_Books/CTS/34/English/WCS/WCS%20-%20Fitter%20-%202nd%20Year%20(2022).pdf",
+      "title": "WORKSHOP CALCULATION & SCIENCE",
+      "size": "1325 KB"
+    }
+  },
+  {
+    "id": "charging-circuit",
+    "name": "Wiring the charging circuit",
+    "topics": [
+      "Wiring up Charging circuit on wiring board (Practical)",
+      "Drawing of Charging circuit (with electronic regulator)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=XBKOkvwgwNw"
+    },
+    "article": {
+      "url": "https://edrawmax.wondershare.com/templates/alternator-wiring-diagram.html",
+      "title": "Alternator Wiring Diagram Example and Template"
+    },
+    "pdf": {
+      "url": "http://www.metroplexalternator.com/uploads/1/5/2/8/15280940/charging_system_theory.pdf",
+      "title": "Charging System Operation - Metroplex Alternator",
+      "size": "1615 KB"
+    }
+  },
+  {
+    "id": "oxygen-sensor",
+    "name": "Oxygen (O2) sensor",
+    "topics": [
+      "Oxygen sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Oxygen sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=FvJsJOKnbH8"
+    },
+    "article": {
+      "url": "https://carhq.org/car-blog/what-is-an-oxygen-sensor-and-why-it-matters-for-your-vehicle/",
+      "title": "What Is an Oxygen Sensor and Why It Matters for Your Vehicle"
+    },
+    "pdf": {
+      "url": "https://www.walkerproducts.com/wp-content/uploads/2020/06/Oxygen-Sensor-O2-Training-Guide.pdf",
+      "title": "OXYGEN SENSOR TRAINING GUIDE - Walker Products",
+      "size": null
+    }
+  },
+  {
+    "id": "knock-sensor-vvt",
+    "name": "Knock sensor and variable valve timing",
+    "topics": [
+      "Knock Sensor variable valve lift (VVI) cam sensor (VVTI) actuator  (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Knock Sensor variable valve lift (VVI) cam sensor (VVTI) actuator  (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=W2cFuheKBgQ"
+    },
+    "article": {
+      "url": "https://www.aa1car.com/library/variable_valve_timing.htm",
+      "title": "VARIABLE VALVE TIMING"
+    },
+    "pdf": {
+      "url": "https://www.vag-technique.fr/ext_files/ssp/vw/SSP_246_Variable_Valve_Timing_with_fluted_variator_Design_and_Function.pdf",
+      "title": "Variable Valve Timing",
+      "size": "803 KB"
+    }
+  },
+  {
+    "id": "map-sensor",
+    "name": "MAP sensor",
+    "topics": [
+      "Manifold Absolute Pressure (MAP) Sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Manifold Absolute Pressure (MAP) Sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=F0DXflK7ADo"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/MAP_sensor",
+      "title": "MAP sensor - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.hella.com/forvia-us/assets/documents/BI_MAP_Manifold_Absolute_Pressure_Sensor_2026.pdf",
+      "title": "PRODUCT INFORMATION MAP - MANIFOLD ABSOLUTE PRESSURE SENSOR",
+      "size": "585 KB"
+    }
+  },
+  {
+    "id": "maf-sensor",
+    "name": "MAF sensor",
+    "topics": [
+      "Mass Air Flow (MAF) sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Mass Air Flow (MAF) sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ol99T_-iSWI"
+    },
+    "article": {
+      "url": "https://www.samarins.com/glossary/airflow_sensor.html",
+      "title": "Mass Air flow Sensor (MAF): how it works, symptoms,  problems, testing"
+    },
+    "pdf": {
+      "url": "https://www.walkerproducts.com/docs/MASS-AIR-FLOW-SENSORS-English.pdf",
+      "title": "Mass Air Flow Sensors (MAF) - walkerproducts.com",
+      "size": null
+    }
+  },
+  {
+    "id": "tps-sensor",
+    "name": "Throttle position sensor",
+    "topics": [
+      "Throttle Position (TP) sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Throttle Position (TP) sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=FJobCD6y8fk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Throttle_position_sensor",
+      "title": "Throttle position sensor - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.walkerproducts.com/wp-content/uploads/2022/01/THROTTLE-POSITION-SENSORS-English.pdf",
+      "title": "Throttle Position Sensors (TPS) - Walker Products",
+      "size": null
+    }
+  },
+  {
+    "id": "app-sensor",
+    "name": "Accelerator pedal position sensor",
+    "topics": [
+      "Accelerator paddle position sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Accelerator paddle position sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=QndxwhJ_8xU"
+    },
+    "article": {
+      "url": "https://www.hella.com/techworld/uk/technical/sensors-and-actuators/accelerator-pedal-sensor/",
+      "title": "Accelerator pedal sensor – function & design | HELLA"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10044293-1044.pdf",
+      "title": "IK0800219 - Accelerator Position Sensor/IdleValidation Switch ...",
+      "size": "210 KB"
+    }
+  },
+  {
+    "id": "acceleration-sensors",
+    "name": "Vehicle acceleration sensors",
+    "topics": [
+      "Body accelerator sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Lateral Acceleration sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Deceleration sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Body accelerator sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)",
+      "Lateral Acceleration sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)",
+      "Deceleration sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_wGlfw67o1c"
+    },
+    "article": {
+      "url": "https://pin-30.com/sensors/yaw-lateral-acceleration/",
+      "title": "Yaw Rate / Lateral Acceleration Sensor Testing | Pin 30 Diagnostics"
+    },
+    "pdf": {
+      "url": "https://www.bosch-motorsport.com/media/downloads/yaw_rate_sensor_yrs_3.pdf",
+      "title": "Yaw Rate Sensor YRS 3 - Bosch Motorsport",
+      "size": "722 KB"
+    }
+  },
+  {
+    "id": "cam-sensor",
+    "name": "Camshaft position sensor",
+    "topics": [
+      "Cam position sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Cam position sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=y5rKsir6eXo"
+    },
+    "article": {
+      "url": "https://www.bosch-mobility.com/en/solutions/sensors/camshaft-position-sensor/",
+      "title": "Camshaft position sensor"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10055024-7066.pdf",
+      "title": "Air Gap Specs. for Crankshaft and Camshaft Position Sensors 7",
+      "size": "515 KB"
+    }
+  },
+  {
+    "id": "crank-sensor",
+    "name": "Crankshaft position sensor",
+    "topics": [
+      "Crank Position sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Crank Position sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_JeOejo_JFQ"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/engine/crankshaft-position-sensor-symptoms/",
+      "title": "6 Signs Of A Bad Crankshaft Position Sensor & Replacement Cost"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10055024-7066.pdf",
+      "title": "Air Gap Specs. for Crankshaft and Camshaft Position Sensors 7",
+      "size": "515 KB"
+    }
+  },
+  {
+    "id": "oil-pressure-sensor",
+    "name": "Oil pressure sensor and warning light",
+    "topics": [
+      "Wiring up gauge circuits (Fuel, Temperature, oil pressure) (Practical)",
+      "Oil pressure light circuit",
+      "Oil pressure sensor (EFI Components and their working (microprocessor, sensors and actuators))",
+      "Oil pressure light circuit(Practical)",
+      "Oil pressure sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MHM-4BrV7zY"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/engine/oil-pressure-sensor-symptoms/",
+      "title": "3 Symptoms Of A Bad Oil Pressure Sensor & Replacement Cost"
+    },
+    "pdf": {
+      "url": "https://www.walkerproducts.com/docs/OIL-PRESSURE-SENSORS-English.pdf",
+      "title": "Oil Pressure Sensors and Switches",
+      "size": null
+    }
+  },
+  {
+    "id": "fuel-level-sensor",
+    "name": "Fuel level sensor and fuel gauge",
+    "topics": [
+      "Fuel gauge circuit",
+      "Fuel level sensor",
+      "Fuel gauge circuit(Practical)",
+      "Fuel level sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=dGMGljExKJA"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Fuel_gauge",
+      "title": "Fuel gauge - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.glowshift.com/instructions/Classic-Series/GS-CS-15-Fuel-Level.pdf",
+      "title": "CLASSIC SERIES FUEL LEVEL GAUGE - glowshift.com",
+      "size": "257 KB"
+    }
+  },
+  {
+    "id": "fuel-pump",
+    "name": "Electric fuel pump",
+    "topics": [
+      "Removing, Servicing & refitting EFI fuel feed pump (Practical)",
+      "Fuel system circuit (Construction of circuits)",
+      "Fuel pump (primary & secondary) sensor",
+      "Fuel system circuit (Construction of circuits)(Theory + Practical)",
+      "Fuel pump (primary & secondary) sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Rqtfrx-HeD0"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Fuel_pump",
+      "title": "Fuel pump - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://vintageautogarage.com/content/resources/FP01-Electric-Fuel-Pump-Installation-Instr-v2.pdf",
+      "title": "Electric Fuel Pump Instructions - Vintage Auto Garage",
+      "size": "667 KB"
+    }
+  },
+  {
+    "id": "fuel-injector",
+    "name": "Fuel injectors",
+    "topics": [
+      "Fuel injectors (actuators)",
+      "Fuel injectors (actuators) (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=UkeGQotnsDU"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Fuel_injection",
+      "title": "Fuel injection - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://rkessler.com/UCI/Ignition%20Systems/Testing%20Fuel%20Injectors%20with%20a%20lab%20scope.pdf",
+      "title": "Fuel Injector Testing With a Lab Scope - RKessler.com",
+      "size": "1030 KB"
+    }
+  },
+  {
+    "id": "secondary-air",
+    "name": "Secondary air injection",
+    "topics": [
+      "Electric Secondary air injection pump",
+      "Electric Secondary air injection pump (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=YrKdQlklCKE"
+    },
+    "article": {
+      "url": "https://www.hella.com/techworld/us/technical/car-electronics-and-electrics/secondary-air-injection-system/",
+      "title": "Secondary air injection system: faults & overview | HELLA"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10141580-9999.pdf",
+      "title": "Secondary Air Injection System - MIL \"ON\" DTC P2440, P2442 ...",
+      "size": "281 KB"
+    }
+  },
+  {
+    "id": "coolant-temp-sensor",
+    "name": "Coolant temperature sensor and gauge",
+    "topics": [
+      "Temperature gauge circuit",
+      "Coolant temperature sensor",
+      "Temperature gauge circuit(Practical)",
+      "Coolant temperature sensor (EFI Components and their working (microprocessor, sensors and actuators))(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=A00CvNi1rzQ"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/coolant/engine-coolant-temperature-sensor-symptoms/",
+      "title": "Bad Coolant Temperature Sensor: Symptoms & How to Test It"
+    },
+    "pdf": {
+      "url": "https://www.hella.com/forvia-us/assets/documents/BI_Engine_Coolant_Sensors_2026.pdf",
+      "title": "PRODUCT INFORMATION Engine Coolant Temperature Sensor",
+      "size": "364 KB"
+    }
+  },
+  {
+    "id": "coolant-level-sensor",
+    "name": "Coolant level sensor",
+    "topics": [
+      "Coolant level sensor",
+      "Coolant level sensor(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ImKsRWmuxuY"
+    },
+    "article": {
+      "url": "https://carfluidguide.com/how-does-a-coolant-level-sensor-work/",
+      "title": "How Does A Coolant Level Sensor Work To Prevent Engine Overheating And Ensure Efficiency"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10185688-0001.pdf",
+      "title": "Coolant Level Sensor Wiring Repair 54-337",
+      "size": "278 KB"
+    }
+  },
+  {
+    "id": "electric-coolant",
+    "name": "Electric water pump and electronic thermostat",
+    "topics": [
+      "Electric coolant flow system",
+      "Electric coolant flow valve control (Thermostat)",
+      "Electric coolant flow system(Theory + Practical)",
+      "Electric coolant flow valve control (Thermostat)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=LTxGlUDcTDs"
+    },
+    "article": {
+      "url": "https://acceleratenetzero.com/electric-water-pump-thermostat-temperature-control/",
+      "title": "Electric Water Pump Thermostat: A Comprehensive Guide to Temperature Control – Accelerate Net Zero"
+    },
+    "pdf": {
+      "url": "https://daviescraig.com.au/media/2717/1709873550.EWPKitInstructions27Feb202429823.pdf",
+      "title": "EWP REMOTE ELECTRIC WATER PUMP KIT INSTALLATION INSTRUCTIONS",
+      "size": "1038 KB"
+    }
+  },
+  {
+    "id": "efi-diagnosis",
+    "name": "EFI fault diagnosis and sensor testing",
+    "topics": [
+      "Parts identification and finding resistance of EFI components (Practical)",
+      "Removing & refitting of different sensors & vales used in EFI system (Practical)",
+      "Dismantling, Servicing & Reassembling different sensors & valves of EFI System (Practical)",
+      "Fault diagnosing in EFI System of different (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=5UrV1pu7h2g"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/On-board_diagnostics",
+      "title": "On-board diagnostics - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://apache.ariens.com/manuals/07900326.pdf",
+      "title": "EFI Troubleshooting - AriensCo",
+      "size": "4747 KB"
+    }
+  },
+  {
+    "id": "efi-overview",
+    "name": "Electronic fuel injection and engine control (ECU)",
+    "topics": [
+      "Introduction to EFI system components (Sensors, ECM & Actuators)",
+      "Introduction to electronic engine controls",
+      "EFI Components and their working (microprocessor, sensors and actuators)",
+      "Drawing of engine control unit of car",
+      "EFI Components and their working (microprocessor, sensors and actuators)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=OjhHTo-l6R4"
+    },
+    "article": {
+      "url": "https://www.bosch-mobility.com/en/solutions/control-units/engine-control-unit/",
+      "title": "Electronic engine control unit"
+    },
+    "pdf": {
+      "url": "https://www.motor.com/magazinepdfs/082000_05.pdf",
+      "title": "ELECTRONIC FUEL INJECTION E - MOTOR",
+      "size": "416 KB"
+    }
+  },
+  {
+    "id": "microprocessor-ic",
+    "name": "Microprocessors and integrated circuits",
+    "topics": [
+      "Checking different ICs (Practical)",
+      "Integrated circuits, Capacitors, diodes, transistors",
+      "Purpose, construction and working of microprocessors and integrated circuit",
+      "Integrated circuits, Capacitors, diodes, transistors(Theory + Practical)",
+      "Purpose, construction and working of microprocessors and integrated circuit(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=T2WXlEwhI8k"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Integrated_circuit",
+      "title": "Integrated circuit - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://uomustansiriyah.edu.iq/media/lectures/9/9_2026_11_04!05_27_08_PM.pdf",
+      "title": "Microprocessor-Single Integrated Circuit (Definition)",
+      "size": null
+    }
+  },
+  {
+    "id": "ac-charging",
+    "name": "Refrigerant (gas) charging",
+    "topics": [
+      "Gas charging of compressor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MTRYVCbCoLk"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Recharge-the-Air-Conditioner-in-a-Car",
+      "title": "How to Recharge the Air Conditioner in a Car (with Pictures)"
+    },
+    "pdf": {
+      "url": "https://www.snaponequipment.com/Common/productmanuals/AC/TEEAC800/ZEEAC800B.pdf",
+      "title": "R134a and R1234yf Refrigerant Recovery / Recycle / Recharge ...",
+      "size": "4332 KB"
+    }
+  },
+  {
+    "id": "ac-compressor",
+    "name": "AC compressor, clutch and thermostat switch",
+    "topics": [
+      "Working of thermostats switch & Compressor clutch of AC",
+      "Removing inspecting & installation of AC compressor (Practical)",
+      "Construction and types of compressor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=c-fJEbi1ce4"
+    },
+    "article": {
+      "url": "https://www.rycompressors.com/ac-compressor-clutch-what-it-does-signs-of-failure-and-replacement/",
+      "title": "AC Compressor Clutch: What It Does, Signs of Failure, and Replacement - R & Y A/C Compressors®"
+    },
+    "pdf": {
+      "url": "https://assets.sparkplugs.com/documents/installation/Denso_AC_Compressor_1555_Installation_Instructions.pdf",
+      "title": "A/C Compressor Assembly With Magnetic Clutch Removal and ...",
+      "size": null
+    }
+  },
+  {
+    "id": "auto-climate",
+    "name": "Automatic temperature control",
+    "topics": [
+      "Automatic temperature control"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=dFAFdPW-MS8"
+    },
+    "article": {
+      "url": "https://www.v3cars.com/features-explained/automatic-climate-control",
+      "title": "Automatic Climate Control: How It Works, Pros & Cons | V3Cars"
+    },
+    "pdf": {
+      "url": "https://townsendimports.com/Web/climate_control_folder/acc1op.pdf",
+      "title": "Automatic Climate Control - townsendimports.com",
+      "size": "623 KB"
+    }
+  },
+  {
+    "id": "ac-troubleshooting",
+    "name": "AC and heater troubleshooting",
+    "topics": [
+      "Trouble shooting its possible causes and their remedies of Air conditioner",
+      "Servicing of Vehicle Heater (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bVYUzp8QQ0M"
+    },
+    "article": {
+      "url": "https://www.toyota.com/knowledge-center/car-maintenance/common-car-ac-issues",
+      "title": "Troubleshooting Common Car AC Issues | Toyota.com"
+    },
+    "pdf": {
+      "url": "http://clarks-garage.com/pdf-manual/hvac-02.pdf",
+      "title": "Air Conditioning Troubleshooting and Repair - Clark's Garage",
+      "size": "146 KB"
+    }
+  },
+  {
+    "id": "air-conditioning",
+    "name": "Vehicle air conditioning",
+    "topics": [
+      "Components & the working principle of Air conditioner(AC)",
+      "Drawing of Air conditioning circuit"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=YII_LE2IDmA"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automotive_air_conditioning",
+      "title": "Automotive air conditioning - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.canton.edu/media/curriculum/AUTO103.pdf",
+      "title": "AUTO 103 Automotive Air Conditioning - Canton",
+      "size": "256 KB"
+    }
+  },
+  {
+    "id": "hvac-heating",
+    "name": "Heating, ventilation and defrosting",
+    "topics": [
+      "Ventilating, Heating, Dehumidifying and Defrosting function of vehicle",
+      "Seat heating and ventilation circuit (Construction of circuits)",
+      "Heating and ventilating circuit (Construction of circuits)",
+      "Ac and heater circuits",
+      "Seat heating and ventilation circuit (Construction of circuits)(Theory + Practical)",
+      "Heating and ventilating circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=66JSqDfw46w"
+    },
+    "article": {
+      "url": "https://www.thecarbuzz.com/car-heating-and-ventilation-systems/",
+      "title": "Car Heating and Ventilation Systems: How They Actually Work"
+    },
+    "pdf": {
+      "url": "https://aaprostraining.com/wp-content/uploads/2019/10/Heating-and-Air-Conditioning.pdf",
+      "title": "Automotive Technology Module 9: Heating and Air Conditioning ...",
+      "size": "1660 KB"
+    }
+  },
+  {
+    "id": "defogger",
+    "name": "Rear window defogger",
+    "topics": [
+      "Defogger circuit (Construction of circuits)",
+      "Defogger circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=qD5WakRDDpU"
+    },
+    "article": {
+      "url": "https://www.v3cars.com/features-explained/what-is-rear-defogger-and-how-does-it-work-feature-explained",
+      "title": "Rear Defogger: How It Works, Benefits & Pros/Cons | V3Cars"
+    },
+    "pdf": {
+      "url": "https://downloads.laboratoryb.org/insight/other_manuals/Electric_Troubleshooting_Manual/IS0006064001A.pdf",
+      "title": "Rear Window Defogger",
+      "size": "16 KB"
+    }
+  },
+  {
+    "id": "ev-plugin",
+    "name": "Plug-in hybrid and electric vehicles",
+    "topics": [
+      "Introduction to hybrid and electric vehicles",
+      "Plug in hybrid and electric vehicles",
+      "Parts identification of electric vehicle (Practical)",
+      "Plug-in hybrid electric vehicle (PHEV) (Types of hybrid system (Hybrid vehicles))"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=aR_pU23utgI"
+    },
+    "article": {
+      "url": "https://www.epa.gov/greenvehicles/electric-plug-hybrid-electric-vehicles",
+      "title": "Electric & Plug-In Hybrid Electric Vehicles | US EPA"
+    },
+    "pdf": {
+      "url": "https://afdc.energy.gov/files/u/publication/phev_study_final_report.pdf",
+      "title": "Plug-In Hybrid Electric Vehicle Value Proposition Study ...",
+      "size": "7619 KB"
+    }
+  },
+  {
+    "id": "hybrid",
+    "name": "Hybrid vehicles",
+    "topics": [
+      "Types of Hybrid systems",
+      "Degree of hybridization",
+      "youtube.com/watch?v=M53Hbh5wpRQ",
+      "Parts identification of hybrid vehicle (Practical)",
+      "Identification of hybrid vehicle electronic controls (Practical)",
+      "Hybrid vehicles",
+      "Types of hybrid system (Hybrid vehicles)",
+      "Mild parallel hybrid (Types of hybrid system (Hybrid vehicles))",
+      "Power-split or series-parallel hybrid (Types of hybrid system (Hybrid vehicles))",
+      "Series hybrid (Types of hybrid system (Hybrid vehicles))"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=BJ445wqSCeI"
+    },
+    "article": {
+      "url": "https://electricvehiclegeek.com/types-of-hybrid-electric-vehicles-hevs/",
+      "title": "Types of Hybrid Electric Vehicles (HEVs) - Electric Vehicle Geek"
+    },
+    "pdf": {
+      "url": "https://mace.ac.in/wp-content/uploads/2025/07/ELECTRIC-HYBRID-VEHICLES.pdf",
+      "title": "EE469: Electric & Hybrid Vehicles - mace.ac.in",
+      "size": null
+    }
+  },
+  {
+    "id": "cdi",
+    "name": "Capacitor discharge ignition (CDI)",
+    "topics": [
+      "Capacitor discharge ignition",
+      "Checking & wiring up CDI system components",
+      "Capacitor discharge ignition (Types of ignition systems)",
+      "Drawing of capacitor discharge ignition system of car"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=R1wrrsb3RDk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Capacitor_discharge_ignition",
+      "title": "Capacitor discharge ignition - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.currawongeng.com/wp-content/uploads/2024/02/CE432.d05-Datasheet-CDI-Capacitor-Discharge-Ignition.pdf",
+      "title": "Capacitor Discharge Ignition (CDI) Specifications Dimensions ...",
+      "size": "238 KB"
+    }
+  },
+  {
+    "id": "magneto",
+    "name": "Magneto ignition",
+    "topics": [
+      "Magneto ignition system (Types of ignition systems)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=hnkjmJHP5xo"
+    },
+    "article": {
+      "url": "https://themechanicalengineering.com/magneto-ignition-system/",
+      "title": "Magneto Ignition System: Definition, Parts, Working, Advantages, Application [Notes & PDF]"
+    },
+    "pdf": {
+      "url": "http://fordson.se/8_Magnet_dimensioner_index_supplement_koppling_Verkstadsmanual_225-247.pdf",
+      "title": "MAGNETO IGNITION SYSTEM - Fordson.se",
+      "size": "7214 KB"
+    }
+  },
+  {
+    "id": "dis",
+    "name": "Distributorless and multiple-coil ignition",
+    "topics": [
+      "Multiple coil and distribute less ignition",
+      "Cross fire (Spark waste) ignition (Types of ignition systems)",
+      "Distributor less ignition (Types of ignition systems)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=M0aduwqQFLg"
+    },
+    "article": {
+      "url": "https://www.theengineerspost.com/distributorless-ignition-system/",
+      "title": "Distributorless Ignition System: Diagram, Working & Components"
+    },
+    "pdf": {
+      "url": "https://www.snapon.com/display/3871/ZEETA309A15_D.pdf",
+      "title": "Distributorless Ignition System Adapter User Manual",
+      "size": "8086 KB"
+    }
+  },
+  {
+    "id": "pickup-coil",
+    "name": "Electronic ignition pickup coil",
+    "topics": [
+      "Pickup coil type ignition",
+      "Checking air gap and pick up coil(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=s9QqlKuiBF0"
+    },
+    "article": {
+      "url": "https://ocpnw.com/distributor-pickups/",
+      "title": "Distributor Pickup Coils | Electronic Ignition Stators | OCPNW"
+    },
+    "pdf": {
+      "url": "https://www.mymopar.com/downloads/elecignconv.pdf",
+      "title": "Mopar Performance Electronic Ignition Kit Instructions",
+      "size": "282 KB"
+    }
+  },
+  {
+    "id": "firing-order",
+    "name": "Firing order",
+    "topics": [
+      "Firing order"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Z9bmzscZQzw"
+    },
+    "article": {
+      "url": "https://engineoiljournal.com/8-cylinder-engine-firing-order/",
+      "title": "8 Cylinder Engine Firing Order (For All Car Models) | Engine Oil Journal"
+    },
+    "pdf": {
+      "url": "https://static.speedwaymotors.com/pdf/2896602-BLU_1.pdf",
+      "title": "Engine Firing Order Guide - Speedway Motors",
+      "size": "371 KB"
+    }
+  },
+  {
+    "id": "ignition-timing",
+    "name": "Ignition timing and timing light",
+    "topics": [
+      "Ignition timing",
+      "Setting ignition timing",
+      "Use of timing light",
+      "Condenser advance mechanism",
+      "Setting ignition timing of Ignition System (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=CBBno0FcypE"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Ignition_timing",
+      "title": "Ignition timing - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.boschdiagnostics.com/sites/default/files/documents/573875_2.pdf",
+      "title": "TIMING LIGHT INSTRUCTIONS - boschdiagnostics.com",
+      "size": "1772 KB"
+    }
+  },
+  {
+    "id": "spark-plug",
+    "name": "Spark plugs",
+    "topics": [
+      "(Ignition switch, Ignition coil, Distributor, Spark plug and its types)",
+      "Servicing of spark plug",
+      "Spark plug cleaner (Introduction of trade tools , Machinery & Equipment)",
+      "Spark plug and its types",
+      "Spark plug fouling study(Practical)",
+      "Spark plug cleaner (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=m_ZsWQ_WXNo"
+    },
+    "article": {
+      "url": "https://carcaretotal.com/spark-plug-fouling-causes/",
+      "title": "Spark Plug Fouling: Types, Causes & How to Fix — Car Care Total"
+    },
+    "pdf": {
+      "url": "https://www.boschautoparts.com/documents/647135/1488073/Spark+Plug+Condition+Identification.pdf",
+      "title": "Spark Plug Condition Identification - Bosch Auto Parts",
+      "size": "849 KB"
+    }
+  },
+  {
+    "id": "ignition-coil",
+    "name": "Ignition coil",
+    "topics": [
+      "Components as ignition coil",
+      "Ignition coil checking(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=1EabqJJnWhc"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Ignition_coil",
+      "title": "Ignition coil - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://chrismi.sdsu.edu/publications/2008_01_1589_SAE_Ignition.pdf",
+      "title": "Comprehensive Modeling of Automotive Ignition Systems",
+      "size": "2117 KB"
+    }
+  },
+  {
+    "id": "cb-points",
+    "name": "Contact breaker points, condenser and distributor",
+    "topics": [
+      "Replacing C.B points",
+      "Condenser",
+      "C.B point replacing and gap adjusting(Practical)",
+      "Dismantling, checking and fitting distributor(Practical)",
+      "Fitting C.B point and condenser and starting coil on motorcycle(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=aHRF2h7seqs"
+    },
+    "article": {
+      "url": "https://simonbbc.com/all-products/distributor-parts-spares/points-condenser/",
+      "title": "Distributor Points & Condenser - Powerspark Ignition"
+    },
+    "pdf": {
+      "url": "https://www.faa.gov/sites/faa.gov/files/06_amtp_ch4.pdf",
+      "title": "AMT Handbook - Powerplant (FAA-H-8083-32B)",
+      "size": "23922 KB"
+    }
+  },
+  {
+    "id": "ignition-troubleshooting",
+    "name": "Ignition system troubleshooting",
+    "topics": [
+      "Checking of ignition system",
+      "Trouble shooting their possible causes and remedies of ignition system",
+      "Trouble shooting of Ignition System (Practical)",
+      "Spark test, inspection of high tension leads of Ignition System (Practical)",
+      "Ignition circuit checking(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=xXccMMWUl6s"
+    },
+    "article": {
+      "url": "http://www.clarks-garage.com/shop-manual/ign-04.htm",
+      "title": "Ignition System Troubleshooting"
+    },
+    "pdf": {
+      "url": "https://www.nficertified.org/wp-content/uploads/2017/02/Troubleshooting-Electronic-Ignition-Handouts-2.pdf",
+      "title": "Troubleshooting Electronic Ignition - NFI certified",
+      "size": "1421 KB"
+    }
+  },
+  {
+    "id": "ignition-system",
+    "name": "Ignition system fundamentals",
+    "topics": [
+      "Purpose & types of ignition system",
+      "Construction of conventional ignition system",
+      "Wiring of conventional ignition system (Practical)",
+      "Purpose",
+      "Principal",
+      "Types of ignition systems",
+      "Mechanically timed ignition (Types of ignition systems)",
+      "Single coil and Multi coil ignition (Types of ignition systems)",
+      "Distributer type ignition system (Types of ignition systems)",
+      "Electronic Ignition and digital electronic ignition system (Types of ignition systems)",
+      "High energy ignition (Types of ignition systems)",
+      "Hall effect ignition (Types of ignition systems)",
+      "Electronic Diesel fuel ignition (EDFI) (Types of ignition systems)",
+      "Construction and components of ignitions systems",
+      "Drawing of Magnet ignition (Circuit completion)",
+      "Drawing of Battery coil ignition (Circuit completion)",
+      "Purpose of Ignition System (Theory)",
+      "Principle of Ignition System (Theory)",
+      "Function of Ignition System (Theory)",
+      "Construction of Ignition System (Theory)",
+      "Types of Ignition System (Theory)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=0JQjKfVkguk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Ignition_system",
+      "title": "Ignition system - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://chrismi.sdsu.edu/publications/2008_01_1589_SAE_Ignition.pdf",
+      "title": "Comprehensive Modeling of Automotive Ignition Systems",
+      "size": "2117 KB"
+    }
+  },
+  {
+    "id": "drive-belt",
+    "name": "Alternator drive belt tension",
+    "topics": [
+      "Adjusting alternator belt tension (Practical)",
+      "Fan belt adjusting of Charging System (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=8JN0RtZk_2Y"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Put-on-an-Alternator-Belt",
+      "title": "How to Put on an Alternator Belt (with Pictures) - wikiHow"
+    },
+    "pdf": {
+      "url": "https://content.greenheck.com/public/DAMProd/Original/10002/FA127-11.pdf",
+      "title": "Measuring Belt Tension - Greenheck-USA",
+      "size": "779 KB"
+    }
+  },
+  {
+    "id": "alternator-overhaul",
+    "name": "Alternator overhaul (brushes, bearings, diodes)",
+    "topics": [
+      "dismantling, checking and inspection, assembling, of Alternator (Practical)",
+      "Replacing carbon brush (Practical)",
+      "Dismantling alternator (Practical)",
+      "Parts identification of Charging System (Practical)",
+      "Replacing carbon brush and bearing of Charging System (Practical)",
+      "Diode testing of Charging System (Practical)",
+      "Assembling alternator of Charging System (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=at_R7sENE0s"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Alternator_(automotive)",
+      "title": "Alternator (automotive) - Wikipedia"
+    },
+    "pdf": {
+      "url": "http://dansprojects.com/itr/pdf/service/IN9801S23109A.pdf",
+      "title": "Rectifier Test Alternator Brush Inspection - dansprojects.com",
+      "size": "37 KB"
+    }
+  },
+  {
+    "id": "electronic-regulator",
+    "name": "Electronic (IC) voltage regulators",
+    "topics": [
+      "Electronic regulators",
+      "Electronic regulators (Charging Systems)",
+      "Installing IC regulators(Practical)",
+      "Electronic regulators (Charging Systems)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=IT19dg73nKU"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Test-a-Voltage-Regulator",
+      "title": "How to Test a Voltage Regulator: 12 Steps (with Pictures)"
+    },
+    "pdf": {
+      "url": "https://www.onsemi.com/pdf/datasheet/cs3361-d.pdf",
+      "title": "CS3361 - Alternator Voltage Regulator FET Driver - onsemi",
+      "size": null
+    }
+  },
+  {
+    "id": "voltage-regulator",
+    "name": "Voltage regulators",
+    "topics": [
+      "Construction and operation of double point voltage regulator",
+      "Construction and operation of double point voltage regulator (Charging Systems)",
+      "Type of voltage regulator (Charging Systems)",
+      "AC blower control regulator",
+      "Double unit voltage regulator of Charging System(Practical)",
+      "Type of voltage regulator (Charging Systems)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=YSjKMSwmhWg"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Test-a-Voltage-Regulator",
+      "title": "How to Test a Voltage Regulator: 12 Steps (with Pictures)"
+    },
+    "pdf": {
+      "url": "https://www.smartregulator.co.nz/uploads/102446/files/335885/Voltage_regulator_user_manual_2013_Version_11.pdf",
+      "title": "Alternator (adjustable) voltage regulator",
+      "size": "748 KB"
+    }
+  },
+  {
+    "id": "charging-testing",
+    "name": "Charging system testing and troubleshooting",
+    "topics": [
+      "Trouble shooting (under charging & overcharging (Practical)",
+      "Checking output of alternator (Practical)",
+      "Trouble shooting their possible causes and remedies of charging system (Practical)",
+      "Trouble shooting of Charging System (Practical)",
+      "Charging System checking on vehicle(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=iSyaMMQbJpo"
+    },
+    "article": {
+      "url": "https://www.youcanic.com/test-charging-system/",
+      "title": "How To Test The Charging System And Alternator With A Tester"
+    },
+    "pdf": {
+      "url": "https://www.tucsonalternator.com/ProductNewsPDF/Testing-Charging-System.pdf",
+      "title": "Testing the Charging System - Tucson Alternator",
+      "size": "57 KB"
+    }
+  },
+  {
+    "id": "alternator",
+    "name": "Alternator construction and operation",
+    "topics": [
+      "Function, construction and operation of alternator",
+      "Purpose and Principle of Alternator (Alternator)",
+      "Construction and Function of Alternator (Alternator)",
+      "Alternator(Theory + Practical)",
+      "Purpose and Principle of Alternator (Alternator)(Theory + Practical)",
+      "Construction and Function of Alternator (Alternator)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=jdSKlg80DjU"
+    },
+    "article": {
+      "url": "https://www.electrical4u.com/working-principle-of-alternator/",
+      "title": "Working Principle of Alternator – Electrical4U"
+    },
+    "pdf": {
+      "url": "https://www.techtalk.ie/wp-content/uploads/2017/02/HowItWorks-Alternators.pdf",
+      "title": "How It Works Alternator - Techtalk.ie",
+      "size": "648 KB"
+    }
+  },
+  {
+    "id": "charging-system",
+    "name": "Charging system fundamentals",
+    "topics": [
+      "Purpose, circuit diagram and Function of Charging Systems",
+      "Charging system inspection & diagnosing (Practical)",
+      "Purpose (Charging Systems)",
+      "Purpose of Charging System (Theory)",
+      "Principle of Charging System (Theory)",
+      "Function of Charging System (Theory)",
+      "Construction of Charging System (Theory)",
+      "Specifications of Charging System (Practical)",
+      "Charging Systems(Theory + Practical)",
+      "Purpose (Charging Systems)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9RV2RkkWehM"
+    },
+    "article": {
+      "url": "https://learnmech.com/charging-system-function-working/",
+      "title": "Charging System | Components , Function , Working Principle"
+    },
+    "pdf": {
+      "url": "https://www.automotivetextbook.com/wp-content/uploads/2022/05/Engine-Electrical.pdf",
+      "title": "Module 2: Battery, Charging, Electrical Systems",
+      "size": "3856 KB"
+    }
+  },
+  {
+    "id": "starter-switches",
+    "name": "Neutral safety switch and start interlocks",
+    "topics": [
+      "Neutral safety switch",
+      "Neutral safety switch (Self-starter & its components )",
+      "Remote switch (Self-starter & its components )",
+      "Applied brake start system (Self-starter & its components )"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=6Y31pQl16Pw"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/electric/neutral-safety-switch-symptoms/",
+      "title": "3 Signs Of A Bad Neutral Safety Switch & Replacement Cost"
+    },
+    "pdf": {
+      "url": "https://lokar.com/media/instructions/INS0120-AutoTransNeutralSafetySwitch.pdf",
+      "title": "Automatic Transmission Shifter Neutral Safety Switch ...",
+      "size": "375 KB"
+    }
+  },
+  {
+    "id": "starter-solenoid",
+    "name": "Starter solenoid and starting circuit",
+    "topics": [
+      "Operation of solenoid switch and motor",
+      "Wiring up starting circuit (Practical)",
+      "Starting system circuit on vehicle(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=BbmocfETTFo"
+    },
+    "article": {
+      "url": "https://ricksfreeautorepairadvice.com/starter-solenoid-wiring-diagrams-a-comprehensive-guide/",
+      "title": "Starter Solenoid Wiring Diagrams: A Comprehensive Guide — Ricks Free Auto Repair Advice Ricks Free Auto Repair Advice | Car Repair Tips and "
+    },
+    "pdf": {
+      "url": "http://www.aeroelectric.com/articles/strtctr.pdf",
+      "title": "Let's Talk About Starter Solenoids - AEROELECTRIC.COM",
+      "size": "236 KB"
+    }
+  },
+  {
+    "id": "starter-overhaul",
+    "name": "Starter motor overhaul and bench testing",
+    "topics": [
+      "Dismantling, checking of starter motor (Practical)",
+      "Starter motor components, assembling, performance checking (Practical)",
+      "Disassembly of Starting System(Practical)",
+      "Identification of parts of Starting System(Practical)",
+      "Complete checking and inspection of all of Starting System (Practical)",
+      "components according to workshop manual of Starting System (Practical)",
+      "Assembling of starting motor(Practical)",
+      "Performance tests of motor on test bench(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=VRe_hKxzKUg"
+    },
+    "article": {
+      "url": "https://www.nuojinautoparts.com/technical/starter_motor_rebuilding_overhaul_guide.html",
+      "title": "Starter Motor Rebuilding and Overhaul Guide-Hejian Nuojin Auto Parts Co., Ltd."
+    },
+    "pdf": {
+      "url": "http://www.ovtc.net/uploads/9/5/1/6/9516577/triaging_starter_motor.pdf",
+      "title": "Triaging a No-Crank Condition and Testing a Starter Motor by ...",
+      "size": "237 KB"
+    }
+  },
+  {
+    "id": "starting-troubleshooting",
+    "name": "Starting system troubleshooting",
+    "topics": [
+      "Trouble shooting their possible causes and remedies of starting system (Practical)",
+      "Trouble shooting of Starting System(Practical)",
+      "Specifications of Starting System(Practical)",
+      "Checking, removal and installation of Starting System(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=yC409CU7mU8"
+    },
+    "article": {
+      "url": "https://www.hella.com/techworld/us/technical/car-electronics-and-electrics/starting-and-charging-system/checking-the-starter/",
+      "title": "Checking the starter - Causes of failure, troubleshooting | HELLA"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10181759-0001.pdf",
+      "title": "Powernet Troubleshooting Guide: Batteries, Path, Alternator ...",
+      "size": "894 KB"
+    }
+  },
+  {
+    "id": "starting-system",
+    "name": "Starting system and starter motor",
+    "topics": [
+      "Describe the Purpose ,Principle and Construction of starter motor",
+      "Self-starter & its components",
+      "Purpose and Principle of self-starter (Self-starter & its components )",
+      "Construction and Function of self-starter (Self-starter & its components )",
+      "Drawing of auto start system of car",
+      "Purpose of Starting System(Theory)",
+      "Principle of Starting System(Theory)",
+      "Function of Starting System(Theory)",
+      "Construction of Starting System (Theory)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=y-PqL1f7xkc"
+    },
+    "article": {
+      "url": "https://www.samarins.com/glossary/starter.html",
+      "title": "Starter motor, starting system: how it works, problems, testing"
+    },
+    "pdf": {
+      "url": "https://www.fptindustrial.com/-/media/FPT/Genuin-Parts/Brochures-2026/ENG/ENG-Starter-2026--DIGITAL.pdf?rev=2b7579088b75434c81b564a2cb2ee91f",
+      "title": "STARTER MOTOR - fptindustrial.com",
+      "size": "1340 KB"
+    }
+  },
+  {
+    "id": "battery-alt-types",
+    "name": "Lithium-ion, NiCd, NiMH and dry batteries",
+    "topics": [
+      "Lithium ion (Types of storage batteries)",
+      "Nickel Cadmium (Types of storage batteries)",
+      "Nickel-Metal Hydride (Types of storage batteries)",
+      "Dry batteries(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bfn3-tcI4g8"
+    },
+    "article": {
+      "url": "https://www.huntkeyenergystorage.com/lithium-ion-batteries-vs-nickel-metal-hydride/",
+      "title": "Lithium-Ion Batteries vs Nickel Metal Hydride Batteries: Which is Better for Your Needs?"
+    },
+    "pdf": {
+      "url": "https://pdfs.semanticscholar.org/c95d/ce03e36c063220eb7994a34a9be022db8b95.pdf",
+      "title": "Review on Li-Ion Battery vs Nickel Metal Hydride Battery in EV",
+      "size": null
+    }
+  },
+  {
+    "id": "electrolyte",
+    "name": "Battery electrolyte",
+    "topics": [
+      "Preparation of electrolyte (Practical)",
+      "Electrolyte and its characteristics",
+      "Preparation of Electrolyte(Battery)(Practical)",
+      "Electrolyte and its characteristics(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MAP-VA1m-A4"
+    },
+    "article": {
+      "url": "https://www.thoughtco.com/what-is-battery-acid-603998",
+      "title": "What Is Battery Acid? Sulfuric Acid Facts"
+    },
+    "pdf": {
+      "url": "https://www.hoppecke.com/fileadmin/Redakteur/HO-US/downloads/2022_GHS_SDS_SULFURICACID_ELECTROLYTE.pdf",
+      "title": "Page 1 8 Sulfuric Battery Acid - hoppecke.com",
+      "size": "853 KB"
+    }
+  },
+  {
+    "id": "specific-gravity",
+    "name": "Specific gravity and hydrometer",
+    "topics": [
+      "Checking specific gravity (Practical)",
+      "Hydro meter (Introduction of trade tools , Machinery & Equipment)",
+      "Checking Specific gravity(Practical)",
+      "Hydro meter (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)",
+      "How to Check Gravity of Battery at Home with Hydrometer Hindi(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9NhN0bWGb8A"
+    },
+    "article": {
+      "url": "https://evbattery.us/battery-acid-specific-gravity-chart/",
+      "title": "Battery Acid Specific Gravity Chart (Hydrometer Guide)"
+    },
+    "pdf": {
+      "url": "https://www.exponentialpower.com/wp-content/uploads/2024/04/SBSBattery-Hydrometer-SBS-3500.pdf",
+      "title": "Digital Battery Hydrometer | Specific Gravity Meter | SBS-3500",
+      "size": "266 KB"
+    }
+  },
+  {
+    "id": "battery-charging",
+    "name": "Battery charging and discharging",
+    "topics": [
+      "Charging and discharging of battery",
+      "Battery charging (Practical)",
+      "Usage of Battery charger (fast and slow charging)",
+      "Battery charging(Practical)",
+      "Charging and discharging of battery(Theory + Practical)",
+      "Usage of Battery charger (fast and slow charging)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=dyE7krGPP2A"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Charge-a-Car-Battery",
+      "title": "4 Ways to Charge a Car Battery - wikiHow"
+    },
+    "pdf": {
+      "url": "https://www.ringautomotive.com/files/mydocs/RSC404_instructions.pdf",
+      "title": "Intelligent Battery Charger 6V/12V 4A - Ring Automotive",
+      "size": "113 KB"
+    }
+  },
+  {
+    "id": "battery-rating",
+    "name": "Battery ratings (CCA, Ah, RC)",
+    "topics": [
+      "Battery rating",
+      "Battery rating(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=aRlIyXRyp9Y"
+    },
+    "article": {
+      "url": "https://vicrezdriver.com/battery-cca-vs-reserve-capacity/",
+      "title": "Battery CCA vs Reserve Capacity: Read the Ratings Without Missing Vehicle Requirements"
+    },
+    "pdf": {
+      "url": "https://oeprts.com/wp-content/uploads/2025/08/ACDELCO_CCA_RATINGS.pdf",
+      "title": "Cold Cranking Amps & Reserve Capacity",
+      "size": "462 KB"
+    }
+  },
+  {
+    "id": "battery-testing",
+    "name": "Battery testing",
+    "topics": [
+      "Light load test (Practical)",
+      "Battery tester (reading magnet eye)",
+      "Battery testing(Practical)",
+      "Analysis and troubleshooting(Practical)",
+      "Battery tester (reading magnet eye)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=yRvlS6EC15U"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Load-Test-a-Battery",
+      "title": "3 Ways to Load Test a Battery - wikiHow"
+    },
+    "pdf": {
+      "url": "http://d26maze4pb6to3.cloudfront.net/varta-automotive/2113/8443/6523/Battery_Testing_Guide.pdf",
+      "title": "BAttery testing guide STEP 3: Do a high rate discharge test ...",
+      "size": "472 KB"
+    }
+  },
+  {
+    "id": "jump-start",
+    "name": "Jump starting with jumper cables",
+    "topics": [
+      "Use of jumper cables",
+      "Use of jumper cables(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=gff7qXZWhaU"
+    },
+    "article": {
+      "url": "https://www.caranddriver.com/features/a26801962/how-to-jump-start-car/",
+      "title": "How to Jump Start Your Car In 5 Easy Steps - Car and Driver"
+    },
+    "pdf": {
+      "url": "https://www.cartalk.com/sites/default/files/features/jumpstart/images/jumpstart.pdf",
+      "title": "Official Car Talk® Jump-Start Instructions",
+      "size": "615 KB"
+    }
+  },
+  {
+    "id": "battery-service",
+    "name": "Battery service, safety and replacement",
+    "topics": [
+      "Cleaning and topping up (Practical)",
+      "Cautions for battery service(Battery)(Practical)",
+      "Battery removing and replacing(Practical)",
+      "Care of Batteries in stock(Practical)",
+      "Making terminals of battery(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=PRSoRkM8GcM"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Maintain-Car-Batteries",
+      "title": "How to Maintain Car Batteries: 11 Steps (with Pictures) - wikiHow"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184259-9999.pdf",
+      "title": "SUBJECT: Guidelines for Battery Maintenance and Charging",
+      "size": "770 KB"
+    }
+  },
+  {
+    "id": "battery",
+    "name": "Lead-acid battery construction and types",
+    "topics": [
+      "Purpose ,Construction and types of battery",
+      "Identify parts of four stroke engine Identification of battery parts (Practical)",
+      "Purpose and types of battery",
+      "Construction and identification of battery parts",
+      "Types of storage batteries",
+      "Lead acid (Types of storage batteries)",
+      "Electronic battery safety terminals (Safety and security)",
+      "Calculation of Electrical work, electrical power and battery capacity",
+      "Purpose of Battery(Theory)",
+      "Principle of Battery(Theory)",
+      "Function of Battery(Theory)",
+      "Construction of Battery(Theory)",
+      "Purpose and types of battery(Theory + Practical)",
+      "Construction and identification of battery parts(Theory + Practical)",
+      "Types of storage batteries(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MPL-ypoNO4A"
+    },
+    "article": {
+      "url": "https://circuitdigest.com/tutorial/lead-acid-battery-working-construction-and-charging-discharging",
+      "title": "Lead Acid Battery: Working, Construction and Charging/Discharging"
+    },
+    "pdf": {
+      "url": "http://rnlkwc.ac.in/pdf/study-material/chemistry/DSE3__Battery_SRC.pdf",
+      "title": "Lead Acid Battery - Raja Narendra Lal Khan Women's College",
+      "size": "1670 KB"
+    }
+  },
+  {
+    "id": "headlight-aiming",
+    "name": "Headlight aiming",
+    "topics": [
+      "Head lamp aiming (practical)",
+      "Aiming headlights",
+      "Head light Aim tester (Measuring and tools used in measuring)",
+      "Aiming headlights(Practical)",
+      "Head light Aim tester (Measuring and tools used in measuring)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=OIow5YgdRro&t=162s"
+    },
+    "article": {
+      "url": "https://www.popularmechanics.com/cars/a63828996/how-to-adjust-headlights/",
+      "title": "Mastering Headlight Alignment: Tips for Safer Night Driving"
+    },
+    "pdf": {
+      "url": "http://automotiveledresearch.com/wp-content/uploads/2024/11/Headlight-Aim-Quick-Reference-Guide-by-ALR.pdf",
+      "title": "HEADLIGHT AIMING QUICK-REFERENCE GUIDE",
+      "size": "230 KB"
+    }
+  },
+  {
+    "id": "headlamp-circuit",
+    "name": "Headlamp circuit and relay",
+    "topics": [
+      "Purpose and construction of Horn circuit, Head lamps circuit, other lights",
+      "Wiring up Head lamp circuit (Pracical)",
+      "Head lamp circuit with relay",
+      "Drawing of Head lamp and parking light circuit",
+      "Head lamps circuit, other lights (Construction of circuits)",
+      "High low beam circuit (Construction of circuits)",
+      "Head lamp circuit with relay(Practical)",
+      "Head lamps circuit, other lights (Construction of circuits)(Theory + Practical)",
+      "High low beam circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=A7XLABT_5Yk"
+    },
+    "article": {
+      "url": "https://www.circuitdiagram.co/headlight-relay-circuit/",
+      "title": "Headlight Relay Circuit"
+    },
+    "pdf": {
+      "url": "https://toyotamanuals.gitlab.io/Kluger200308/htmlweb/rm/rm1087e/m_05_0767.pdf",
+      "title": "DIAGNOSTICS LIGHTING SYSTEM HEADLIGHT RELAY CIRCUIT",
+      "size": "111 KB"
+    }
+  },
+  {
+    "id": "turn-hazard",
+    "name": "Turn signal and hazard warning circuit",
+    "topics": [
+      "Wiring up Indicator circuit & Hazard warning circuit (practical)",
+      "Hazard warning circuit",
+      "Indicator circuit",
+      "Drawing of Indicator circuit",
+      "Directional signal circuit (Construction of circuits)",
+      "Indicator light circuit (Construction of circuits)",
+      "Hazard warning circuit(Practical)",
+      "Indicator circuit(Practical)",
+      "Directional signal circuit (Construction of circuits)(Theory + Practical)",
+      "Indicator light circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=3ADoODcApNE"
+    },
+    "article": {
+      "url": "https://www.wiringname.com/turn-signal-flasher-circuit-diagram/",
+      "title": "Turn Signal Flasher Circuit Diagram » Wiring Diagram & Schematic"
+    },
+    "pdf": {
+      "url": "http://www.2jz.se/application/files/8214/3781/4826/Turn_Signal_Hazard_Circuit.pdf",
+      "title": "TURN SIGNAL AND HAZARD WARNING LIGHT",
+      "size": "37 KB"
+    }
+  },
+  {
+    "id": "brake-reverse-lights",
+    "name": "Brake and reverse light circuits",
+    "topics": [
+      "Wiring up Brake & backup light circuit (Practical)",
+      "Brake light circuit",
+      "Reverse gear light circuits",
+      "Brake light circuit(Practical)",
+      "Reverse gear light circuits(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ZOBd_7rtv4s"
+    },
+    "article": {
+      "url": "https://www.circuitdiagram.co/basic-brake-light-switch-wiring-diagram/",
+      "title": "Basic Brake Light Switch Wiring Diagram"
+    },
+    "pdf": {
+      "url": "https://toyotamanuals.gitlab.io/LC100CD/Eng/rm/rm616e/m_di_0701.pdf",
+      "title": "Stop/Light/Switch/Circuit",
+      "size": "51 KB"
+    }
+  },
+  {
+    "id": "parking-fog-auto-lights",
+    "name": "Parking, fog and automatic lighting",
+    "topics": [
+      "youtube.com/watch?v=BSGe0u1ekMQ",
+      "Auto light control circuits (Construction of circuits)",
+      "Fog light circuit (Construction of circuits)",
+      "Parking light circuit (Construction of circuits)",
+      "Auto light system",
+      "Auto light control circuits (Construction of circuits)(Theory + Practical)",
+      "Fog light circuit (Construction of circuits)(Theory + Practical)",
+      "Parking light circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=y5Q3QOR4PnM"
+    },
+    "article": {
+      "url": "https://www.circuitdiagram.co/automatic-headlight-circuit-diagram/",
+      "title": "Automatic Headlight Circuit Diagram"
+    },
+    "pdf": {
+      "url": "http://www.advanceautowire.com/tr2506/Chapter%2034%20-%20Fog%20&%20Driving%20Lights.pdf",
+      "title": "Chapter 34 - Fog & Driving Lights - ADVANCE AUTO WIRE",
+      "size": "75 KB"
+    }
+  },
+  {
+    "id": "interior-lights",
+    "name": "Interior, trunk and hood lights",
+    "topics": [
+      "Wiring up Door and roof light circuit (Practical)",
+      "Door and roof light circuit",
+      "Trunk and hood light",
+      "Drawing of Door and roof light circuit",
+      "Roof light circuit (Construction of circuits)",
+      "Sun wiser light circuit (Construction of circuits)",
+      "Door and roof light circuit(Practical)",
+      "Trunk and hood light(Practical)",
+      "Roof light circuit (Construction of circuits)(Theory + Practical)",
+      "Sun wiser light circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=C83T2j3WaJM"
+    },
+    "article": {
+      "url": "https://www.circuits-diy.com/luxury-car-interior-light-circuit",
+      "title": "Luxury Car Interior Light Circuit"
+    },
+    "pdf": {
+      "url": "https://offroadonly.com/wp-content/uploads/2021/02/Dome-light-control-circuit.pdf",
+      "title": "Dome light control circuit - OffRoadOnly",
+      "size": "68 KB"
+    }
+  },
+  {
+    "id": "horn",
+    "name": "Horn and horn circuit",
+    "topics": [
+      "Wiring up Horn circuit (Practical)",
+      "Horn, Wiper",
+      "Horn circuit and adjustment",
+      "Drawing of Horn circuit",
+      "Horn circuit (Construction of circuits)",
+      "Horn, Wiper(Theory)",
+      "Horn circuit and adjustment(Practical)",
+      "Horn circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2AKkQk_44H0"
+    },
+    "article": {
+      "url": "https://thedailyautomotive.com/how-to-wire-a-car-horn/",
+      "title": "How to Wire a Car Horn: Relay Terminals, Fuse & Ground"
+    },
+    "pdf": {
+      "url": "https://toyotamanuals.gitlab.io/hiluxoct2010/rm/dr201e/m_05_0823.pdf",
+      "title": "HORN CIRCUIT",
+      "size": "47 KB"
+    }
+  },
+  {
+    "id": "wipers",
+    "name": "Windshield wipers and washers",
+    "topics": [
+      "Wind shield wipers/washers circuit",
+      "Wiring up wind shield wiper and washer circuit (Practical)",
+      "Wind shield and wiper motor circuit",
+      "Drawing of wind screen wiper circuit of car",
+      "Drawing of Wiper motor circuit",
+      "Wind shield wipers/washers circuit (Construction of circuits)",
+      "Rain sensor",
+      "Auto wiper system",
+      "Wind shield and wiper motor circuit(Practical)",
+      "Wind shield wipers/washers circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=gRAs-BEHq3I"
+    },
+    "article": {
+      "url": "https://www.circuitdiagram.co/windshield-wiper-motor-circuit-diagram/",
+      "title": "Windshield Wiper Motor Circuit Diagram"
+    },
+    "pdf": {
+      "url": "https://www.wseas.us/e-library/transactions/systems/2009/29-486.pdf",
+      "title": "Dynamic Modeling and Control of the Windshield Wiper Mechanisms",
+      "size": "1236 KB"
+    }
+  },
+  {
+    "id": "power-windows",
+    "name": "Power windows",
+    "topics": [
+      "Power windows",
+      "Power window circuit",
+      "Power windows circuit (Construction of circuits)",
+      "Power window circuit(Practical)",
+      "Power windows circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Avo_35OUCPM"
+    },
+    "article": {
+      "url": "https://www.homemade-circuits.com/car-power-window-controller-circui/",
+      "title": "How to Make a Car Power Window Controller Circuit"
+    },
+    "pdf": {
+      "url": "https://s3.amazonaws.com/cdn.ronfrancis.com/downloads/INSTRUCTIONS/PW24-INST.pdf",
+      "title": "PW-24 Power Window Wiring",
+      "size": "32 KB"
+    }
+  },
+  {
+    "id": "power-mirrors",
+    "name": "Power side mirrors",
+    "topics": [
+      "Auto side view mirror close circuit (Construction of circuits)",
+      "Side view mirror control circuit (Construction of circuits)",
+      "Side view mirror heating system",
+      "Auto side view mirror close circuit (Construction of circuits)(Theory + Practical)",
+      "Side view mirror control circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TgVoVlIK5tk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Power_side-view_mirror",
+      "title": "Power side-view mirror - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://ifixit-guide-pdfs.s3.amazonaws.com/pdf/ifixit/guide_121747_en.pdf",
+      "title": "1997-2003 Ford F-150 Power Side Mirror Replacement",
+      "size": "1356 KB"
+    }
+  },
+  {
+    "id": "power-seats",
+    "name": "Power seats, heating and massage",
+    "topics": [
+      "Electric seat adjustment circuit (Construction of circuits)",
+      "Seat massager circuit (Construction of circuits)",
+      "Seat massager circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=xrNSKhlkfQk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Power_seat",
+      "title": "Power seat - Wikipedia"
+    },
+    "pdf": {
+      "url": "http://www.tuningconcepts.com/Cars/C5/Manuals/1998%20seats.pdf",
+      "title": "SEATS - POWER - Tuning Concepts",
+      "size": "4131 KB"
+    }
+  },
+  {
+    "id": "roof-convertible",
+    "name": "Sunroof and convertible tops",
+    "topics": [
+      "Sun roof circuit (Construction of circuits)",
+      "Panoramic roof circuit (Construction of circuits)",
+      "Soft top convertible circuit (Construction of circuits)",
+      "Hard top convertible circuit (Construction of circuits)",
+      "Sun roof circuit (Construction of circuits)(Theory + Practical)",
+      "Panoramic roof circuit (Construction of circuits)(Theory + Practical)",
+      "Soft top convertible circuit (Construction of circuits)(Theory + Practical)",
+      "Hard top convertible circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=f972t7p0hAQ"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Sunroof",
+      "title": "Sunroof - Wikipedia"
+    },
+    "pdf": {
+      "url": "http://www.clarks-garage.com/pdf-manual/body-03.pdf",
+      "title": "Sunroof Operation, Troubleshooting, and Repair - Clark's Garage",
+      "size": "705 KB"
+    }
+  },
+  {
+    "id": "door-trunk-actuators",
+    "name": "Door, trunk and fuel-flap actuators",
+    "topics": [
+      "Door soft closing circuit (Construction of circuits)",
+      "Electric trank lid open circuit (Construction of circuits)",
+      "Electric fuel tank filling cap opener circuit (Construction of circuits)",
+      "Fuel tank filling lock system",
+      "Door soft closing circuit (Construction of circuits)(Theory + Practical)",
+      "Electric trunk lid open circuit (Construction of circuits)(Theory + Practical)",
+      "Electric fuel tank filling cap opener circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Rqtfrx-HeD0"
+    },
+    "article": {
+      "url": "https://gocarlife.com/what-is-a-door-lock-actuator/",
+      "title": "What Is a Door Lock Actuator? | The Motor Behind Power Locks"
+    },
+    "pdf": {
+      "url": "https://cdn.xjjeeps.com/pdf/en-us/power-door-lock-information.pdf",
+      "title": "DOOR LOCKS - POWER - XJ JEEPS",
+      "size": "33 KB"
+    }
+  },
+  {
+    "id": "lighter-outlet",
+    "name": "Cigarette lighter and power outlet",
+    "topics": [
+      "Cigrate lighter circuit (Construction of circuits)",
+      "Cigrate lighter circuit (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=UBE8NCpfY30"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automobile_auxiliary_power_outlet",
+      "title": "Automobile auxiliary power outlet - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://rav4ev.org/files/Manuals/Electrical%20Wiring%20Diagrams/Vehicle%20Interior/Cigarette%20Lighter.pdf",
+      "title": "CIGARETTE LIGHTER",
+      "size": "7 KB"
+    }
+  },
+  {
+    "id": "audio",
+    "name": "Radio, speakers and multimedia",
+    "topics": [
+      "Radio and speaker circuit",
+      "multimedia control circuits (Construction of circuits)",
+      "Radio and speaker circuit(Practical)",
+      "multimedia control circuits (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=DXix5oR0uPw"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Install-Car-Speakers",
+      "title": "How to Install Car Speakers (with Pictures) - wikiHow"
+    },
+    "pdf": {
+      "url": "https://jensenmobile.com/wp-content/uploads/2022/05/JS-series-manual_102521_CMYK.pdf",
+      "title": "INSTALLATION/OWNER'S MANUAL Car Audio Speakers",
+      "size": "1685 KB"
+    }
+  },
+  {
+    "id": "eps",
+    "name": "Electric power steering",
+    "topics": [
+      "Electric power steering",
+      "Electric power steering circuit (Construction of circuits)",
+      "Electronic power steering column control circuit (tilt and telescopic) (Construction of circuits)",
+      "Electric power steering circuit (Construction of circuits)(Theory + Practical)",
+      "Electronic power steering column control circuit (tilt and telescopic) (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=3JO3VnRHqY0"
+    },
+    "article": {
+      "url": "https://en.m.wikipedia.org/wiki/Power_steering",
+      "title": "Power steering - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.boschautoparts.com/documents/647135/1488085/Electric+Power+Steering+Line+Card.pdf",
+      "title": "Electric Power Steering (EPS) - Bosch Auto Parts",
+      "size": "401 KB"
+    }
+  },
+  {
+    "id": "cooling-fan",
+    "name": "Radiator cooling fan circuit",
+    "topics": [
+      "Electric Fan circuit",
+      "Drawing of radiator fan circuit of car",
+      "Radiator fan circuit (Construction of circuits)",
+      "Engine fan circuit (Construction of circuits)",
+      "Electronic Engine suction fan",
+      "Engine fan speed control module",
+      "AC cooling fan,",
+      "Electric Fan circuit(Practical)",
+      "Radiator fan circuit (Construction of circuits)(Theory + Practical)",
+      "Engine fan circuit (Construction of circuits)(Theory + Practical)",
+      "Electronic Engine suction fan(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=QcpsAjTOt80"
+    },
+    "article": {
+      "url": "https://carsymp.com/car-diagnostics/overheating-diagnosis/fan-operation-and-relay-troubleshooting/",
+      "title": "Diagnose & Troubleshoot Radiator (Cooling) Fan Relay And Fan Operation Issues For DIY Car Owners"
+    },
+    "pdf": {
+      "url": "https://s3.amazonaws.com/cdn.ronfrancis.com/downloads/INSTRUCTIONS/CF-29.pdf",
+      "title": "CF-29 Radiator Cooling Fan Relay and A/C Request",
+      "size": "37 KB"
+    }
+  },
+  {
+    "id": "glow-plug",
+    "name": "Diesel glow plugs",
+    "topics": [
+      "Glow plug circuit and checking (Practical)",
+      "Glow plug circuit",
+      "Glow plug and their function",
+      "Glow plug circuit(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=7PAg0nJ0CHA"
+    },
+    "article": {
+      "url": "https://www.usadieselfinder.com/blog/diagnostics-repair/diesel-glow-plugs-what-they-do-when-to-replace",
+      "title": "Diesel Glow Plugs: What They Do and When to Replace Them | USA Diesel Finder Blog"
+    },
+    "pdf": {
+      "url": "https://www.ngkpartfinder.co.uk/assets/Uploads/Glow-Spec-chart_Nov-2020_v1.1.pdf",
+      "title": "GLOW PLUG SPECIFICATION CHART - NGK Partfinder",
+      "size": "2846 KB"
+    }
+  },
+  {
+    "id": "fuel-shutoff",
+    "name": "Diesel fuel shut-off solenoid",
+    "topics": [
+      "Electrical shut off valve circuit",
+      "Electrical shut off valve circuit(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=tsA7UFP21ZQ"
+    },
+    "article": {
+      "url": "https://www.4btdiesel.com/blog/9-signs-your-fuel-shut-off-solenoid-is-failing-and-what-to-do/",
+      "title": "9 Signs Your Fuel Shut-Off Solenoid Is Failing (And What to Do) - Diesel Engines & Spare Parts for Heavy Equipment | 4BTDiesel"
+    },
+    "pdf": {
+      "url": "https://enovationcontrols.com/wp-content/uploads/2023/12/99026.pdf",
+      "title": "Diesel Fuel Shutoff Valve SV Series - Enovation Controls",
+      "size": "292 KB"
+    }
+  },
+  {
+    "id": "parking-brake-warning",
+    "name": "Parking brake and brake fluid warning",
+    "topics": [
+      "Parking brake circuit",
+      "Brake fluid level light circuit",
+      "Brake fluid level sensor (Braking system)",
+      "Brake fluid pressure sensor (Braking system)",
+      "Parking brake circuit(Practical)",
+      "Brake fluid level light circuit(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Yqx3WVO6_A4"
+    },
+    "article": {
+      "url": "https://motoro.app/en/warning-lights/parking-brake-warning-light",
+      "title": "Parking Brake Warning Light: Meaning, Causes & What to Do | Motoro"
+    },
+    "pdf": {
+      "url": "https://www.holzerent.com/pages/forester08sm.pdf/wiring%20system%20section/46.%20parking%20brake-brake%20fluid%20level%20warning%20light%20system.pdf",
+      "title": "46.Parking Brake/Brake Fluid Level Warning Light System",
+      "size": "77 KB"
+    }
+  },
+  {
+    "id": "service-reset",
+    "name": "Service interval reset",
+    "topics": [
+      "Service interval reset system (Construction of circuits)",
+      "Service interval reset system (Construction of circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=PdK12zvT7To"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Service_(motor_vehicle)",
+      "title": "Service (motor vehicle) - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10115545-9999.pdf",
+      "title": "Maintenance Monitor Feature Description and Manual Reset ...",
+      "size": "199 KB"
+    }
+  },
+  {
+    "id": "warning-symbols",
+    "name": "Dashboard warning lights and symbols",
+    "topics": [
+      "Instrument panel gauges, meters, indicators",
+      "interpretation of signs and symbols of instrument panel indicators",
+      "interpretation of signs and symbols of instrument panel indicators(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=k13sZJlJ6Ag"
+    },
+    "article": {
+      "url": "https://mechanicbase.com/cars/dashboard-symbols-warning-lights/",
+      "title": "89 Car Dashboard Symbols and Warning Lights Explained"
+    },
+    "pdf": {
+      "url": "https://readybahrain.com/pdf/preparedness/RB_CDS_001_Car_Dashboard_Symbols_Warning_Lights.pdf",
+      "title": "CAR DASHBOARD SYMBOLS & WARNING LIGHTS",
+      "size": "140 KB"
+    }
+  },
+  {
+    "id": "instrument-cluster",
+    "name": "Instrument cluster and gauges",
+    "topics": [
+      "Instrument panel lights and gauges",
+      "Instrument cluster gauges and meters",
+      "Instrument panel lights and gauges(Theory)",
+      "Instrument cluster gauges and meters(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=QuXUz-80_G4"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Dashboard",
+      "title": "Dashboard - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.desomd.com/Binder2.2018.pdf",
+      "title": "Worksheet 2-10 Instrument Cluster Instrument panel gauges ...",
+      "size": "1016 KB"
+    }
+  },
+  {
+    "id": "light-switch-fuse",
+    "name": "Lights, switches and fuses in vehicles",
+    "topics": [
+      "Replacing fuses, switches and blubs (Practical)",
+      "Various Lights, switches, and fuses",
+      "Function and Construction of Various Lights, switches, and fuses(Theory)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Q3Oshy9FOaA"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automotive_lighting",
+      "title": "Automotive lighting - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.optifuse.com/doc-for-web/Catalog/Automotive-Fuse-Types.pdf",
+      "title": "Automotive-Fuse-Types",
+      "size": null
+    }
+  },
+  {
+    "id": "wiring-diagrams",
+    "name": "Reading wiring diagrams and colour codes",
+    "topics": [
+      "Symbols used in electrical wiring",
+      "Interpret wiring diagram and color coding (Practical)",
+      "Reading wiring diagrams",
+      "Color codes",
+      "Interpretation of circuit diagram (EWD)",
+      "Identification of Electrical symbols",
+      "Reading circuit diagrams of different cars from manual",
+      "Completing car wiring diagram",
+      "Reading wiring diagrams(Practical)",
+      "Color codes of wiring circuits on Wiring Board(Practical)",
+      "Interpretation of circuit diagram (EWD)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=icOIfBwWIPc"
+    },
+    "article": {
+      "url": "https://www.wiringdigital.com/automotive-wiring-diagram-colour-codes/",
+      "title": "Automotive Wiring Diagram Colour Codes - Wiring Digital and Schematic"
+    },
+    "pdf": {
+      "url": "https://www.ovtc.net/uploads/9/5/1/6/9516577/wiring_colour_codes.pdf",
+      "title": "Lucas Wiring Colour Codes - Ottawa Valley Triumph Club (OVTC)",
+      "size": "196 KB"
+    }
+  },
+  {
+    "id": "logic-gates",
+    "name": "Logic gates",
+    "topics": [
+      "Logic Gates",
+      "Make Different Logic gate circuits (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=nB6724G3b3E"
+    },
+    "article": {
+      "url": "https://www.geeksforgeeks.org/digital-logic/logic-gates/",
+      "title": "Logic Gates - GeeksforGeeks"
+    },
+    "pdf": {
+      "url": "https://faculty.ksu.edu.sa/sites/default/files/unit-2-logic_gates.pdf",
+      "title": "Digital Logic Basics - هيئة التدريس جامعة ...Logic Gates - Boston UniversityLOGIC GATES - mau.ac.inLogic Gates BasicsGates and Logic - Department of Computer ScienceElectronics II Chapter 3 Logic Gates",
+      "size": "442 KB"
+    }
+  },
+  {
+    "id": "rectifier",
+    "name": "Rectifiers",
+    "topics": [
+      "Prepare full wave rectifier (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=EkHch86UXpY"
+    },
+    "article": {
+      "url": "https://www.electrical4u.com/full-wave-rectifiers/",
+      "title": "Full Wave Rectifier: What is it? (Formula And Circuit Diagram) – Electrical4U"
+    },
+    "pdf": {
+      "url": "https://uomus.edu.iq/img/lectures21/MUCLecture_2021_121452874.pdf",
+      "title": "Full Wave Rectifier Circuit - uomus.edu.iq",
+      "size": "371 KB"
+    }
+  },
+  {
+    "id": "thermistor",
+    "name": "Thermistors",
+    "topics": [
+      "Thermistor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9opuvLXAetI"
+    },
+    "article": {
+      "url": "https://www.electrical4u.com/thermistor/",
+      "title": "Thermistor: Definition, Uses & How They Work – Electrical4U"
+    },
+    "pdf": {
+      "url": "https://www.princeton.edu/~cavalab/tutorials/public/Thermocouples.pdf",
+      "title": "Thermistor - Princeton University",
+      "size": "161 KB"
+    }
+  },
+  {
+    "id": "transistors",
+    "name": "Transistors (NPN/PNP)",
+    "topics": [
+      "Diodes and transistors",
+      "PNP & NPN type semiconductor’s",
+      "Check fuse, switch, diode, and transistor (Practical)",
+      "Diodes and transistors (Application of electricity)",
+      "Diodes and transistors (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KwVtglA4gnQ"
+    },
+    "article": {
+      "url": "https://cibertransistor.com/npn-and-pnp-transistor",
+      "title": "NPN & PNP Transistor Explained: The Basics"
+    },
+    "pdf": {
+      "url": "https://sites.science.oregonstate.edu/~grahamat/COURSES/ph411/lab2.pdf",
+      "title": "npn pnp - sites.science.oregonstate.edu",
+      "size": "494 KB"
+    }
+  },
+  {
+    "id": "relays-fuses-components",
+    "name": "Relays, solenoids, fuses, switches and bulbs",
+    "topics": [
+      "Relays, solenoid, printed, circuits, circuit breaker,  \n        fuse, types of bulb, terminals and switches.",
+      "Components of electrical circuits",
+      "Resistances and their coding, Relays, solenoid, printed, circuits, circuit breaker, fuse, types of bulb and lamps, timers, terminals and switches. (Components of electrical circuits)",
+      "Relays, solenoid, printed, circuits, circuit breaker, fuse, types of bulb, terminals and switches.",
+      "Components of electrical circuits(Theory + Practical)Resistances and their coding, Relays, solenoid, printed, circuits, circuit breaker, fuse, types of bulb and lamps, timers, terminals and switches. (Components of electrical circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9lGTGbCQFnY"
+    },
+    "article": {
+      "url": "https://fuseandrelay.com/",
+      "title": "All about fuses and relay - diagrams, layouts and assignment"
+    },
+    "pdf": {
+      "url": "https://www.e-t-a.com/fileadmin/user_upload/Ordnerstruktur/pdf-Data/Products/Schutzschalter_Sicherungsautomaten/Thermisch/2_en/D_1610_en.pdf",
+      "title": "Thermal Automotive Circuit Breaker 1610- - E-T-A",
+      "size": "242 KB"
+    }
+  },
+  {
+    "id": "sensors-actuators",
+    "name": "Sensors and actuators",
+    "topics": [
+      "Sensors and actuators",
+      "Brake paddle travel sensor (Braking system)",
+      "Brake booster vacuum sensor (Braking system)",
+      "Catalytic convertor temperature sensor",
+      "Curb height control sensor",
+      "Humidity sensor",
+      "Internal temperature sensor"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Lqalu1v6aF4"
+    },
+    "article": {
+      "url": "https://www.hella.com/techworld/us/technical/sensors-and-actuators/",
+      "title": "Vehicle sensors and actuators | HELLA"
+    },
+    "pdf": {
+      "url": "https://kanchiuniv.ac.in/wp-content/uploads/2021/05/BMTF183T60-SENSORS-AND-ACTUATORS-1.pdf",
+      "title": "SENSORS AND ACTUATORS S",
+      "size": "6233 KB"
+    }
+  },
+  {
+    "id": "meters-in-circuits",
+    "name": "Ammeters, voltmeters and voltage drop",
+    "topics": [
+      "Use of AVO meter, Use of Ampere and voltmeters in series and parallel circuit, checking voltage drop",
+      "Ampere meter and volt meter in circuits (Components of electrical circuits)",
+      "Use of AVO meter, Use of Ampere and voltmeters in series and parallel circuit, checking voltage drop(Practical)",
+      "Ampere meter and volt meter in circuits (Components of electrical circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=VgC5C2DzwZY"
+    },
+    "article": {
+      "url": "https://tooltrip.com/how-to-do-a-voltage-drop-test-with-a-multimeter/",
+      "title": "How to Do a Voltage Drop Test with a Multimeter: A Step-by-Step Guide - Tool Trip"
+    },
+    "pdf": {
+      "url": "https://atracom.blob.core.windows.net/gears/2008/2008-03/2008_3_48.pdf",
+      "title": "Voltage Drop Test Helps Pinpoint BaD ConneCTions",
+      "size": "1534 KB"
+    }
+  },
+  {
+    "id": "series-parallel",
+    "name": "Series and parallel circuits",
+    "topics": [
+      "Series and parallel circuits",
+      "Electric circuit problems",
+      "Making Series and parallel circuits (Practical)",
+      "Series and parallel circuits (Components of electrical circuits)",
+      "Combined series & Parallel circuits and their characteristics (Components of electrical circuits)",
+      "Series and parallel and combined circuits",
+      "Calculation under Ohm’s Law, drop voltage in Series and parallel circuit",
+      "Series and parallel circuits (Components of electrical circuits)(Theory + Practical)",
+      "Combined series & Parallel circuits and their characteristics (Components of electrical circuits)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=7mdc-lRrW1c"
+    },
+    "article": {
+      "url": "https://www.bbc.co.uk/bitesize/guides/z437hyc/revision/1",
+      "title": "Series and parallel circuits - Series and parallel circuits - National 4 Physics Revision - BBC Bitesize"
+    },
+    "pdf": {
+      "url": "https://mechatronics.engineering.nyu.edu/pdf/raise-series-and-parallel.pdf",
+      "title": "Series & Parallel Circuits",
+      "size": "442 KB"
+    }
+  },
+  {
+    "id": "ohms-law",
+    "name": "Ohm's law",
+    "topics": [
+      "Ohm’s law",
+      "Ohm’s law (Application of electricity)",
+      "Ohm's law (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=lf0lMDZVwTI"
+    },
+    "article": {
+      "url": "https://www.fluke.com/en-us/learn/blog/electrical/what-is-ohms-law",
+      "title": "What Is Ohm's Law? | Fluke"
+    },
+    "pdf": {
+      "url": "https://web2.ph.utexas.edu/~vadim/Classes/2017f/Ohm.pdf",
+      "title": "Ohm’s Law - University of Texas at Austin",
+      "size": "135 KB"
+    }
+  },
+  {
+    "id": "current-voltage-resistance",
+    "name": "Current, voltage and resistance",
+    "topics": [
+      "Current, voltage and resistance",
+      "Current, voltage and resistance (Application of electricity)",
+      "Current, voltage and resistance (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=usUtiPrzPPU"
+    },
+    "article": {
+      "url": "https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law/all",
+      "title": "Voltage, Current, Resistance, and Ohm's Law - SparkFun Learn"
+    },
+    "pdf": {
+      "url": "https://hibp.ecse.rpi.edu/~connor/education/IEE/labs/Lab_1_Current_Voltage_and_Resistance.pdf",
+      "title": "Lab 1. Current, Voltage and Resistance",
+      "size": "237 KB"
+    }
+  },
+  {
+    "id": "conductors",
+    "name": "Conductors, insulators and semiconductors",
+    "topics": [
+      "Conductor, insulator, semi conductor",
+      "Conductor, insulator, semi conductor (Application of electricity)",
+      "Conductor, insulator, semi conductor (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ethnHSgVbHs"
+    },
+    "article": {
+      "url": "https://electricalacademia.com/basic-electrical/conductors-insulators-semiconductors-theory-examples/",
+      "title": "Conductors, Insulators, and Semiconductors | Theory | Examples"
+    },
+    "pdf": {
+      "url": "https://acikders.ankara.edu.tr/pluginfile.php/32381/mod_resource/content/0/Week2.pdf",
+      "title": "CONDUCTORS, INSULATORS AND SEMICONDUCTORS - Ankara Üniversitesi",
+      "size": null
+    }
+  },
+  {
+    "id": "atomic-structure",
+    "name": "Atomic structure and electricity",
+    "topics": [
+      "Basic electricity. (Atomic structure of matter and electricity)",
+      "Application of electricity",
+      "Atomic structure of matter and electricity (Application of electricity)",
+      "Application of electricity(Theory + Practical)",
+      "Atomic structure of matter and electricity (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=EMDrb2LqL7E"
+    },
+    "article": {
+      "url": "https://www.makerlessons.com/electricity/introduction-to-electricity/atomic-structure",
+      "title": "ATOMIC STRUCTURE"
+    },
+    "pdf": {
+      "url": "https://personal.utdallas.edu/~scortes/ochem/OChem1_Lecture/Class_Materials/02_atomic_structure.pdf",
+      "title": "1. ATOMIC STRUCTURE FUNDAMENTALS",
+      "size": "896 KB"
+    }
+  },
+  {
+    "id": "magnetism",
+    "name": "Magnetism and electromagnets",
+    "topics": [
+      "Magnet, magnetism and electromagnet",
+      "Studying characteristics of magnets (Practical)",
+      "Demonstration with magnet Box",
+      "Magnet and magnetism (Application of electricity)",
+      "Left hand rule, electromagnet (Application of electricity)",
+      "Demonstration with magnet Box(Practical)",
+      "Magnet and magnetism (Application of electricity)(Theory + Practical)",
+      "Left hand rule, electromagnet (Application of electricity)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=shKNuVHiveo"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Electromagnet",
+      "title": "Electromagnet - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://cse.ssl.berkeley.edu/SEGwayed/lessons/exploring_magnetism/magnetism_and_electromagnetism/mag_electromag.pdf",
+      "title": "Magnetism and Electromagnetism - University of California ...",
+      "size": "1819 KB"
+    }
+  },
+  {
+    "id": "ic-engine",
+    "name": "Internal combustion and four-stroke engines",
+    "topics": [
+      "Introduction to Auto motive four stroke engine",
+      "Introduction to Internal combustion",
+      "Types of IC Engine",
+      "Major Parts and components of IC engine",
+      "Systems of engine",
+      "Introduction to Internal combustion(Theory + Practical)",
+      "Types of IC Engine(Theory + Practical)",
+      "Major Parts and components of IC engine(Theory + Practical)",
+      "Systems of engine(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=zYMzE4xnjtc"
+    },
+    "article": {
+      "url": "https://en.m.wikipedia.org/wiki/Four-stroke_engine",
+      "title": "Four-stroke engine - Wikipedia"
+    },
+    "pdf": {
+      "url": "http://www.indianmcinfo.com/Indian_stuff/pdfs/Lesson/four_stroke_engines.pdf",
+      "title": "Four-Stroke Internal-Combustion Engines - indianmcinfo.com",
+      "size": "2525 KB"
+    }
+  },
+  {
+    "id": "multimeter",
+    "name": "Multimeter",
+    "topics": [
+      "Use of Multimeter (Practical)",
+      "Multimeter (Introduction of trade tools , Machinery & Equipment)",
+      "Multimeter (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ts0EVc9vXcs"
+    },
+    "article": {
+      "url": "https://www.fluke.com/en-us/learn/blog/maintenance-monitoring/how-to-use-a-multimeter-guide",
+      "title": "How to Use a Multimeter: A Comprehensive Guide | Fluke"
+    },
+    "pdf": {
+      "url": "https://assets.fluke.com/manuals/101_____umeng0000.pdf",
+      "title": "101 Digital Multimeter - Fluke Corporation",
+      "size": "796 KB"
+    }
+  },
+  {
+    "id": "oscilloscope",
+    "name": "Automotive oscilloscope",
+    "topics": [
+      "Oscilloscope (Introduction of trade tools , Machinery & Equipment)",
+      "Oscilloscope (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=u4zyptPLlJI"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Oscilloscope",
+      "title": "Oscilloscope - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.picoauto.com/download/documents/manuals/DO253-11_oscilloscope_guide.pdf",
+      "title": "A guide to oscilloscope diagnostics - Pico auto",
+      "size": "2561 KB"
+    }
+  },
+  {
+    "id": "tachometer",
+    "name": "Tachometer",
+    "topics": [
+      "Teco meter (Introduction of trade tools , Machinery & Equipment)",
+      "Teco meter (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=iaVwrhmbSQs"
+    },
+    "article": {
+      "url": "https://instrumentationtools.com/tachometer/",
+      "title": "What is a Tachometer? - Types, Working Principle"
+    },
+    "pdf": {
+      "url": "https://iflyei.com/wp-content/uploads/EI-R-1-Tachometer-OI-II.pdf",
+      "title": "Tachometer",
+      "size": "11719 KB"
+    }
+  },
+  {
+    "id": "smoke-tester",
+    "name": "Smoke leak tester",
+    "topics": [
+      "Smoke tester (Introduction of trade tools , Machinery & Equipment)",
+      "Smoke tester (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9kY6TbGvL8s"
+    },
+    "article": {
+      "url": "https://thecarjourney.com/autmotive/tools-equipment/how-to-test-evap-system-with-smoke-machine/",
+      "title": "How to Test EVAP System with Smoke Machine"
+    },
+    "pdf": {
+      "url": "https://www.boschaftermarket.com/xrm/media/images/equipment/fsa_vehicle_system_analysers/xx_pdf_4/brochure_smt_300_en.pdf",
+      "title": "Smoke machine tester Leakfinder for diagnosing leaks in ...",
+      "size": "369 KB"
+    }
+  },
+  {
+    "id": "vernier",
+    "name": "Vernier caliper",
+    "topics": [
+      "Measuring tools (vernier caliper , feeler gauge)",
+      "Measurement with vernier caliper (Practical)",
+      "Vernier caliper",
+      "Vernier caliper(Practical)",
+      "Vertical venire (Measuring and tools used in measuring)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_53fed6mpLs"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Use-a-Vernier-Caliper",
+      "title": "How to Use a Vernier Caliper: Tips for Measuring and Reading"
+    },
+    "pdf": {
+      "url": "https://myslu.stlawu.edu/~jmil/physics/labs/common/vernier_caliper.pdf",
+      "title": "Reading a Vernier Caliper - St. Lawrence University",
+      "size": "620 KB"
+    }
+  },
+  {
+    "id": "micrometer",
+    "name": "Micrometer",
+    "topics": [
+      "Micrometer",
+      "Micrometer(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=856QfHWjXHo"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Use-and-Read-an-Outside-Micrometer",
+      "title": "How to Use and Read an Outside Micrometer: Easy Guide"
+    },
+    "pdf": {
+      "url": "https://www.me.psu.edu/cimbala/me345/Lectures/Labs/Basic_statistics/How_to_read_micrometer.pdf",
+      "title": "How to read an outside micrometer - Pennsylvania State University",
+      "size": "105 KB"
+    }
+  },
+  {
+    "id": "dial-gauge",
+    "name": "Dial gauge",
+    "topics": [
+      "Dial gauge",
+      "Dial gauge(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TrRcEg0NB9A"
+    },
+    "article": {
+      "url": "https://www.starrett.com/products/precision-measuring-tools/precision-hand-tools/indicators-and-gages/dial-indicators",
+      "title": "Dial Indicators"
+    },
+    "pdf": {
+      "url": "https://teclock.co.jp/pdf/E_1dialgauge.pdf",
+      "title": "Dial Indicator - TECLOCK",
+      "size": "2868 KB"
+    }
+  },
+  {
+    "id": "feeler-gauge",
+    "name": "Feeler gauge",
+    "topics": [
+      "Feeler gauge",
+      "Feeler gauge (Introduction of trade tools , Machinery & Equipment)",
+      "Feeler gauge(Practical)",
+      "Feeler gauge (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=QPcBU6P-rjk"
+    },
+    "article": {
+      "url": "https://us.misumi-ec.com/products/feeler-gauge/",
+      "title": "Feeler Gauges - Reference Gauges | MISUMI"
+    },
+    "pdf": {
+      "url": "https://docs.rs-online.com/dd5d/A700000012880289.pdf",
+      "title": "Feeler Gauge Sets Datasheet",
+      "size": "1168 KB"
+    }
+  },
+  {
+    "id": "wire-gauge",
+    "name": "Wire gauge",
+    "topics": [
+      "Measurement with wire gauge (Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=v2YaSLWKOQE"
+    },
+    "article": {
+      "url": "https://www.familyhandyman.com/article/wire-gauge-sizes/",
+      "title": "Wire Gauge Sizes: What You Need To Know | Family Handyman"
+    },
+    "pdf": {
+      "url": "https://hep.physics.illinois.edu/home/serrede/P436/Lecture_Notes/American_Wire_Gauge.pdf",
+      "title": "American Wire Gauge (AWG) & Metric Gauge Wire Sizes",
+      "size": "53 KB"
+    }
+  },
+  {
+    "id": "measuring-basics",
+    "name": "Measurement basics, steel rule and tape",
+    "topics": [
+      "Measuring Introductions",
+      "Steel foot rule",
+      "Measuring and tools used in measuring",
+      "Measuring tape (Measuring and tools used in measuring)",
+      "Steel foot rule(Practical)",
+      "Measuring tape (Measuring and tools used in measuring)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_53fed6mpLs"
+    },
+    "article": {
+      "url": "https://www.starrett.com/products/precision-measuring-tools/precision-hand-tools/precision-rules--straight-edges-and-parallels/precision-rules",
+      "title": "Precision Rules"
+    },
+    "pdf": {
+      "url": "http://www.insizeindia.com/wp-content/uploads/2017/05/STEEL-RULE_7110.pdf",
+      "title": "STEEL RULE - Insize India",
+      "size": "84 KB"
+    }
+  },
+  {
+    "id": "soldering",
+    "name": "Soldering",
+    "topics": [
+      "Soldering (eye joint, lap joint, T Joint) (Practical)",
+      "Soldering Exercises: Fix Joint, eye Joint, and lap joint etc",
+      "Soldering Exercises: Fix Joint, eye Joint, and lap joint etc(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=b99ImMNojjY"
+    },
+    "article": {
+      "url": "https://www.instructables.com/Soldering-multiple-wires-for-a-distribution-joint/",
+      "title": "Soldering Multiple Wires for a Distribution Joint : 4 Steps (with Pictures) - Instructables"
+    },
+    "pdf": {
+      "url": "https://users.physics.unc.edu/~sean/Phys351/techresource/docs/soldering.pdf",
+      "title": "SOLDERING TECHNIQUES - University of North Carolina at Chapel ...",
+      "size": "1116 KB"
+    }
+  },
+  {
+    "id": "wire-termination",
+    "name": "Crimping, stripping and wire terminals",
+    "topics": [
+      "Crimp connecting (Practical)",
+      "Insulation removal, connecting wires tapping, sleeving, connecting thimbles",
+      "Making thimble connectors",
+      "Insulation removal, connecting wires tapping, sleeving, connecting thimbles(Practical)",
+      "Making thimble connectors(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=xhuy1OyJgzw"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Crimp-a-Wire",
+      "title": "How to Crimp a Wire: A Step-by-Step Guide"
+    },
+    "pdf": {
+      "url": "https://www.hellermanntyton.co.za/binaries/content/assets/downloads/za/general-catalogue-2025/6.-crimping-terminals.pdf",
+      "title": "Crimping Terminals",
+      "size": "666 KB"
+    }
+  },
+  {
+    "id": "test-lamp",
+    "name": "Test lamp and jumper wires",
+    "topics": [
+      "Making test lamp (Practical)",
+      "Marking jumper wires and test lamp",
+      "Marking jumper wires and test lamp(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TTNvBhXZO60"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Test_light",
+      "title": "Test light - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://www.automotivetechinfo.com/wp-content/uploads/1991/02/LED-Test-Lights.pdf",
+      "title": "LED Test Lights",
+      "size": "586 KB"
+    }
+  },
+  {
+    "id": "cleaning-chemicals",
+    "name": "Workshop cleaning tools and chemicals",
+    "topics": [
+      "Cleaning tools",
+      "Contact cleaner (Cleaning tools)",
+      "Rust remover (Cleaning tools)",
+      "Carb cleaner (Cleaning tools)",
+      "Multipurpose lubricant (Cleaning tools)",
+      "Cleaning tools in Workshop Practice",
+      "Contact cleaner (Cleaning tools) in Workshop Practice",
+      "Rust remover (Cleaning tools) in Workshop Practice",
+      "Hot water treatment (Cleaning tools)(Theory + Practical) in Workshop Practice",
+      "Carb cleaner (Cleaning tools)(Theory + Practical) in Workshop Practice",
+      "Multipurpose lubricant (Cleaning tools) in Workshop Practice  (Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=sYlwdkqXUyo"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Clean-Electrical-Contacts",
+      "title": "How to Clean Electrical Contacts: Best Cleaners to Use"
+    },
+    "pdf": {
+      "url": "https://www.motorsafety.ca/assets/Cleaning-Solvents-Flammables.pdf",
+      "title": "SAFE WORK PRACTICES CLEANING SOLVENTS & FLAMMABLES - Motor Safety",
+      "size": "14 KB"
+    }
+  },
+  {
+    "id": "fasteners",
+    "name": "Fasteners",
+    "topics": [
+      "Introduction to Fasteners and materials",
+      "Fasteners (Permanent and Temporary) (Introduction of trade tools , Machinery & Equipment)",
+      "Introduction to Fasteners and materials(Practical)",
+      "Fasteners (Permanent and Temporary) (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=f7qkHxG1v1E"
+    },
+    "article": {
+      "url": "https://www.iqsdirectory.com/articles/fastener.html",
+      "title": "Types, Processes and Materials of Fasteners"
+    },
+    "pdf": {
+      "url": "http://dakotadesigntech.com/uploads/2/4/6/0/24603730/4_2014_types_and_uses_of_fasteners.pdf",
+      "title": "Types and Uses of Fasteners - dakotadesigntech.com",
+      "size": "42 KB"
+    }
+  },
+  {
+    "id": "filing",
+    "name": "Filing",
+    "topics": [
+      "Filing"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=3HV_VafCrhc"
+    },
+    "article": {
+      "url": "https://www.soobill.com/news/how-to-file-metal-beginners-guide/",
+      "title": "How to File Metal: A Complete Beginner's Guide to Hand Filing Techniques [2026] - Wholesale Steel Files, Carbide Burrs, Wood Rasps, Needle F"
+    },
+    "pdf": {
+      "url": "https://ftpmirror.your.org/pub/misc/cd3wd/1003/_me_filing_gtz066ae_en_139530_.pdf",
+      "title": "Filing - Course: Technique for Manual Working of Materials ...",
+      "size": "179 KB"
+    }
+  },
+  {
+    "id": "drilling",
+    "name": "Drilling",
+    "topics": [
+      "Drilling"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=8Df0cx8HkRg"
+    },
+    "article": {
+      "url": "https://www.wikihow.com/Drill-Metal",
+      "title": "How to Drill through Metal: 10 Tips and Techniques"
+    },
+    "pdf": {
+      "url": "https://www.alce.vt.edu/content/dam/alce_vt_edu/teacher-resources/lab-safety-resources/drillpress.pdf",
+      "title": "Drill Press (Metal) - Virginia Tech",
+      "size": "86 KB"
+    }
+  },
+  {
+    "id": "sawing",
+    "name": "Hacksaw sawing",
+    "topics": [
+      "Sawing"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KEEkjbWwVkc"
+    },
+    "article": {
+      "url": "https://www.popularmechanics.com/home/a42461426/how-to-use-a-hacksaw/",
+      "title": "How to Use a Hacksaw | Metalworking and Home Repair"
+    },
+    "pdf": {
+      "url": "https://uhv.cheme.cmu.edu/procedures/machining/ch6.pdf",
+      "title": "SAWING MACHINES GENERAL - Carnegie Mellon University",
+      "size": "353 KB"
+    }
+  },
+  {
+    "id": "threading",
+    "name": "Threading (taps and dies)",
+    "topics": [
+      "Threading",
+      "Threading(Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=20pHyGFYgFA"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Threading_(manufacturing)",
+      "title": "Threading (manufacturing) - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://ftpmirror.your.org/pub/misc/cd3wd/1003/_me_threading_gtz101be_en_141270_.pdf",
+      "title": "Thread Cutting by Dies and Taps - Course: Techniques for ...",
+      "size": "234 KB"
+    }
+  },
+  {
+    "id": "marking",
+    "name": "Marking out",
+    "topics": [
+      "Marking",
+      "Marking(Practical)",
+      "Marking in Workshop Practice"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=NZMTLkVdS5E"
+    },
+    "article": {
+      "url": "http://www.clag.org.uk/workshoppart02.html",
+      "title": "Workshop Practice – Part 2  Marking out metal"
+    },
+    "pdf": {
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2025/01/Manufacturing_Section-5-LV.pdf",
+      "title": "PRINCIPLES OF MARKING OUT, MEASUREMENT AND GAUGING",
+      "size": "472 KB"
+    }
+  },
+  {
+    "id": "fitting",
+    "name": "Bench work and fitting",
+    "topics": [
+      "Fitting",
+      "Purpose and working of Fitting tools (Introduction of trade tools , Machinery & Equipment)",
+      "Fitting tools",
+      "Purpose and working of Fitting tools (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)",
+      "Fitting tools in Workshop Practice(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=rcVW0QYYYEQ"
+    },
+    "article": {
+      "url": "https://technicaltrainingsolutions.co.uk/courses/bench-fitting-course.html",
+      "title": "Bench Fitting Workshop Skills Course"
+    },
+    "pdf": {
+      "url": "http://www.technicaltrainingsolutions.co.uk/storyboards/780-engineering-bench-fitting-skills-storyboard.pdf",
+      "title": "BENCH FITTING",
+      "size": "397 KB"
+    }
+  },
+  {
+    "id": "hand-tools",
+    "name": "Hand tools",
+    "topics": [
+      "Introduction to hand tools & equipment used in auto electrician.",
+      "Introduction to hand tools and their use",
+      "Introduction of trade tools , Machinery & Equipment",
+      "Different type of pliers and cutters (Introduction of trade tools , Machinery & Equipment)",
+      "Different types of screw drivers and wrenches (Introduction of trade tools , Machinery & Equipment)",
+      "Introduction of trade tools , Machinery & Equipment(Theory + Practical)",
+      "Different type of pliers and cutters (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)",
+      "Different types of screw drivers and wrenches (Introduction of trade tools , Machinery & Equipment)(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=UKZWCyd6oIQ"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Hand_tool",
+      "title": "Hand tool - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://nashuacc.edu/wp-content/uploads/2023/04/8.6-2022-Automobile-Program-Tool-and-Equipment-fin.pdf",
+      "title": "ASE AUTOMOBILE ACCREDITATION TOOL LIST – HAND TOOLS – 2022",
+      "size": "77 KB"
+    }
+  },
+  {
+    "id": "ppe",
+    "name": "Personal protective equipment",
+    "topics": [
+      "Use of PPEs",
+      "Use of PPEs(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=kcM9u4heDVk"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Personal_protective_equipment",
+      "title": "Personal protective equipment - Wikipedia"
+    },
+    "pdf": null
+  },
+  {
+    "id": "fire",
+    "name": "Fire types and fire extinguishers",
+    "topics": [
+      "Safety Precautions general and auto electrician shop Firefighting, First aid, Environmental protection, Reasons for workshop accidents Possible causes of accidents in workshop and their safety precautions",
+      "Use of fire extinguisher (Practical )",
+      "Causes of fire and types of fire",
+      "Firefighting techniques",
+      "Causes of fire and types of fire(Theory + Practical)",
+      "Firefighting techniques(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=GNs9d13gGGc"
+    },
+    "article": {
+      "url": "https://usfiredept.com/blog/fire-extinguisher-types",
+      "title": "Fire Extinguisher Types Explained: Classes A, B, C, D & K (Complete Guide) | USFireDept"
+    },
+    "pdf": {
+      "url": "https://emergency.yale.edu/sites/default/files/files/TMS-Fire-Extinguisher-Training.pdf",
+      "title": "Fire Extinguisher Training - Yale University",
+      "size": "3320 KB"
+    }
+  },
+  {
+    "id": "first-aid",
+    "name": "First aid and occupational health",
+    "topics": [
+      "First aid",
+      "Occupational health and first aid",
+      "Occupational health and first aid(Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=f2_oj5toBlI"
+    },
+    "article": {
+      "url": "https://www.redcross.org/take-a-class/first-aid",
+      "title": "First Aid | Learn How to Perform First Aid | Red Cross"
+    },
+    "pdf": {
+      "url": "https://ncosh.gov.sa/media/uvnh0lf1/workplace_first_aid_guide_en.pdf",
+      "title": "Guideline for First Aid in the Workplace",
+      "size": "799 KB"
+    }
+  },
+  {
+    "id": "environment",
+    "name": "Environmental protection in the workshop",
+    "topics": [
+      "Environmental protection"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=jvhF5gtw1Tw"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Automotive_oil_recycling",
+      "title": "Automotive oil recycling - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://archive.epa.gov/compliance/resources/publications/assistance/sectors/web/pdf/autoguide1297.pdf",
+      "title": "\"Consolidated Screening Checklist for Automotive ... - US EPAAutomotive Manufacturing and Maintenance | P2 National ...Auto Repair Sector - U.S. Environmental Protection AgencyAutomotive workshopsEnvironmental Compliance Guide for Automotive Service ShopsEnvironmental waste management in mechanical workshops ...",
+      "size": "601 KB"
+    }
+  },
+  {
+    "id": "workshop-safety",
+    "name": "Workshop safety",
+    "topics": [
+      "Reasons for workshop accidents,Possible causes of accidents in workshop and their safety precautions",
+      "Safety Precautions",
+      "Safety precautions",
+      "Safety precautions (Theory + Practical)"
+    ],
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9AGtj1S8mIE"
+    },
+    "article": {
+      "url": "https://en.wikipedia.org/wiki/Occupational_safety_and_health",
+      "title": "Occupational safety and health - Wikipedia"
+    },
+    "pdf": {
+      "url": "https://safework.sa.gov.au/__data/assets/pdf_file/0005/143951/Automotive-workshop-safety-guidebook.pdf",
+      "title": "Automotive workshops",
+      "size": "5203 KB"
+    }
+  }
+]

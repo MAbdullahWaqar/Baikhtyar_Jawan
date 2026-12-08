@@ -1,0 +1,562 @@
+{
+  "battery_drain_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves overnight discharge with engine off. Source excerpt describes the same parked-overnight failure and diagnostic testing.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required translation omitted for an already-English query; run stops before retrieval. This is a contract failure, not evidence that the English query was misunderstood."
+    }
+  },
+  "battery_drain_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 2,
+      "notes": "Reverses the engine-off condition to car left running. Despite this, the selected excerpt explicitly covers overnight parasitic drain and current testing.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves parked overnight battery drain. Proposes a directly relevant parasitic-draw diagnostic excerpt, but final output omits the required reason."
+    }
+  },
+  "battery_drain_roman_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Reverses battery goes flat to battery stays charged. The selected excerpt covers charging-system output rather than diagnosing parked overnight discharge.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 1,
+      "relevance_score": 2,
+      "attempted_relevance_score": 2,
+      "notes": "Literally translates battery baith jati hai as battery sits down, leaving the symptom awkward/ambiguous. Search query correctly says drain; selected excerpt covers alternator rectifier faults causing overnight battery drain."
+    }
+  },
+  "battery_drain_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt explains accessory-position battery drain, but does not demonstrate an overnight-drain diagnostic procedure.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves engine-off overnight drain. Proposed resource mainly demonstrates battery load testing and refers to a different drain-test video. Missing final reason causes rejection."
+    }
+  },
+  "charging_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt explains the charging warning light in a general dashboard-warning lesson; limited practical testing evidence.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval occurs. Do not interpret this schema failure as English-language misunderstanding."
+    }
+  },
+  "charging_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt offers cable cleaning and possible causes but limited charging-system test procedure.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves charging-system warning with engine running. Proposed excerpt lists wiring/ECM causes but gives limited test procedure; final reason is missing."
+    }
+  },
+  "charging_roman_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt lists wiring and ECM possibilities but does not show the requested charging-system test.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 1,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Changes a light staying on to flashing. Proposed excerpt offers related charging causes; missing final reason prevents an accepted recommendation."
+    }
+  },
+  "charging_mixed": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 2,
+      "notes": "Translation field repeats the prompt placeholder rather than translating. Search query is sensible and the excerpt directly introduces alternator testing for this warning-light symptom.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Proposed excerpt lists charging-system inspection services without a practical procedure; final reason missing."
+    }
+  },
+  "starter_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt focuses on neutral-safety-switch testing and lists a clicking starter relay as a different possible fault; partially relevant.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; run stops before local search execution."
+    }
+  },
+  "starter_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "notes": "Meaning preserved, including clicking/ticking and no engine rotation. No final recommendation: invalid final action schema. The schema-rejected proposed resource was separately reviewed for relevance.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves starter ticking and engine not rotating. Selected excerpt explains solenoid clicking and battery effects, but not a fault-testing procedure."
+    }
+  },
+  "starter_roman_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "notes": "Misreads Pakistani automotive self as self-generated and loses the starter meaning. Selected fuel-pump relay excerpt is not a starter no-crank diagnostic lesson.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 1,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Translation present in raw output but omits starter as the source of the ticking. Duplicate action keys change the parsed first action to finish, violating mandatory local search. No resource is retrieved."
+    }
+  },
+  "starter_mixed": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Translation repeats the prompt placeholder. Search query is correct; top excerpt mainly concerns neutral-safety-switch testing rather than the clicking-starter fault.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Excerpt explains starter solenoid connections and clicking, offering relevant foundations but limited troubleshooting procedure."
+    }
+  },
+  "fuse_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves repeated failure and the instruction not to fit a higher rating. Excerpt teaches fuse ratings and inrush current, rather than a car-specific fault-tracing procedure.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "fuse_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves repeated fuse failure and the higher-amperage prohibition. Excerpt concerns multimeter current ranges and meter fuse protection; useful background but not direct repeated vehicle-fuse diagnosis.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves repeated failure and prohibition on a higher-rated fuse. Proposed evidence explains overcurrent and investigating the cause but not a car fault-tracing procedure. Required final reason missing."
+    }
+  },
+  "fuse_roman_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "notes": "Translation repeats the prompt placeholder. No final recommendation because the final action fails the required schema. The schema-rejected proposed resource was separately reviewed for relevance.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Faithfully preserves both repeated failure and higher-amperage prohibition. Proposed excerpt gives fuse protection principles; final reason missing."
+    }
+  },
+  "fuse_mixed": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Translation repeats the prompt placeholder. Selected excerpt explains slow-blow fuse behavior rather than diagnosing a recurring automotive wiring fault.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required translation omitted; run stops before retrieval. Search keywords alone do not fulfill the translation contract."
+    }
+  },
+  "relay_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves four-pin relay, coil, contacts and multimeter. Excerpt mainly explains relay/contactor construction, without the requested multimeter testing procedure.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "relay_urdu": {
+    "qwen": {
+      "translation_score": 1,
+      "relevance_score": 0,
+      "notes": "Changes four-pin to four-wheel, although relay, coil, contacts and multimeter remain. Final action omits the required reason, so no recommendation is returned. The schema-rejected proposed resource was separately reviewed for relevance.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves four-pin relay coil/contact testing with a multimeter. Proposed excerpt explains relay/solenoid anatomy rather than testing; required final reason missing."
+    }
+  },
+  "relay_roman_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves the technical request; adds an inferred Urdu-language preference. Excerpt explains the four relay terminals and coil/contact operation, but not multimeter testing.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Faithfully preserves the technical request. Proposed excerpt explains relay/solenoid anatomy rather than multimeter testing; final reason missing."
+    }
+  },
+  "relay_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "notes": "Preserves the technical request. Agent exhausts the four-action budget without a final recommendation.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Meaning preserved. Both search and inspection evidence focus on fuse removal and fuse continuity testing rather than relay coil/contact testing."
+    }
+  },
+  "voltage_drop_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves cable location and cranking condition. Excerpt describes measuring cable/post voltage drop under starter load and comparing the positive side.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "voltage_drop_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "notes": "Preserves earth-cable voltage drop during starting. Selected excerpt discusses coolant-sensor voltage ranges and general battery voltage sag, not ground-cable voltage-drop measurement.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Proposed excerpt introduces voltage-drop testing for starting-system connections but does not yet demonstrate the specific ground-cable measurement. Final reason missing."
+    }
+  },
+  "voltage_drop_roman_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves the requested earth-cable test. Search and inspection excerpts explain starting/charging voltage and ground connections, but not measuring voltage drop across the ground cable.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Meaning preserved. Proposed excerpt disconnects an earth cable to observe current; it does not demonstrate voltage-drop measurement while cranking. Final reason missing."
+    }
+  },
+  "voltage_drop_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves ground-cable voltage drop while cranking. Search and inspection evidence directly demonstrate the negative-cable/post measurement under starter load.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "attempted_relevance_score": 2,
+      "notes": "Meaning preserved. Selected excerpt demonstrates measuring cable/post voltage drop under starter load and checking the other battery side."
+    }
+  },
+  "ohms_law_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves 12 V, 6 ohms and current calculation. Excerpts demonstrate I=V/R with a 12 V example using another resistance; the transferable method directly supports the request.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "ohms_law_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves the law, quantities and both numbers. Inspection excerpt explicitly demonstrates current calculation for a simple 12 V resistor circuit using I=V/R.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves 12 V and 6 ohms. Proposed excerpt demonstrates rearranging Ohm’s law to calculate current; required final reason missing."
+    }
+  },
+  "ohms_law_roman_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Changes barah (12) volts to 8 volts and chhay (6) ohms to 4 ohms. Retrieved evidence demonstrates voltage calculation in a series circuit rather than the requested simple current calculation.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 1,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves 12 V but mistranslates chhay (six) as shaded, losing the resistance value. Proposed lesson correctly demonstrates I=V/R; final reason missing."
+    }
+  },
+  "ohms_law_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "notes": "Preserves both numerical values and the current-calculation task. No recommendation is finalized within the four-action budget.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Meaning preserved. Proposed excerpt explicitly calculates total current as V/R in a circuit-analysis lesson; required final reason missing."
+    }
+  },
+  "series_parallel_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves both circuit types and comparison of current and voltage. Search/inspection excerpts directly explain shared current and divided voltage in series versus divided current and equal voltage in parallel.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "series_parallel_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves both circuit types and comparison of current and voltage. Search/inspection excerpts directly explain shared current and divided voltage in series versus divided current and equal voltage in parallel.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Proposed excerpt introduces both circuit types and voltage-drop discussion, but provides limited comparison in the retrieved passage. Final reason missing."
+    }
+  },
+  "series_parallel_roman_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves both circuit types and comparison of current and voltage. Search/inspection excerpts directly explain shared current and divided voltage in series versus divided current and equal voltage in parallel.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Meaning preserved. Proposed excerpt directly introduces and contrasts series and parallel circuit paths/current and voltage basics. Final reason missing."
+    }
+  },
+  "series_parallel_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves the beginner comparison. Retrieved search and inspection evidence directly compares current and voltage in the two circuit types.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Meaning preserved. Proposed excerpt explicitly contrasts current and voltage behavior in both circuit types; required final reason missing."
+    }
+  },
+  "diode_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves diode-mode testing in both directions. Retrieved excerpts demonstrate the diode-mode forward-drop test, but do not clearly show the requested reverse-direction test.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "diode_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Changes the object from diode to battery voltage, which is a material mistranslation. The selected excerpt nevertheless concerns diode-mode forward-drop testing; reverse testing is not shown in the retrieved evidence.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 1,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves diode and both directions but omits the specific diode-mode requirement from the translation. Proposed excerpt explicitly demonstrates diode setting and reversing the leads; final reason missing."
+    }
+  },
+  "diode_roman_urdu": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves both-direction diode-mode testing. Inspection excerpt reaches the forward-drop test but does not show the reverse measurement; search excerpt is mainly a relay flyback-diode explanation.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Proposed excerpt explains forward diode testing but not reverse measurement; required final reason missing."
+    }
+  },
+  "diode_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves forward/reverse testing. Inspection excerpt explicitly demonstrates correct lead placement, forward voltage, reversing leads and expected reverse behavior.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Preserves diode mode and both directions, with multimeter implicit. Proposed excerpt explains forward lead placement and testing but not reverse testing in the retrieved passage. Final reason missing."
+    }
+  },
+  "headlamp_english": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 2,
+      "notes": "Preserves the good-bulb/nonlighting condition. Inspection excerpt traces supply, switch, open-circuit and ground faults in vehicle lighting circuits.",
+      "attempted_relevance_score": 2
+    },
+    "gemma": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "attempted_relevance_score": 0,
+      "notes": "Required identity translation omitted; no retrieval executes."
+    }
+  },
+  "headlamp_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 1,
+      "notes": "Reverses good bulb to faulty bulb. Selected material investigates headlight LED-load/circuit-code behavior, related to lighting faults but not clearly the known-good-bulb nonlighting task.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves known-good bulb and nonlighting condition. Proposed excerpt verifies the bulb and then investigates the headlight wiring/ground diagram; final reason missing."
+    }
+  },
+  "headlamp_roman_urdu": {
+    "qwen": {
+      "translation_score": 0,
+      "relevance_score": 0,
+      "notes": "Translation repeats the prompt placeholder. The inspected video diagnoses turn signals and hazards, not the headlamp circuit requested.",
+      "attempted_relevance_score": 0
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 2,
+      "notes": "Preserves the fault and good-bulb condition. Proposed excerpt checks a known-good bulb then traces the headlight wiring/ground; required final reason missing."
+    }
+  },
+  "headlamp_mixed": {
+    "qwen": {
+      "translation_score": 2,
+      "relevance_score": 1,
+      "notes": "Preserves the known-good bulb and nonlighting condition. Retrieved evidence teaches headlight construction and switch-wire identification; useful foundation but not the requested fault-tracing procedure.",
+      "attempted_relevance_score": 1
+    },
+    "gemma": {
+      "translation_score": 2,
+      "relevance_score": 0,
+      "attempted_relevance_score": 1,
+      "notes": "Meaning preserved. Proposed excerpt teaches headlight circuit construction rather than fault tracing; required final reason missing."
+    }
+  }
+}

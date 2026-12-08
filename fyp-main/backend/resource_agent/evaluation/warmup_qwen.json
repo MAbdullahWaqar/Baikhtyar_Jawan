@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "stream": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Return {\"ready\":true}."
+      }
+    ],
+    "format": "json",
+    "think": false,
+    "keep_alive": "10m",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 256,
+      "top_p": 1,
+      "top_k": 40,
+      "repeat_penalty": 1
+    }
+  },
+  "response": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "created_at": "2026-10-21T08:25:27.606669Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"ready\":true}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 17174045000,
+    "load_duration": 16506147584,
+    "prompt_eval_count": 14,
+    "prompt_eval_duration": 450150000,
+    "eval_count": 6,
+    "eval_duration": 200383000
+  },
+  "raw_content": "{\"ready\":true}",
+  "action": {
+    "ready": true
+  },
+  "wall_seconds": 17.245504917111248,
+  "loaded": {
+    "models": [
+      {
+        "name": "qwen3:4b-instruct-2507-q4_K_M",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "size": 3169761361,
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "4.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-10-21T13:35:27.620858+05:00",
+        "size_vram": 3169761361,
+        "context_length": 4096
+      }
+    ]
+  }
+}

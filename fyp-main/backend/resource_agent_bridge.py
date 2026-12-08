@@ -1,12 +1,19 @@
-"""Select resource links and carry search evidence into the tutor's response."""
+"""Pedagogical handoff to the local-first resource search. No LLM runs here.
+
+The tutor's planner (Gemma, the shared model) already translates and enriches
+the learner's question into an English `resource_query`. That query is searched
+as given: the curriculum catalogue first, then the web (cache, YouTube,
+Wikipedia, Tavily, DDGS/SearXNG) when the curriculum is not enough. Results are
+filtered, ranked by S(d) = α·SEM + β·BM25F + γ·RRF, chosen as one video, one
+article and one PDF for the learner's level, and their links are opened first.
+"""
 
 from __future__ import annotations
 
 import sys
-import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from threading import Lock
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 BACKEND_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = BACKEND_DIR / "resource_agent"
@@ -21,132 +28,113 @@ try:
 except Exception:
     pass
 
-from src.utils.config import load_config
-from src.llm.llama_cpp_client import LlamaCppClient
-from src.tools.tavily_tool import TavilySearchTool
-from src.tools.web_fetcher import WebFetcher
+from src.agent.resource_search import find_resources_sync
 from src.utils.url_utils import is_probably_url
 from src.agent.resource_agent import (
-    ResourceAgent,
     is_people_profile_or_cv,
     is_shop_or_buy_page,
-    normalize_skill_level,
 )
+from src.models.resource_search import SearchResult, Source
+from src.tools.ddgs_provider import SearchProvider
 
-_TYPE_MAP = {
-    "video": "Video",
-    "book": "Curriculum Reference",
-    "article": "Article",
-}
-_TYPE_ORDER = ("Video", "Curriculum Reference", "Article")
+_SEARCH_TYPE_MAP = {"video": "Video", "pdf": "PDF", "book": "Book", "webpage": "Article"}
+LOCAL_FIRST_LIMIT = 3  # one video + one article + one PDF
+EXCERPT_CHARS = 650
 
-_agent: Optional[ResourceAgent] = None
-_agent_lock = Lock()
-
-
-def _build_resource_agent() -> ResourceAgent:
-    cfg = load_config(AGENT_ROOT / "config" / "config.yaml")
-    return ResourceAgent(
-        llm=LlamaCppClient(
-            model=cfg.llm.model,
-            host=cfg.llm.host,
-            temperature=cfg.llm.temperature,
-            context_length=cfg.llm.context_length,
-            max_tokens=cfg.llm.max_tokens,
-            format_json=cfg.llm.format_json,
-            request_timeout=int(os.getenv("LLAMA_CPP_TIMEOUT_SECONDS", cfg.llm.request_timeout)),
-            api_key=os.getenv("LLAMA_CPP_API_KEY"),
-        ),
-        tavily_tool=TavilySearchTool(
-            api_key=cfg.tavily_api_key,
-            max_results=cfg.tavily.max_results,
-            search_depth=cfg.tavily.search_depth,
-            timeout=cfg.tavily.timeout,
-            include_domains=cfg.tavily.include_domains,
-            exclude_domains=cfg.tavily.exclude_domains,
-        ),
-        web_fetcher=WebFetcher(
-            max_page_chars=cfg.fetcher.max_page_chars,
-            request_timeout=cfg.fetcher.request_timeout,
-            max_bytes=cfg.fetcher.max_bytes,
-            max_url_length=cfg.fetcher.max_url_length,
-            user_agent=cfg.fetcher.user_agent,
-            verify_timeout=cfg.fetcher.verify_timeout,
-        ),
-        config=cfg,
-    )
+# None means the web chain from environment settings; tests inject a fake provider here.
+_web_provider: Optional[SearchProvider] = None
 
 
-def get_resource_agent() -> ResourceAgent:
-    global _agent
-    with _agent_lock:
-        if _agent is None:
-            _agent = _build_resource_agent()
-        return _agent
-
-
-def _to_handoff_item(item: Dict[str, Any]) -> Optional[Dict[str, str]]:
-    mapped = _TYPE_MAP.get((item.get("resource_type") or "article").lower(), "Article")
-    url = (item.get("url") or "").strip()
-    title = (item.get("title") or "").strip()
+def search_result_to_handoff(result: SearchResult) -> Optional[Dict[str, str]]:
+    url, title = result.url.strip(), result.title.strip()
     if not is_probably_url(url) or not title:
         return None
-    if is_shop_or_buy_page(url, title):
+    if is_shop_or_buy_page(url, title) or is_people_profile_or_cv(url, title):
         return None
-    if is_people_profile_or_cv(url, title):
-        return None
-    return {
-        "type": mapped,
+    if result.source == Source.local and result.origin != "catalogue":
+        source = "Curriculum library"
+    else:
+        source = (urlsplit(url).hostname or "web").removeprefix("www.")
+    item = {
+        "type": _SEARCH_TYPE_MAP.get(result.resource_type.value, "Article"),
         "title": title,
-        "source": (item.get("source") or "").strip() or "web",
+        "source": source,
         "url": url,
     }
+    # Evidence for the tutor: the transcript excerpt or the search snippet.
+    excerpt = (result.snippet or "").strip()
+    if excerpt:
+        item["excerpt"] = excerpt[:EXCERPT_CHARS]
+    # Provenance for the demo page (the tutor's prompt uses only title and excerpt).
+    item["origin"] = result.origin or ("catalogue" if result.source == Source.local else result.provider)
+    item["provider"] = result.provider
+    if result.retrieval_ms is not None:
+        item["retrieval_ms"] = round(result.retrieval_ms, 1)
+    if result.verify_ms is not None:
+        item["verify_ms"] = round(result.verify_ms, 1)
+    if result.link_status:
+        item["link_status"] = result.link_status
+    if result.relevance_score is not None:
+        item["score"] = round(result.relevance_score, 3)
+    return item
 
 
-def package_to_handoff(package: Dict[str, Any]) -> List[Dict[str, str]]:
-    buckets: Dict[str, Dict[str, str]] = {}
-    for raw in package.get("resources") or []:
-        item = _to_handoff_item(raw)
-        if item:
-            buckets.setdefault(item["type"], item)
-    out = [buckets[t] for t in _TYPE_ORDER if t in buckets]
-    if len(out) < 3:
-        seen = {x["url"] for x in out}
-        for raw in package.get("resources") or []:
-            item = _to_handoff_item(raw)
-            if item and item["url"] not in seen:
-                out.append(item)
-                seen.add(item["url"])
-            if len(out) >= 3:
-                break
-    return out[:3]
+def _search(query: str, skill_level: Optional[str] = None) -> Tuple[List[Dict[str, str]], Optional[float], str]:
+    """Run the local-first search once. Returns (items, seconds, status)."""
+    try:
+        response = find_resources_sync(query, limit=LOCAL_FIRST_LIMIT, provider=_web_provider,
+                                       skill_level=skill_level)
+    except Exception as exc:
+        # Resource failures must not discard the tutor's answer. Do not log
+        # response bodies or secrets.
+        print(f"[ResourceAgent] Local-first search unavailable ({type(exc).__name__})")
+        return [], None, "unavailable"
+    items = [item for item in map(search_result_to_handoff, response.results) if item]
+    seconds = round(response.total_elapsed_ms / 1000, 2)
+    for item in items:  # the same search summary on every item, so it survives the tutor graph unchanged
+        item["search_total_ms"] = round(response.total_elapsed_ms, 1)
+        item["routing"] = response.routing_decision
+        item["stage_ms"] = {k: round(v, 1) for k, v in response.stage_elapsed_ms.items()}
+    local_count = sum(r.source == Source.local for r in response.results)
+    error_codes = ",".join(f"{e.provider}:{e.code}" for e in response.errors) or "none"
+    print(f"[ResourceAgent] Local-first: {response.routing_decision} | {seconds}s | "
+          f"{local_count} curriculum + {len(response.results) - local_count} web | errors={error_codes}")
+    if items:
+        status = "ready"
+    elif response.errors:
+        status = "unavailable"
+    else:
+        status = "empty"
+    return items, seconds, status
 
 
 def lookup_resources(topic: str, skill_level: str = "Beginner") -> tuple[List[Dict[str, str]], str]:
+    """Search for the tutor's English resource query exactly as the planner wrote it.
+
+    `skill_level` (Beginner/Intermediate/Advanced) nudges which video, article
+    and PDF are chosen; it never changes the search itself.
+    """
     query = (topic or "").strip() or "automotive electrical"
-    if "automotive" not in query.lower() and "vehicle" not in query.lower():
-        query = f"automotive vehicle workshop {query}"
-    level = normalize_skill_level(skill_level)
-    try:
-        agent = get_resource_agent()
-        if not agent.tavily.is_configured:
-            return [], "unavailable"
-        result = agent.run(query, skill_level=level)
-    except Exception as exc:
-        print(f"[ResourceAgent] search failed ({type(exc).__name__})")
-        return [], "unavailable"
-    items = package_to_handoff(result.package.model_dump())
-    for item in items:
-        candidate = result.state.find_candidate(item["url"])
-        if candidate:
-            excerpt = candidate.fetched_text or candidate.snippet
-            if excerpt.strip():
-                item["excerpt"] = excerpt.strip()[:650]
-    if items:
-        return items, "ready"
-    return [], "unavailable" if result.status == "FAILED" else "empty"
+    items, _, status = _search(query, skill_level)
+    return items, status
 
 
 def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
     items, _ = lookup_resources(topic, skill_level=skill_level)
     return items
+
+
+def fetch_resource_comparison(topic: str, skill_level: str = "Beginner") -> Dict[str, Any]:
+    """Compatibility adapter for existing callers that read the legacy keys.
+
+    There is now a single, LLM-free search path, so both legacy key pairs
+    (`tavily_only_*` and `qwen_tavily_*`) carry the same results and latency.
+    """
+    query = (topic or "").strip() or "automotive electrical"
+    items, seconds, _ = _search(query, skill_level)
+    return {
+        "tavily_only_resources": items,
+        "tavily_only_latency_s": seconds,
+        "qwen_tavily_resources": list(items),
+        "qwen_tavily_latency_s": seconds,
+    }

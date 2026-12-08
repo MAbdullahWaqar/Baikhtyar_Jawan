@@ -19,6 +19,7 @@ import {
   Download,
   ClipboardCheck,
   ShieldAlert,
+  Clock,
 } from "lucide-react";
 import { getBackendBaseUrl } from "@/lib/backendUrl";
 
@@ -52,6 +53,16 @@ interface RecommendedResource {
   title: string;
   source: string;
   url: string;
+  // Provenance and timing from the resource agent (optional for older responses).
+  origin?: string;
+  provider?: string;
+  retrieval_ms?: number;
+  verify_ms?: number;
+  link_status?: string;
+  score?: number;
+  search_total_ms?: number;
+  routing?: string;
+  stage_ms?: Record<string, number>;
 }
 
 interface FollowUpItem {
@@ -69,6 +80,107 @@ interface QuizItem {
 }
 
 type TutorMode = "interactive_lesson" | "guided_diagnosis" | "concept_explanation" | "study_plan";
+
+const ORIGIN_LABELS: Record<string, { label: string; style: string }> = {
+  catalogue: { label: "Catalogue", style: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+  curriculum_index: { label: "Curriculum transcripts", style: "bg-teal-100 text-teal-800 border-teal-200" },
+  web_cache: { label: "Cache", style: "bg-slate-200 text-slate-800 border-slate-300" },
+  tavily: { label: "Tavily", style: "bg-sky-100 text-sky-800 border-sky-200" },
+  wikipedia: { label: "Wikipedia", style: "bg-indigo-100 text-indigo-800 border-indigo-200" },
+  youtube: { label: "YouTube API", style: "bg-rose-100 text-rose-800 border-rose-200" },
+  ddgs: { label: "Search engine (DDGS)", style: "bg-amber-100 text-amber-800 border-amber-200" },
+  searxng: { label: "Search engine (SearXNG)", style: "bg-orange-100 text-orange-800 border-orange-200" },
+};
+
+const ROUTING_LABELS: Record<string, string> = {
+  local_only: "Answered from the catalogue",
+  web_supplement: "Catalogue + web",
+  web_only: "Web only",
+};
+
+const formatMs = (ms?: number) =>
+  ms == null ? "—" : ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${Math.round(ms)} ms`;
+
+function originBadge(r: RecommendedResource) {
+  const key = r.origin || "";
+  const known = ORIGIN_LABELS[key];
+  if (key === "web_cache") {
+    const from = ORIGIN_LABELS[r.provider || ""]?.label || r.provider || "web";
+    return { label: `Cache (from ${from})`, style: ORIGIN_LABELS.web_cache.style };
+  }
+  return known || { label: key || r.source || "Unknown", style: "bg-slate-100 text-slate-700 border-slate-200" };
+}
+
+function AgentResourcePanel({ resources }: { resources: RecommendedResource[] }) {
+  const summary = resources[0];
+  const stages = summary?.stage_ms || {};
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h4 className="text-xs font-bold text-slate-900">Resource Agent (Local-First Catalogue + Web)</h4>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            {summary?.routing ? ROUTING_LABELS[summary.routing] || summary.routing : "Catalogue → cache → web → filter → rank → select → verify"}
+          </p>
+        </div>
+        <span className="shrink-0 text-[10px] font-mono font-semibold px-2 py-1 rounded-full flex items-center gap-1 bg-indigo-100 text-indigo-800">
+          <Clock className="w-3 h-3" />
+          Total {formatMs(summary?.search_total_ms)}
+        </span>
+      </div>
+      {Object.keys(stages).length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(stages).map(([stage, ms]) => (
+            <span key={stage} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+              {stage.replace(/_/g, " ")}: {formatMs(ms)}
+            </span>
+          ))}
+        </div>
+      )}
+      {resources.length === 0 ? (
+        <p className="text-xs text-slate-400">No resources for this turn.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-2">
+          {resources.map((r, idx) => {
+            const badge = originBadge(r);
+            return (
+              <div key={`${r.url}-${idx}`} className="p-3 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
+                      {r.type}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.style}`}>
+                      {badge.label}
+                    </span>
+                  </div>
+                  <h5 className="text-xs font-bold text-slate-900 break-words">{r.title}</h5>
+                  <p className="text-[11px] text-slate-500 break-all">{r.source}</p>
+                  <p className="text-[10px] font-mono text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5">
+                    <span>found in {formatMs(r.retrieval_ms)}</span>
+                    <span>
+                      link check {r.verify_ms == null ? "—" : r.verify_ms === 0 ? "remembered" : formatMs(r.verify_ms)}
+                      {r.link_status ? ` (${r.link_status})` : ""}
+                    </span>
+                    {r.score != null && <span>score {r.score.toFixed(2)}</span>}
+                  </p>
+                </div>
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-2 text-indigo-600 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-200 shrink-0"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function PedagogicalDemoPage() {
   const [status, setStatus] = useState<AgentStatus | null>(null);
@@ -105,7 +217,6 @@ export default function PedagogicalDemoPage() {
   const [quizItems, setQuizItems] = useState<QuizItem[]>([]);
   const [loadingQuiz, setLoadingQuiz] = useState(false);
   const [revealedQuiz, setRevealedQuiz] = useState<Record<number, boolean>>({});
-
   const outputRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
 
@@ -144,6 +255,30 @@ export default function PedagogicalDemoPage() {
     weaknesses: weaknesses.split(",").map((w) => w.trim()).filter(Boolean),
     strengths: strengths.split(",").map((s) => s.trim()).filter(Boolean),
   });
+
+  const applyResourceComparison = (data: any, overwriteEmpty: boolean) => {
+    // The merged tutor returns one list, `recommended_resources`; the old split keys are a fallback.
+    const primary = data.recommended_resources;
+    if (Array.isArray(primary) && (primary.length > 0 || overwriteEmpty)) {
+      setResourcesTavily(primary);
+      setResourcesQwen([]);
+      return;
+    }
+    const tavily = data.recommended_resources_tavily;
+    const qwen = data.recommended_resources_qwen;
+    if (Array.isArray(tavily) && (tavily.length > 0 || overwriteEmpty)) {
+      setResourcesTavily(tavily);
+      setLatencyTavily(
+        typeof data.resource_latency_tavily_s === "number" ? data.resource_latency_tavily_s : null
+      );
+    }
+    if (Array.isArray(qwen) && (qwen.length > 0 || overwriteEmpty)) {
+      setResourcesQwen(qwen);
+      setLatencyQwen(
+        typeof data.resource_latency_qwen_s === "number" ? data.resource_latency_qwen_s : null
+      );
+    }
+  };
 
   const buildPriorContext = (
     firstTurn: string,
@@ -699,7 +834,7 @@ export default function PedagogicalDemoPage() {
                   : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
-              Resources (Uswa)
+              Recommended Resources
               {resources.length > 0 && (
                 <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 rounded-full font-mono">
                   {resources.length}
@@ -818,34 +953,16 @@ export default function PedagogicalDemoPage() {
                 </div>
               ) : activeTab === "resources" ? (
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Recommended External Resources (Uswa Hook)
-                  </h3>
-                  {resources.length === 0 ? (
-                    <p className="text-xs text-slate-400">No external resources attached for this turn.</p>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-3">
-                      {resources.map((r, idx) => (
-                        <div key={idx} className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg flex items-start justify-between gap-4">
-                          <div className="space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
-                              {r.type}
-                            </span>
-                            <h4 className="text-xs font-bold text-slate-900 pt-1">{r.title}</h4>
-                            <p className="text-[11px] text-slate-500">{r.source}</p>
-                          </div>
-                          <a
-                            href={r.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-2 text-indigo-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Recommended Resources (Local-First Catalogue + Web)
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Each resource shows its provenance (catalogue, curriculum transcripts, cache, Wikipedia, YouTube, or DDGS),
+                      retrieval time, and live link verification latency.
+                    </p>
+                  </div>
+                  <AgentResourcePanel resources={resources} />
                 </div>
               ) : (
                 <div className="space-y-4">

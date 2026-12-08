@@ -1,0 +1,15 @@
+{
+  "checked_utc": "2026-11-16T15:00:57.437261+00:00",
+  "outside_component_files_checked": 124,
+  "changed": [
+    "backend/resource_agent_bridge.py"
+  ],
+  "missing": [],
+  "added": [],
+  "all_unchanged": false,
+  "authorized_changes": [
+    "backend/resource_agent_bridge.py"
+  ],
+  "unexpected_changes": [],
+  "all_changes_authorized": true
+}
