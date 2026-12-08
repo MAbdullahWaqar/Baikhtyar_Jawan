@@ -1,0 +1,13 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "dimensions": 384,
+  "repository": "qdrant/all-MiniLM-L6-v2-onnx",
+  "revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+  "files": {
+    "model.onnx": {"size": 90387630, "sha256": "bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5"},
+    "config.json": {"size": 650, "git_blob": "56c8c186de9040d4fea8daac2ca110f9d412bf04"},
+    "special_tokens_map.json": {"size": 695, "git_blob": "9bbecc17cabbcbd3112c14d6982b51403b264bfa"},
+    "tokenizer.json": {"size": 711649, "git_blob": "4eade387f6f3ade6a663a25642ed27843081a772"},
+    "tokenizer_config.json": {"size": 1412, "git_blob": "954add25cc0792a2226b11d8ed5c9c39578084f0"}
+  }
+}

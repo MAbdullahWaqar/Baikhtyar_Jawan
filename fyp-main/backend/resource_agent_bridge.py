@@ -1,10 +1,12 @@
-"""Bridge used only by query_resource_agent. Does not change LangGraph."""
+"""Select resource links and carry search evidence into the tutor's response."""
 
 from __future__ import annotations
 
 import sys
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from threading import Lock
 
 BACKEND_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = BACKEND_DIR / "resource_agent"
@@ -20,9 +22,10 @@ except Exception:
     pass
 
 from src.utils.config import load_config
-from src.llm.ollama_client import OllamaClient
+from src.llm.llama_cpp_client import LlamaCppClient
 from src.tools.tavily_tool import TavilySearchTool
 from src.tools.web_fetcher import WebFetcher
+from src.utils.url_utils import is_probably_url
 from src.agent.resource_agent import (
     ResourceAgent,
     is_people_profile_or_cv,
@@ -38,22 +41,21 @@ _TYPE_MAP = {
 _TYPE_ORDER = ("Video", "Curriculum Reference", "Article")
 
 _agent: Optional[ResourceAgent] = None
+_agent_lock = Lock()
 
 
-def get_resource_agent() -> ResourceAgent:
-    global _agent
-    if _agent is not None:
-        return _agent
+def _build_resource_agent() -> ResourceAgent:
     cfg = load_config(AGENT_ROOT / "config" / "config.yaml")
-    _agent = ResourceAgent(
-        llm=OllamaClient(
+    return ResourceAgent(
+        llm=LlamaCppClient(
             model=cfg.llm.model,
             host=cfg.llm.host,
             temperature=cfg.llm.temperature,
             context_length=cfg.llm.context_length,
             max_tokens=cfg.llm.max_tokens,
             format_json=cfg.llm.format_json,
-            request_timeout=cfg.llm.request_timeout,
+            request_timeout=int(os.getenv("LLAMA_CPP_TIMEOUT_SECONDS", cfg.llm.request_timeout)),
+            api_key=os.getenv("LLAMA_CPP_API_KEY"),
         ),
         tavily_tool=TavilySearchTool(
             api_key=cfg.tavily_api_key,
@@ -73,14 +75,21 @@ def get_resource_agent() -> ResourceAgent:
         ),
         config=cfg,
     )
-    return _agent
+
+
+def get_resource_agent() -> ResourceAgent:
+    global _agent
+    with _agent_lock:
+        if _agent is None:
+            _agent = _build_resource_agent()
+        return _agent
 
 
 def _to_handoff_item(item: Dict[str, Any]) -> Optional[Dict[str, str]]:
     mapped = _TYPE_MAP.get((item.get("resource_type") or "article").lower(), "Article")
     url = (item.get("url") or "").strip()
     title = (item.get("title") or "").strip()
-    if not url or not title:
+    if not is_probably_url(url) or not title:
         return None
     if is_shop_or_buy_page(url, title):
         return None
@@ -113,14 +122,31 @@ def package_to_handoff(package: Dict[str, Any]) -> List[Dict[str, str]]:
     return out[:3]
 
 
-def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
+def lookup_resources(topic: str, skill_level: str = "Beginner") -> tuple[List[Dict[str, str]], str]:
     query = (topic or "").strip() or "automotive electrical"
     if "automotive" not in query.lower() and "vehicle" not in query.lower():
         query = f"automotive vehicle workshop {query}"
     level = normalize_skill_level(skill_level)
     try:
-        package = get_resource_agent().search(query, skill_level=level)
+        agent = get_resource_agent()
+        if not agent.tavily.is_configured:
+            return [], "unavailable"
+        result = agent.run(query, skill_level=level)
     except Exception as exc:
-        print(f"[ResourceAgent] search failed: {exc}")
-        return []
-    return package_to_handoff(package)
+        print(f"[ResourceAgent] search failed ({type(exc).__name__})")
+        return [], "unavailable"
+    items = package_to_handoff(result.package.model_dump())
+    for item in items:
+        candidate = result.state.find_candidate(item["url"])
+        if candidate:
+            excerpt = candidate.fetched_text or candidate.snippet
+            if excerpt.strip():
+                item["excerpt"] = excerpt.strip()[:650]
+    if items:
+        return items, "ready"
+    return [], "unavailable" if result.status == "FAILED" else "empty"
+
+
+def fetch_resources(topic: str, skill_level: str = "Beginner") -> List[Dict[str, str]]:
+    items, _ = lookup_resources(topic, skill_level=skill_level)
+    return items

@@ -3,7 +3,7 @@
 Reads config/config.yaml, then applies environment overrides:
   - DEBUG           -> config.debug
   - TAVILY_API_KEY  -> config.tavily_api_key (never written to disk/logs)
-  - OLLAMA_HOST     -> config.llm.host (optional convenience)
+  - LLAMA_CPP_BASE_URL / LLAMA_CPP_MODEL -> shared inference server / alias
 """
 
 from __future__ import annotations
@@ -37,11 +37,11 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 @dataclass
 class LLMConfig:
-    provider: str = "ollama"
-    model: str = "qwen3:4b-instruct-2507-q4_K_M"
-    host: str = "http://localhost:11434"
+    provider: str = "llama.cpp"
+    model: str = "learner-backbone"
+    host: str = "http://127.0.0.1:8080/v1"
     temperature: float = 0.0
-    context_length: int = 4096
+    context_length: int = 8192
     max_tokens: int = 1024
     format_json: bool = True
     request_timeout: int = 180
@@ -123,10 +123,14 @@ def load_config(path: str | Path | None = None) -> Config:
     debug = _as_bool(os.environ.get("DEBUG"), _as_bool(raw.get("debug"), False))
 
     # Environment convenience overrides.
-    if os.environ.get("OLLAMA_HOST"):
-        llm.host = os.environ["OLLAMA_HOST"]
-    if os.environ.get("RESOURCE_AGENT_MODEL"):
-        llm.model = os.environ["RESOURCE_AGENT_MODEL"]
+    if llm.provider != "llama.cpp":
+        raise ValueError("The resource agent requires llama.cpp")
+    if os.environ.get("LLAMA_CPP_BASE_URL"):
+        llm.host = os.environ["LLAMA_CPP_BASE_URL"]
+    if os.environ.get("LLAMA_CPP_MODEL"):
+        llm.model = os.environ["LLAMA_CPP_MODEL"]
+    if os.environ.get("LLAMA_CPP_CONTEXT_TOKENS"):
+        llm.context_length = int(os.environ["LLAMA_CPP_CONTEXT_TOKENS"])
 
     return Config(
         llm=llm,

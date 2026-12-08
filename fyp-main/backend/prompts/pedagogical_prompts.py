@@ -107,20 +107,57 @@ def build_dynamic_user_prompt(
     weaknesses: List[str],
     course_track: str,
     evidence_block: str,
-    learner_memory: Dict[str, Any] | None = None,
+    learner_memory: Dict[str, Any] | str | None = None,
     prior_context: str = "",
+    base_content: str = "",
+    resource_evidence: List[Dict[str, Any]] | None = None,
 ) -> str:
     strengths_str = ", ".join(strengths) if strengths else "General automotive interest"
     weaknesses_str = ", ".join(weaknesses) if weaknesses else "None noted"
     track_str = course_track if course_track and course_track != "auto" else "Unified TEVTA / NAVTTC / BTEC Auto Electrician"
 
-    mem = learner_memory or {}
     mem_notes: List[str] = []
-    if mem.get("completed_topics"):
-        mem_notes.append("Completed topics: " + ", ".join(mem["completed_topics"][-5:]))
-    if mem.get("recurring_weaknesses"):
-        mem_notes.append("Recurring difficulties: " + ", ".join(mem["recurring_weaknesses"][-5:]))
+    if isinstance(learner_memory, str) and learner_memory.strip():
+        mem_notes.append(learner_memory.strip()[:1200])
+    elif isinstance(learner_memory, dict):
+        if learner_memory.get("completed_topics"):
+            mem_notes.append("Completed topics: " + ", ".join(str(x) for x in learner_memory["completed_topics"][-5:]))
+        if learner_memory.get("recurring_weaknesses"):
+            mem_notes.append("Recurring difficulties: " + ", ".join(str(x) for x in learner_memory["recurring_weaknesses"][-5:]))
+        profile_obj = learner_memory.get("profile")
+        if isinstance(profile_obj, dict) and profile_obj:
+            prof_parts = [f"{k}: {v}" for k, v in profile_obj.items() if v]
+            if prof_parts:
+                mem_notes.append("LangMem Profile: " + "; ".join(prof_parts)[:600])
+        facts = learner_memory.get("facts")
+        if isinstance(facts, list) and facts:
+            fact_lines = [
+                f"[{f.get('kind', 'fact')}/{f.get('topic', '')}] {f.get('content', '')}"
+                for f in facts[:5] if isinstance(f, dict) and f.get("content")
+            ]
+            if fact_lines:
+                mem_notes.append("Remembered learner observations (treat as self-report context, not verified mastery):\n  - " + "\n  - ".join(fact_lines))
     memory_block = "\n".join(mem_notes) if mem_notes else "First session / no prior history."
+
+    combined_evidence = evidence_block or "No additional curriculum passages retrieved."
+    if base_content and base_content.strip():
+        combined_evidence = (
+            f"### Assigned Course Lesson Material\n{base_content.strip()[:4200]}\n\n"
+            f"### Supplementary Verified Curriculum Evidence\n{combined_evidence}"
+        )
+    if resource_evidence:
+        res_lines = []
+        for idx, r in enumerate(resource_evidence[:3], 1):
+            title = (r.get("title") or "").strip()[:140]
+            excerpt = (r.get("excerpt") or "").strip()[:300]
+            if title:
+                res_lines.append(f"{idx}. {title}" + (f" — {excerpt}" if excerpt else ""))
+        if res_lines:
+            combined_evidence += (
+                "\n\n### Supplementary Study Resources (link cards are rendered separately by the UI)\n"
+                + "\n".join(res_lines)
+            )
+    evidence_block = combined_evidence
 
     safety_note = ""
     if needs_safety_callout(f"{topic} {query}"):

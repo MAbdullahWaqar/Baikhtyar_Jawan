@@ -11,3 +11,9 @@ export function backendUrl(path: string): string {
   const p = path.startsWith("/") ? path : `/${path}`;
   return `${getBackendBaseUrl()}${p}`;
 }
+
+export function learnerFetch(path: string, user: { sessionToken?: string } | null, init?: RequestInit) {
+  const headers = new Headers(init?.headers);
+  if (user?.sessionToken) headers.set("Authorization", `Bearer ${user.sessionToken}`);
+  return fetch(backendUrl(path), { ...init, headers });
+}

@@ -41,14 +41,14 @@ _retrieval_cache: dict[str, list[dict[str, Any]]] = {}
 def _get_embed_model() -> SentenceTransformer:
   global _embed_model
   if _embed_model is None:
-    _embed_model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    _embed_model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
   return _embed_model
 
 
 def _get_rerank_model() -> CrossEncoder:
   global _rerank_model
   if _rerank_model is None:
-    _rerank_model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+    _rerank_model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu")
   return _rerank_model
 
 

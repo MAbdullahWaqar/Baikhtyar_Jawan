@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { X, ChevronRight, BookOpen, CheckCircle2, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { backendUrl } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
+import type { QuizFeedback } from "@/components/QuizFeedbackRetry";
 
 const HEADER_BROWN = "#968e8a";
 
@@ -13,12 +14,10 @@ type QuizQuestion = { question: string; answer: string; difficulty: string };
 type QuizModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onCompleted?: (submission?: { questions: { question: string; answer: string }[]; userAnswers: string[]; judgeResults?: { marks: number; suggestion: string }[] }) => void;
+  onCompleted?: (submission?: QuizFeedback & { questions: { question: string; answer: string }[]; userAnswers: string[] }) => void;
   subtopicTitle: string;
   course: 1 | 2 | 3;
   userLevel?: string;
-  userEmail?: string;
-  userId?: string;
   semester?: string;
   urdu?: boolean;
 };
@@ -30,8 +29,6 @@ export default function QuizModal({
   subtopicTitle,
   course,
   userLevel = "easy",
-  userEmail,
-  userId,
   semester = "1",
   urdu = false,
 }: QuizModalProps) {
@@ -75,19 +72,17 @@ export default function QuizModal({
   };
 
   const submitQuiz = async () => {
-    if (!userEmail && !userId) {
+    if (!user?.sessionToken) {
       setError(urdu ? "کوئز جمع کرانے کے لیے لاگ اِن ہونا ضروری ہے۔" : "You must be logged in to submit the quiz.");
       return;
     }
     setStep("submitting");
     setError(null);
     try {
-      const res = await fetch(backendUrl("/api/quiz/submit"), {
+      const res = await learnerFetch("/api/quiz/submit", user, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: userEmail,
-          userId,
           subtopicName: subtopicTitle,
           course: `Course ${course}`,
           questions: questions.map((q) => ({
@@ -115,6 +110,8 @@ export default function QuizModal({
           questions: questions.map((q) => ({ question: q.question, answer: q.answer })),
           userAnswers: answers,
           judgeResults: data.judgeResults ?? undefined,
+          replyLanguage: data.replyLanguage,
+          translationPending: data.translationPending,
         });
       }
       onClose();

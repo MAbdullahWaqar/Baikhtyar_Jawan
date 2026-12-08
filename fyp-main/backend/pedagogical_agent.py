@@ -1,8 +1,9 @@
 """Pedagogical Reasoning Agent — Dynamic Gemma 4 12B + LlamaIndex Hybrid RAG + BGE-M3 Reranker.
 
-All generation strictly uses local Gemma 4 12B (`gemma4:12b-it-qat` via Ollama).
-No hardcoded 9-section lesson template; all responses are dynamically shaped to
-the learner's intent, skill level, topic type, and reranked curriculum evidence.
+All generation strictly uses local Gemma 4 12B (via shared inference_gateway queue
+or direct local Ollama). No hardcoded 9-section lesson template; all responses are
+dynamically shaped to the learner's intent, skill level, topic type, LangMem learner
+memory, and reranked curriculum evidence.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from indexing.taxonomy_mapper import map_to_taxonomy
-from llm_client import GEMMA_12B_MODEL, OLLAMA_BASE_URL, call_gemma_12b
+from llm_client import GEMMA_12B_MODEL, GATEWAY_BASE_URL, OLLAMA_BASE_URL, call_gemma_12b
 from prompts.pedagogical_prompts import (
     build_dynamic_user_prompt,
     build_refusal_message,
@@ -95,27 +96,69 @@ def query_resource_agent(
     ]
 
 
-def fetch_learner_memory(student_id: str, db=None) -> Dict[str, Any]:
-    """HOOK FOR RASHID (Learner-Memory Agent)."""
-    return {
+def fetch_learner_memory(student_id: str, query: str = "", db=None) -> Dict[str, Any]:
+    """Fetch persistent learner profile & semantic facts via Rashid's LangMem MemoryService."""
+    default = {
         "student_id": student_id,
         "completed_topics": [],
         "recurring_weaknesses": [],
+        "profile": {},
+        "facts": [],
+        "memory_language": "unknown",
+        "memory_status": "disabled",
         "interaction_count": 0,
     }
+    if not student_id or student_id == "stu_guest":
+        return default
+    try:
+        from tutor_memory import configured, tutor_memory
+
+        if not configured():
+            return default
+        ctx = tutor_memory().context(student_id, query or "automotive electrical")
+        profile_raw = ctx.profile.model_dump(mode="json", exclude_none=True) if ctx and getattr(ctx, "profile", None) else {}
+        memory_language = profile_raw.pop("preferred_language", "unknown")
+        profile = {
+            k: (v[:200] if isinstance(v, str) else [str(x)[:160] for x in v[:4]] if isinstance(v, list) else v)
+            for k, v in profile_raw.items()
+        }
+        facts = [
+            {
+                "kind": rec.memory.kind,
+                "topic": str(rec.memory.topic)[:100],
+                "content": str(rec.memory.content)[:280],
+            }
+            for rec in (getattr(ctx, "memories", None) or [])[:4]
+        ]
+        return {
+            "student_id": student_id,
+            "completed_topics": profile.get("completed_topics", []) if isinstance(profile.get("completed_topics"), list) else [],
+            "recurring_weaknesses": profile.get("weaknesses", []) if isinstance(profile.get("weaknesses"), list) else [],
+            "profile": profile,
+            "facts": facts,
+            "memory_language": memory_language,
+            "memory_status": "ready",
+            "interaction_count": len(facts),
+        }
+    except Exception as exc:
+        print(f"[Memory] Learner memory unavailable ({type(exc).__name__}): {exc}", flush=True)
+        default["memory_status"] = "unavailable"
+        return default
 
 
 def update_learner_memory(student_id: str, interaction: Dict[str, Any], db=None) -> None:
-    """HOOK FOR RASHID (Learner-Memory Agent)."""
+    """Continuity hook (durable Sparky exchanges are forwarded asynchronously via TutorArchive)."""
     return None
 
 
 class PedagogicalReasoningAgent:
-    """Direct programmatic facade over HybridRerankRAG + Gemma 4 12B."""
+    """Direct programmatic facade over HybridRerankRAG + LangMem + Gemma 4 12B."""
 
     def __init__(self, rag: Optional[HybridRerankRAG] = None):
         self.rag = rag or HybridRerankRAG()
         self.model_name = GEMMA_12B_MODEL
+        self.inference_url = GATEWAY_BASE_URL
+        self.ollama_url = OLLAMA_BASE_URL
 
     def respond(
         self,
@@ -133,7 +176,7 @@ class PedagogicalReasoningAgent:
         strengths = profile.get("strengths") or ["General electrical interest"]
         weaknesses = profile.get("weaknesses") or ["Multimeter usage"]
         language = profile.get("preferredLanguage") or profile.get("language") or "roman_urdu"
-        student_id = profile.get("studentId") or "stu_guest"
+        student_id = profile.get("studentId") or profile.get("learnerId") or "stu_guest"
 
         search_q = (query or topic).strip()
         tax = map_to_taxonomy(topic or query, search_q)
@@ -163,7 +206,7 @@ class PedagogicalReasoningAgent:
             }
 
         evidence_block = self.rag.format_for_prompt(items)
-        memory = fetch_learner_memory(student_id)
+        memory = fetch_learner_memory(student_id, search_q)
         system_prompt = build_system_prompt(language, skill_level, tax["topic_type"])
         user_prompt = build_dynamic_user_prompt(
             mode=mode,
