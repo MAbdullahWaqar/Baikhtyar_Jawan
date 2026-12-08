@@ -179,6 +179,7 @@ TRAINEE'S FOLLOW-UP:
 LEARNER PROFILE:
 - Skill Level: {skill_level} | Track: {track_str}
 - Weaknesses to gently reinforce: {weaknesses_str}
+- Learner Memory: {memory_block}
 
 CURRICULUM EVIDENCE:
 {evidence_block}
@@ -238,6 +239,7 @@ LEARNER PROFILE:
 - Skill Level: {skill_level} | Track: {track_str}
 - Strengths: {strengths_str}
 - Weaknesses: {weaknesses_str}
+- Learner Memory: {memory_block}
 
 CURRICULUM EVIDENCE:
 {evidence_block}
