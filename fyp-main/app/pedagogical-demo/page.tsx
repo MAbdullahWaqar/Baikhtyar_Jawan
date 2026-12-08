@@ -256,30 +256,6 @@ export default function PedagogicalDemoPage() {
     strengths: strengths.split(",").map((s) => s.trim()).filter(Boolean),
   });
 
-  const applyResourceComparison = (data: any, overwriteEmpty: boolean) => {
-    // The merged tutor returns one list, `recommended_resources`; the old split keys are a fallback.
-    const primary = data.recommended_resources;
-    if (Array.isArray(primary) && (primary.length > 0 || overwriteEmpty)) {
-      setResourcesTavily(primary);
-      setResourcesQwen([]);
-      return;
-    }
-    const tavily = data.recommended_resources_tavily;
-    const qwen = data.recommended_resources_qwen;
-    if (Array.isArray(tavily) && (tavily.length > 0 || overwriteEmpty)) {
-      setResourcesTavily(tavily);
-      setLatencyTavily(
-        typeof data.resource_latency_tavily_s === "number" ? data.resource_latency_tavily_s : null
-      );
-    }
-    if (Array.isArray(qwen) && (qwen.length > 0 || overwriteEmpty)) {
-      setResourcesQwen(qwen);
-      setLatencyQwen(
-        typeof data.resource_latency_qwen_s === "number" ? data.resource_latency_qwen_s : null
-      );
-    }
-  };
-
   const buildPriorContext = (
     firstTurn: string,
     extras: { question: string; answer: string }[]

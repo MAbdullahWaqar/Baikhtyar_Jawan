@@ -93,29 +93,25 @@ def create_app(
     # client deadline includes that wait, while their model calls stay short.
     background_wait = max(1, (background_timeout or client_timeout * 8) - background_generation - 5)
     rewrite_model = (upstream_model or "").strip() or None
+    if rewrite_model:
+        from ollama_compat import StructuredToolCalls, adapt_completion
 
     def _estimate_input_tokens(payload: dict) -> int:
         total_chars = len(str(payload.get("messages", ""))) + len(str(payload.get("tools", "")))
         return max(1, total_chars // 4)
 
-    def _adapt_payload(payload: dict | None) -> dict | None:
-        if payload is None or not rewrite_model:
-            return payload
-        adapted = dict(payload)
-        adapted["model"] = rewrite_model
-        # Ollama's OpenAI /v1/chat/completions ignores llama.cpp's chat_template_kwargs
-        # and ignores "think": false — it disables Gemma 4 reasoning via reasoning_effort="none".
-        ctk = adapted.pop("chat_template_kwargs", None)
-        think_flag = adapted.pop("think", None)
-        if (isinstance(ctk, dict) and ctk.get("enable_thinking") is False) or think_flag is False:
-            adapted["reasoning_effort"] = "none"
-        return adapted
-
     def proxy(path, *, payload=None, timeout=10):
         headers = {}
         if authorization := request.headers.get("Authorization"):
             headers["Authorization"] = authorization
-        send_payload = _adapt_payload(payload) if path == "/v1/chat/completions" else payload
+        send_payload = payload
+        structured_tools = None
+        if path == "/v1/chat/completions" and rewrite_model:
+            send_payload = adapt_completion(payload, rewrite_model)
+            if (request.headers.get(PRIORITY_HEADER) == "background" and payload.get("tools")
+                    and payload.get("tool_choice") != "none"):
+                structured_tools = StructuredToolCalls(payload)
+                send_payload = structured_tools.request(send_payload)
         try:
             with requests.Session() as session:
                 session.trust_env = False
@@ -131,6 +127,12 @@ def create_app(
                     return jsonify({"status": "ok", "upstream": "ollama"}), 200
                 if path == "/v1/chat/completions/input_tokens" and isinstance(payload, dict):
                     return jsonify({"input_tokens": _estimate_input_tokens(payload)}), 200
+            if structured_tools and response.ok:
+                try:
+                    return jsonify(structured_tools.response(response.json()))
+                except (KeyError, TypeError, ValueError):
+                    return jsonify(error={"message": "The model returned invalid tool arguments.",
+                                          "code": "invalid_tool_arguments"}), 502
             return Response(
                 response.content, status=response.status_code,
                 content_type=response.headers.get("Content-Type", "application/json"),

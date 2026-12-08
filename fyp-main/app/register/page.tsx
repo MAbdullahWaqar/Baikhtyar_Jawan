@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth, type AuthUser } from "@/contexts/AuthContext";
 import { backendUrl } from "@/lib/backendUrl";
 
 const PAKISTAN_CITIES = [
@@ -28,8 +29,7 @@ type FormState = {
 
 export default function RegisterPage() {
   const router = useRouter();
-  /** Stored as user `preferredLanguage` for lessons/dashboard; registration UI stays English. */
-  const [preferredLearningLanguage, setPreferredLearningLanguage] = useState<"english" | "urdu">("english");
+  const { setUser } = useAuth();
   const [form, setForm] = useState<FormState>({
     firstName: "",
     lastName: "",
@@ -55,7 +55,7 @@ export default function RegisterPage() {
       const response = await fetch(backendUrl("/api/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, preferredLanguage: preferredLearningLanguage }),
+        body: JSON.stringify(form),
       });
 
       const contentType = response.headers.get("content-type") ?? "";
@@ -66,18 +66,18 @@ export default function RegisterPage() {
           "Server error. Add MONGODB_URI to .env.local and ensure MongoDB is running."
         );
       }
-      let data: { error?: string };
+      let data: { error?: string; user?: AuthUser };
       try {
         data = await response.json();
       } catch {
         throw new Error("Server error. Please try again.");
       }
-      if (!response.ok) {
+      if (!response.ok || !data.user) {
         throw new Error(data.error || "Registration failed.");
       }
 
-      setMessage({ type: "success", text: "Account created! Redirecting to login..." });
-      setTimeout(() => router.push("/login"), 900);
+      setUser(data.user);
+      router.replace("/onboarding");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Something went wrong.";
       setMessage({ type: "error", text: errorMessage });
@@ -116,30 +116,6 @@ export default function RegisterPage() {
               Start your learning journey in minutes.
             </p>
           </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Preferred learning language (lessons &amp; dashboard — this page stays in English)
-            </label>
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 px-4 py-3">
-              <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="radio"
-                  checked={preferredLearningLanguage === "english"}
-                  onChange={() => setPreferredLearningLanguage("english")}
-                />
-                English
-              </label>
-              <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="radio"
-                  checked={preferredLearningLanguage === "urdu"}
-                  onChange={() => setPreferredLearningLanguage("urdu")}
-                />
-                Urdu (lessons)
-              </label>
-            </div>
-          </div>
-
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>

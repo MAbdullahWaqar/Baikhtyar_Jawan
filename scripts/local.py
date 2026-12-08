@@ -638,6 +638,8 @@ def start(args, env, server, npm, model):
         )
         stack.wait_http("http://127.0.0.1:8081/health")
         env["BJ_LLAMA_UPSTREAM_URL"] = "http://127.0.0.1:8081"
+        env["BJ_UPSTREAM_MODEL"] = ""
+        env["PREFER_INFERENCE_GATEWAY"] = "1"
         stack.spawn(
             "inference-gateway",
             [executable(LOCAL / "backend-venv", "python"), "inference_gateway.py"],

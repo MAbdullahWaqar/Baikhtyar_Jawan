@@ -10,11 +10,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 export type AuthUser = {
   name?: string;
   email: string;
   sessionToken?: string;
+  onboardingRequired?: boolean;
   firstName?: string;
   lastName?: string;
   [key: string]: unknown;
@@ -46,6 +48,8 @@ function readStoredUser(): AuthUser | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [user, setUserState] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   /** Raw localStorage value last applied to `user`; avoids new object identity on focus/tab switch when nothing changed. */
@@ -111,6 +115,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [syncFromStorage]);
 
+  const redirectToOnboarding = Boolean(user?.sessionToken && user.onboardingRequired && pathname !== "/onboarding");
+  useEffect(() => {
+    if (redirectToOnboarding) router.replace("/onboarding");
+  }, [redirectToOnboarding, router]);
+
   const value: AuthContextValue = {
     user,
     isLoggedIn: !!user,
@@ -120,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={value}>{redirectToOnboarding ? null : children}</AuthContext.Provider>
   );
 }
 

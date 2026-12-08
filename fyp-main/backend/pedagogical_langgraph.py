@@ -127,9 +127,10 @@ _PLAN_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
-_TURN_LANG_EN = re.compile(r"\b(?:answer|reply|explain|write|jawab)\b.{0,28}\b(?:in\s+english|english\s+mein)\b", re.I)
-_TURN_LANG_UR = re.compile(r"(?:\b(?:answer|reply|explain|write|jawab)\b.{0,28}\b(?:in\s+urdu|urdu\s+mein)\b|اردو\s+میں)", re.I)
-_TURN_LANG_RU = re.compile(r"\b(?:answer|reply|explain|write|jawab)\b.{0,28}\broman\s+urdu\b", re.I)
+_REPLY_VERB = r"\b(?:answer|reply|respond|explain|write|jawab)\b.{0,28}\b"
+_TURN_LANG_EN = re.compile(_REPLY_VERB + r"(?:in\s+english|english\s+mein)\b", re.I)
+_TURN_LANG_UR = re.compile(_REPLY_VERB + r"(?:in\s+urdu|urdu\s+mein)\b|اردو\s+میں", re.I)
+_TURN_LANG_RU = re.compile(_REPLY_VERB + r"roman\s+urdu\b", re.I)
 _STANDING_LANG = re.compile(r"\b(?:from\s+now\s+on|always\s+reply|i\s+prefer\s+replies?|hamesha)\b", re.I)
 
 
@@ -353,6 +354,10 @@ def node_request_memory(state: TutoringState) -> Dict[str, Any]:
         "memory_language": mem_lang,
         "status": "memory_requested",
     }
+    profile = memory.get("profile") or {}
+    for field, reported in (("strengths", "reported_strengths"), ("weaknesses", "reported_difficulties")):
+        if profile.get(reported):
+            updates[field] = list(dict.fromkeys([*profile[reported], *(state.get(field) or [])]))
     if not state.get("turn_reply_language") and mem_lang in ("english", "urdu", "roman_urdu"):
         if not state.get("preferred_language"):
             updates["reply_language"] = mem_lang

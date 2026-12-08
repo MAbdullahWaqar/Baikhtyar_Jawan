@@ -8,7 +8,7 @@ import { LandingNavbar } from "@/app/components/LandingNavbar";
 import QuizModal from "@/components/QuizModal";
 import ContentLoader from "@/components/ContentLoader";
 import PersonalizedContentRenderer from "@/components/PersonalizedContentRenderer";
-import { backendUrl, learnerFetch } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 import { isUrdu, normalizeLanguage } from "@/lib/uiLanguage";
 import { deliverLesson, type LessonDelivery } from "@/lib/lessonDelivery";
 import { LessonTranslationRetry } from "@/components/LessonTranslationRetry";
@@ -156,12 +156,10 @@ function ContentView() {
               }),
             });
             window.dispatchEvent(new Event("teachus:progress-updated"));
-            await fetch(backendUrl("/api/user/progress"), {
+            await learnerFetch("/api/user/progress", u, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                userId,
-                email: userEmail,
                 lastSubTopicStudied: contentData.title,
                 currentTopic: topicParam || contentData.title,
               }),

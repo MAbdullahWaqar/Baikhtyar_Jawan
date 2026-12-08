@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, Calendar, Globe, TrendingUp, BarChart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import EnrollModal from "@/components/EnrollModal";
-import { backendUrl } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 import { isUrdu } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
 
@@ -30,13 +30,12 @@ export default function Course2() {
 
   const doEnroll = async () => {
     if (!user) return;
-    const u = user as { userId?: string; email?: string };
     setEnrolling(true);
     try {
-      const res = await fetch(backendUrl("/api/enroll"), {
+      const res = await learnerFetch("/api/enroll", user, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: u.userId, email: u.email, course: COURSE_NAME }),
+        body: JSON.stringify({ course: COURSE_NAME }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || (urdu ? "داخلہ ناکام ہوگیا" : "Enrollment failed"));

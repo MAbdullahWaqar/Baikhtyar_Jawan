@@ -335,7 +335,7 @@ export const COURSE3_SEMESTER2: Course3Toc = {
             { id: "2.1.25", title: "Soft top convertible circuit", contentKey: "Soft top convertible circuit" + CON + S2 },
             { id: "2.1.26", title: "Hard top convertible circuit", contentKey: "Hard top convertible circuit" + CON + S2 },
             { id: "2.1.27", title: "Door soft closing circuit", contentKey: "Door soft closing circuit" + CON + S2 },
-            { id: "2.1.28", title: "Electric trank lid open circuit", contentKey: "Electric trank lid open circuit" + CON + S2 },
+            { id: "2.1.28", title: "Electric trunk lid open circuit", contentKey: "Electric trank lid open circuit" + CON + S2 },
             { id: "2.1.29", title: "Electric fuel tank filling cap opener circuit", contentKey: "Electric fuel tank filling cap opener circuit" + CON + S2 },
             { id: "2.1.30", title: "Heating and ventilating circuit", contentKey: "Heating and ventilating circuit" + CON + S2 },
             { id: "2.1.31", title: "Defogger circuit", contentKey: "Defogger circuit" + CON + S2 },

@@ -65,6 +65,18 @@ class TutorMemory:
     def record(self, learner_id, session_id, interaction_id, messages):
         return self._submit("record_interaction", learner_id, session_id, interaction_id, messages, timeout=12)
 
+    def record_onboarding(self, learner_id, interaction_id, messages, language, teaching_style, starting_point):
+        return self._submit(
+            "record_onboarding", learner_id, interaction_id, messages,
+            language, teaching_style, starting_point, timeout=15,
+        )
+
+    def interaction(self, learner_id, interaction_id):
+        return self._submit("get_interaction", learner_id, interaction_id, timeout=5)
+
+    def retry(self, learner_id, interaction_id):
+        return self._submit("retry_interaction", learner_id, interaction_id, timeout=5)
+
     def close(self):
         if not self._loop.is_running():
             return

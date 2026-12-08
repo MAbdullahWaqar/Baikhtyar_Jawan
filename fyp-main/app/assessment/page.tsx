@@ -7,11 +7,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { getBackendBaseUrl, learnerFetch } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 import { TranslationRetry } from "@/components/TranslationRetry";
 import type { JudgeResult } from "@/components/QuizFeedbackRetry";
-
-const API = getBackendBaseUrl();
 
 /** Matches curriculum / Sparky brown header */
 const HEADER_BROWN = "#968e8a";
@@ -28,8 +26,7 @@ export default function AssessmentPage() {
   const router = useRouter();
   const { user, isLoggedIn, isLoading } = useAuth();
   const urdu = isUrdu((user as { preferredLanguage?: string } | null)?.preferredLanguage);
-  const uid = (user as { userId?: string } | null)?.userId ?? "";
-  const email = user?.email ?? "";
+  const sessionToken = user?.sessionToken;
   const enrolled =
     ((user as { course?: string; courseEnrolled?: string } | null)?.course ??
       (user as { courseEnrolled?: string } | null)?.courseEnrolled ??
@@ -53,20 +50,13 @@ export default function AssessmentPage() {
   }, [isLoading, isLoggedIn, router, user?.sessionToken]);
 
   const fetchQuestions = useCallback(async () => {
-    if (!uid && !email) return;
+    if (!sessionToken) return;
     setLoadingQuestions(true);
     setError(null);
     setResults(null);
     setFeedbackId(null);
     try {
-      const res = await fetch(`${API}/api/assessment/random-questions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: uid || undefined,
-          email: email || undefined,
-        }),
-      });
+      const res = await learnerFetch("/api/assessment/random-questions", { sessionToken }, { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as { error?: string }).error || "Could not load questions.");
       const q = Array.isArray((data as { questions?: AQ[] }).questions) ? (data as { questions: AQ[] }).questions : [];
@@ -79,7 +69,7 @@ export default function AssessmentPage() {
     } finally {
       setLoadingQuestions(false);
     }
-  }, [uid, email]);
+  }, [sessionToken]);
 
   useEffect(() => {
     if (!isLoggedIn || !user?.sessionToken) return;

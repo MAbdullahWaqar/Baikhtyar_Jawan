@@ -25,18 +25,31 @@ Ingestion commits history/queue state without a generation call. Retrieval
 embeds the English query on CPU and reads the database, without a generation
 call. Tutor responses must not wait for background extraction to finish.
 
-Flask uses a persistent event loop and pool in `tutor_memory.py`. Sparky saves
-the canonical English answer before localization. Its retry endpoint translates
-that saved answer using the language chosen for the turn. Once the reply is
-ready, `tutor_archive.py` forwards the original and English texts to memory.
-It normalizes older records that lack an English version. MongoDB chat history
-and PostgreSQL memory history use the authenticated account's stable learner ID.
+Flask uses a persistent event loop and pool in `tutor_memory.py`. Sparky stores
+the learner-facing reply in MongoDB. Once the reply is ready, `tutor_archive.py`
+prepares any missing English text and forwards the original and English versions
+to memory. Both histories use the authenticated account’s stable learner ID.
 
 Sparky sends `preferred_language_update` on the learner message. The memory
 worker preserves the existing preference for `unchanged` and applies a new
 preference when it completes an exchange with an explicit standing request.
-Reply localization uses the turn's explicit request, then any new standing
-request, then the saved profile preference and the account fallback.
+Sparky uses the turn’s explicit language request for that answer and saves
+standing preferences for subsequent turns.
+
+## Onboarding
+
+For new accounts, `POST /api/onboarding` validates the preset choices and
+normalizes the optional experience and required learning details into English.
+The form starts in Urdu and also supports English and Roman Urdu. Preset choices
+use the same identifiers in each language. The written answers keep their
+original wording alongside the English version.
+
+`MemoryService.record_onboarding` initializes the profile and queues one
+interaction in the reserved `onboarding` session. The job uses a stable ID
+across retries. LangMem adds experience, goals, strengths, and difficulties from
+the written answers while preserving the selected language and teaching style.
+Flask marks onboarding complete after the worker commits the profile and memory
+updates. The selected starting level sets the initial lesson and quiz difficulty.
 
 ## Trusted-backend Python example
 
@@ -132,7 +145,7 @@ an empty relevant-memory list is normal. The last processed ID advances only
 after the **whole** exchange finishes.
 
 Profiles contain preferred language, explanation style, experience, goals,
-reported difficulties and **self-reported** progress. Facts include kind, topic,
+reported strengths, reported difficulties, and **self-reported** progress. Facts include kind, topic,
 content, evidence quote, ID, similarity score and update time. `as_prompt()`
 renders English learner data; raw session history is not included. Retain recent
 dialogue separately in the tutor.

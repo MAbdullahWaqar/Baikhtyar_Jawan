@@ -25,7 +25,7 @@ export default function EnrollModal({
       <div className="relative bg-white rounded-2xl shadow-2xl p-8 max-w-md mx-4">
         <h3 className="text-xl font-bold mb-3">Switch Course?</h3>
         <p className="text-gray-600 mb-6">
-          You are currently enrolled in <strong>{currentCourse}</strong>. Enrolling in <strong>{targetCourse}</strong> will reset your progress. Your progress will be lost. Are you sure you want to continue?
+          Switch from <strong>{currentCourse}</strong> to <strong>{targetCourse}</strong>? Your saved progress will be available when you return.
         </p>
         <div className="flex gap-3 justify-end">
           <button

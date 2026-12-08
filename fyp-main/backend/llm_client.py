@@ -5,7 +5,7 @@ Supports BOTH unified local serving paths for Gemma 4 12B QAT:
    server (`LLAMA_CPP_BASE_URL`, default `http://127.0.0.1:8080/v1`, alias `learner-backbone`),
    shared across Pedagogical Agent, LangMem Learner Memory, Resource Agent, Sparky & Quizzes.
 2. Direct local Ollama server (`OLLAMA_BASE_URL`, default `http://127.0.0.1:11434`,
-   model `gemma4:12b-it-qat`) when running standalone without the gateway.
+   model `gemma4:12b-it-qat`) for standalone testing with `PREFER_INFERENCE_GATEWAY=0`.
 
 Strictly local Gemma 4 12B ONLY — zero cloud fallback, zero smaller-model fallback.
 """
@@ -31,6 +31,10 @@ LLM_REPEAT_PENALTY = float(os.getenv("LLM_REPEAT_PENALTY", "1.08"))
 LLM_TIMEOUT_SEC = int(os.getenv("LLM_TIMEOUT_SEC", "300"))
 
 
+def _use_gateway() -> bool:
+    return os.getenv("PREFER_INFERENCE_GATEWAY", "1").strip().lower() not in ("0", "false", "no")
+
+
 def _gateway_online(base_url: str = GATEWAY_BASE_URL) -> bool:
     """Fast probe to check if the shared inference_gateway / llama.cpp OpenAI server is reachable."""
     try:
@@ -44,38 +48,30 @@ def verify_gemma_12b_available(
     model_name: str = GEMMA_12B_MODEL,
     base_url: str = OLLAMA_BASE_URL,
 ) -> Dict[str, Any]:
-    """Verify either the shared inference gateway (8080/v1) or local Ollama (11434) is online."""
-    gateway_up = _gateway_online(GATEWAY_BASE_URL)
-    ollama_info: Dict[str, Any] = {
-        "ollama_online": False,
-        "installed": False,
-        "available_models": [],
-    }
-    try:
-        resp = requests.get(f"{base_url}/api/tags", timeout=5)
-        resp.raise_for_status()
-        models = resp.json().get("models", [])
-        names = [m.get("name", "") for m in models]
-        installed = any(
-            n == model_name or n.startswith(model_name + ":") or model_name in n
-            for n in names
-        )
-        ollama_info = {
-            "ollama_online": True,
-            "installed": installed,
-            "available_models": names,
-        }
-    except Exception as exc:
-        ollama_info["error"] = str(exc)
+    """Check availability on the selected inference backend."""
+    gateway_mode = _use_gateway()
+    gateway_up = gateway_mode and _gateway_online()
+    ollama_up = False
+    names = []
+    installed = gateway_up
+    if not gateway_mode:
+        try:
+            resp = requests.get(f"{base_url}/api/tags", timeout=5)
+            resp.raise_for_status()
+            names = [model.get("name", "") for model in resp.json().get("models", [])]
+            installed = any(model_name in name for name in names)
+            ollama_up = True
+        except (requests.RequestException, ValueError, TypeError, AttributeError):
+            pass
 
     return {
         "gateway_online": gateway_up,
         "gateway_url": GATEWAY_BASE_URL,
-        "ollama_online": ollama_info["ollama_online"],
-        "model": GATEWAY_MODEL if gateway_up else model_name,
-        "installed": bool(gateway_up or ollama_info["installed"]),
-        "available_models": ollama_info["available_models"],
-        "backend": "inference_gateway" if gateway_up else ("ollama" if ollama_info["ollama_online"] else "offline"),
+        "ollama_online": ollama_up,
+        "model": GATEWAY_MODEL if gateway_mode else model_name,
+        "installed": installed,
+        "available_models": names,
+        "backend": "inference_gateway" if gateway_up else ("ollama" if ollama_up else "offline"),
     }
 
 
@@ -150,21 +146,17 @@ def call_gemma_12b(
     timeout: int = LLM_TIMEOUT_SEC,
     background: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
-    """Invoke local Gemma 4 12B via shared inference gateway (preferred) or direct local Ollama."""
-    prefer_gateway = os.getenv("PREFER_INFERENCE_GATEWAY", "1").strip().lower() not in ("0", "false", "no")
-    if prefer_gateway and _gateway_online(GATEWAY_BASE_URL):
-        try:
-            return _call_via_gateway(
-                messages,
-                temperature=temperature,
-                num_predict=num_predict,
-                repeat_penalty=repeat_penalty,
-                think=think,
-                timeout=timeout,
-                background=background,
-            )
-        except Exception as gw_exc:
-            print(f"[LLM] Gateway call failed ({gw_exc}); falling back to direct local Ollama...", flush=True)
+    """Use the shared gateway unless standalone Ollama mode was selected explicitly."""
+    if _use_gateway():
+        return _call_via_gateway(
+            messages,
+            temperature=temperature,
+            num_predict=num_predict,
+            repeat_penalty=repeat_penalty,
+            think=think,
+            timeout=timeout,
+            background=background,
+        )
 
     payload: Dict[str, Any] = {
         "model": model_name,

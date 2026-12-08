@@ -36,6 +36,7 @@ export default function QuizModal({
   const [step, setStep] = useState<"prompt" | "quiz" | "submitting" | "done">("prompt");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<string[]>([]);
+  const [attemptId, setAttemptId] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +45,7 @@ export default function QuizModal({
       setStep("prompt");
       setQuestions([]);
       setAnswers([]);
+      setAttemptId(undefined);
       setError(null);
     }
   }, [isOpen]);
@@ -63,6 +65,7 @@ export default function QuizModal({
       if (!data.questions?.length) throw new Error(urdu ? "اس عنوان کے لیے سوالات دستیاب نہیں ہیں۔" : "No questions available for this topic.");
       setQuestions(data.questions);
       setAnswers(data.questions.map(() => ""));
+      setAttemptId(crypto.randomUUID());
       setStep("quiz");
     } catch (e) {
       setError(e instanceof Error ? e.message : (urdu ? "کوئز لوڈ نہیں ہو سکا" : "Failed to load quiz"));
@@ -83,6 +86,7 @@ export default function QuizModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          attemptId,
           subtopicName: subtopicTitle,
           course: `Course ${course}`,
           questions: questions.map((q) => ({

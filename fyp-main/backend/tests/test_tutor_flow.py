@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 import pedagogical_langgraph as tutor
 import language_layer
+import llm_client
 from inference_gateway import InferenceQueue, QueueBusy, create_app
 
 
@@ -55,21 +56,99 @@ class InferenceQueueTests(unittest.TestCase):
         request.status_code = 200
         request.content = b'{"input_tokens":12}'
         request.headers = {"Content-Type": "application/json"}
-        schema = {"messages": [{"role": "user", "content": "relay"}], "tools": ["tool fixture"]}
+        payload = {
+            "model": "learner-backbone",
+            "messages": [{"role": "user", "content": "relay"}],
+            "tools": ["tool fixture"],
+            "tool_choice": "required",
+            "response_format": {"type": "json_object", "schema": {"type": "object"}},
+            "chat_template_kwargs": {"enable_thinking": False},
+        }
         with patch("inference_gateway.requests.Session") as transport:
             send = transport.return_value.__enter__.return_value.request
             send.return_value = request
             client = create_app("http://127.0.0.1:8081").test_client()
-            result = client.post("/v1/chat/completions/input_tokens", json=schema)
+            result = client.post("/v1/chat/completions/input_tokens", json=payload)
             self.assertEqual(result.json, {"input_tokens": 12})
-            self.assertEqual(send.call_args.kwargs["json"], schema)
-            result = client.post("/v1/chat/completions", json=schema,
+            self.assertEqual(send.call_args.kwargs["json"], payload)
+            result = client.post("/v1/chat/completions", json=payload,
                                  headers={"X-BJ-Inference-Priority": "background"})
             self.assertEqual(result.status_code, 200)
-            self.assertEqual(send.call_args.kwargs["json"], schema)
+            self.assertEqual(send.call_args.kwargs["json"], payload)
+
+    def test_gateway_failure_does_not_switch_inference_servers(self):
+        with (
+            patch.dict("os.environ", {"PREFER_INFERENCE_GATEWAY": "1"}),
+            patch.object(llm_client, "_call_via_gateway", side_effect=RuntimeError("Gateway busy")),
+            patch.object(llm_client, "_gateway_online", return_value=False),
+            patch.object(llm_client.requests, "post") as direct_request,
+            patch.object(llm_client.requests, "get") as direct_status,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Gateway busy"):
+                llm_client.call_gemma_12b([{"role": "user", "content": "Explain a relay."}])
+            direct_request.assert_not_called()
+            self.assertFalse(llm_client.verify_gemma_12b_available()["installed"])
+            direct_status.assert_not_called()
+
+    def test_ollama_receives_the_schema_in_openai_format(self):
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}}
+        with patch("inference_gateway.requests.Session") as transport:
+            send = transport.return_value.__enter__.return_value.request
+            send.return_value.status_code = 200
+            send.return_value.content = b"{}"
+            send.return_value.headers = {"Content-Type": "application/json"}
+            client = create_app("http://127.0.0.1:11434", upstream_model="gemma").test_client()
+            result = client.post("/v1/chat/completions", json={
+                "response_format": {"type": "json_object", "schema": schema},
+            })
+            self.assertEqual(result.status_code, 200)
+            forwarded = send.call_args.kwargs["json"]
+        self.assertEqual(forwarded["model"], "gemma")
+        self.assertEqual(forwarded["response_format"], {
+            "type": "json_schema", "json_schema": {"name": "response", "schema": schema},
+        })
+
+    def test_ollama_memory_calls_must_have_valid_arguments(self):
+        payload = {
+            "messages": [{"role": "user", "content": "I struggle with relays."}],
+            "tools": [{"type": "function", "function": {
+                "name": "LearnerMemory",
+                "parameters": {
+                    "type": "object", "properties": {"topic": {"type": "string"}}, "required": ["topic"],
+                },
+            }}],
+        }
+        with patch("inference_gateway.requests.Session") as transport:
+            send = transport.return_value.__enter__.return_value.request
+            upstream = send.return_value
+            upstream.status_code = 200
+            upstream.ok = True
+            client = create_app("http://127.0.0.1:11434", upstream_model="gemma").test_client()
+            headers = {"X-BJ-Inference-Priority": "background"}
+            for arguments, status in [({}, 502), ({"topic": "relays"}, 200)]:
+                upstream.json.return_value = {"choices": [{"message": {"content": json.dumps({
+                    "tool_calls": [{"name": "LearnerMemory", "arguments": arguments}],
+                })}}]}
+                result = client.post("/v1/chat/completions", json=payload, headers=headers)
+                self.assertEqual(result.status_code, status)
+                self.assertNotIn("tools", send.call_args.kwargs["json"])
+            choice = result.json["choices"][0]
+            self.assertEqual(choice["finish_reason"], "tool_calls")
+            self.assertEqual(json.loads(choice["message"]["tool_calls"][0]["function"]["arguments"]),
+                             {"topic": "relays"})
 
 
 class TutorTests(unittest.TestCase):
+    def test_respond_language_request_is_scoped_to_one_turn(self):
+        for label, target in [("English", "english"), ("Urdu", "urdu"), ("Roman Urdu", "roman_urdu")]:
+            with self.subTest(language=label):
+                plan = tutor.node_plan_pedagogy({
+                    "query": f"Explain a relay. Please respond in {label} for this reply only.",
+                    "preferred_language": "urdu",
+                })
+                self.assertEqual(plan["reply_language"], target)
+                self.assertIsNone(plan["standing_reply_language"])
+
     def test_overlapping_turns_wait_for_their_own_context(self):
         memory_reads = threading.Barrier(2, timeout=3)
         resource = {"title": "Relay test", "url": "https://example.test/relay",
@@ -148,11 +227,16 @@ class TutorTests(unittest.TestCase):
         with patch.object(language_layer, "generate") as generate:
             self.assertEqual(language_layer.localize_reply(canonical, "english"), canonical)
             generate.assert_not_called()
-            generate.return_value = json.dumps({"items": ["20 A fuse ko na badlein. https://example.test/P0562."]})
+            wrong = json.dumps({"items": ["20 A fuse ko na badlein. ⟦BJ1⟧"]})
+            generate.return_value = wrong
             with self.assertRaises(language_layer.LanguageLayerError):
                 language_layer.localize_reply(canonical, "roman_urdu")
-            generate.return_value = json.dumps({"items": ["10 A fuse ko na badlein. https://example.test/P0562."]})
-            self.assertIn("na badlein", language_layer.localize_reply(canonical, "roman_urdu"))
+            correct = json.dumps({"items": ["⟦BJ0⟧ A fuse ko na badlein. ⟦BJ1⟧"]})
+            generate.side_effect = [wrong, correct]
+            self.assertEqual(language_layer.localize_reply(canonical, "roman_urdu"),
+                             "10 A fuse ko na badlein. https://example.test/P0562.")
+            raw_passage = json.loads(generate.call_args.args[0])[0]
+            self.assertIn("⟦BJ0⟧ A fuse", raw_passage)
 
     def test_roman_urdu_echo_is_retried_before_entering_english_workflow(self):
         original = "Relay ko disconnect karein aur pin 85 dekhein."
@@ -171,6 +255,16 @@ class TutorTests(unittest.TestCase):
         with patch.object(language_layer, "generate", side_effect=[mislabeled, english_result]):
             normalized = language_layer.normalize_input(english)
             self.assertEqual((normalized.english_text, normalized.source_language), (english, "english"))
+
+    def test_normalization_retries_a_transliteration_of_urdu(self):
+        initial = {"source_language": "urdu", "english_text": "Mujhe wiring diagrams parhne mein mushkil hoti hai."}
+        repaired = {"source_language": "urdu", "english_text": "I have trouble reading wiring diagrams."}
+        with patch.object(language_layer, "generate", side_effect=[
+            json.dumps({"items": [initial]}), json.dumps({"items": [repaired]}),
+        ]):
+            text = language_layer.normalize_input("مجھے وائرنگ ڈایاگرام پڑھنے میں مشکل ہوتی ہے۔")
+        self.assertEqual(text.english_text, repaired["english_text"])
+        self.assertEqual(text.source_language, "urdu")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ import { isUrdu, type UILanguage } from "@/lib/uiLanguage";
 type FormState = {
   email: string;
   password: string;
-  preferredLanguage: UILanguage;
+  preferredLanguage: UILanguage | "";
 };
 
 function LoginForm() {
@@ -18,7 +18,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo") || "/";
   const { setUser } = useAuth();
-  const [form, setForm] = useState<FormState>({ email: "", password: "", preferredLanguage: "english" });
+  const [form, setForm] = useState<FormState>({ email: "", password: "", preferredLanguage: "" });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const urdu = isUrdu(form.preferredLanguage);
@@ -36,7 +36,7 @@ function LoginForm() {
       const response = await fetch(backendUrl("/api/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, preferredLanguage: form.preferredLanguage || undefined }),
       });
 
       let data: { error?: string; user?: AuthUser };
@@ -60,7 +60,11 @@ function LoginForm() {
 
       setMessage({ type: "success", text: "Login successful! Redirecting..." });
       setUser(data.user);
-      setTimeout(() => router.push(returnTo), 900);
+      if (data.user.onboardingRequired) {
+        router.replace("/onboarding");
+      } else {
+        setTimeout(() => router.push(returnTo), 900);
+      }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Something went wrong.";
       setMessage({ type: "error", text: errorMessage });
@@ -127,6 +131,15 @@ function LoginForm() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">{urdu ? "سیکھنے کی زبان" : "Learning Language Preference"}</label>
               <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 px-4 py-3">
+                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                  <input
+                    type="radio"
+                    name="preferredLanguage"
+                    checked={form.preferredLanguage === ""}
+                    onChange={() => handleChange("preferredLanguage")("")}
+                  />
+                  {urdu ? "محفوظ کردہ زبان استعمال کریں" : "Use saved preference"}
+                </label>
                 <label className="inline-flex items-center gap-2 text-sm text-gray-700">
                   <input
                     type="radio"

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
+import { COURSE3_SEMESTER1, COURSE3_SEMESTER2 } from "../toc-data";
 
 type QAPair = { Question: string; Answer: string; Difficulty: string; KnowledgeDimension?: string };
 type QASource = { url?: string; transcript?: string; qa_pairs: QAPair[] };
@@ -12,18 +13,35 @@ const LEVEL_QUIZ_MIX: Record<string, Record<string, number>> = {
   advanced: { Easy: 1, Intermediate: 1, Hard: 3 },
 };
 
-function findBestTopicKey(keys: string[], subtopic: string): string | null {
-  const s = subtopic.trim().toLowerCase();
-  const exact = keys.find((k) => k.trim().toLowerCase() === s);
-  if (exact) return exact;
-  const contains = keys.find((k) => k.trim().toLowerCase().includes(s) || s.includes(k.trim().toLowerCase()));
-  if (contains) return contains;
-  const partial = keys.find((k) => {
-    const kWords = k.toLowerCase().split(/\s+/);
-    const sWords = s.split(/\s+/);
-    return sWords.some((w) => w.length > 2 && kWords.some((kw) => kw.includes(w) || w.includes(kw)));
-  });
-  return partial || keys[0];
+function normalizeTopicKey(title: string): string {
+  return title
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s*\(theory\s*\+\s*practical\)\s*$/u, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    // The course material and existing progress use the original misspelled content key.
+    .replace(/\belectric trank lid open circuit\b/u, "electric trunk lid open circuit")
+    .trim();
+}
+
+function questionsForLesson(bank: QAMap, title: string, semester: string): QAPair[] {
+  const key = normalizeTopicKey(title);
+  const pairs = new Map<string, QAPair[]>();
+  for (const [topic, sources] of Object.entries(bank)) {
+    const questions = sources.flatMap((source) => source.qa_pairs ?? []);
+    if (!questions.length) continue;
+    const normalized = normalizeTopicKey(topic);
+    pairs.set(normalized, [...(pairs.get(normalized) ?? []), ...questions]);
+  }
+
+  if (pairs.has(key)) return pairs.get(key) ?? [];
+  const toc = semester === "2" ? COURSE3_SEMESTER2 : COURSE3_SEMESTER1;
+  const lessons = toc.topics.flatMap(({ subtopics }) =>
+    subtopics.flatMap((lesson) => [lesson, ...(lesson.subSubtopics ?? [])]),
+  );
+  const matchingTitles = lessons.filter((lesson) => normalizeTopicKey(lesson.title) === key);
+  if (matchingTitles.length !== 1) return [];
+  return pairs.get(normalizeTopicKey(matchingTitles[0].contentKey)) ?? [];
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -46,11 +64,13 @@ export async function GET(request: NextRequest) {
   const level = request.nextUrl.searchParams.get("level") || "easy";
   const semester = request.nextUrl.searchParams.get("semester") || "1";
 
-  if (!title) {
+  if (!title?.trim()) {
     return NextResponse.json({ error: "Missing title parameter" }, { status: 400 });
   }
+  if (semester !== "1" && semester !== "2") {
+    return NextResponse.json({ error: "Invalid semester" }, { status: 400 });
+  }
 
-  const decoded = decodeURIComponent(title);
   const levelMix = LEVEL_QUIZ_MIX[normalizedLevel(level)];
 
   const folder = semester === "2" ? "Course3-2" : "Course3-1";
@@ -63,16 +83,7 @@ export async function GET(request: NextRequest) {
     }
 
     const qaMap: QAMap = JSON.parse(readFileSync(filePath, "utf-8"));
-    const keys = Object.keys(qaMap);
-    const topicKey = findBestTopicKey(keys, decoded) || keys[0];
-
-    const sources = qaMap[topicKey] || [];
-    const allPairs: QAPair[] = [];
-    sources.forEach((src) => {
-      if (src.qa_pairs?.length) {
-        src.qa_pairs.forEach((qa) => allPairs.push({ ...qa, KnowledgeDimension: (qa as { KnowledgeDimension?: string }).KnowledgeDimension }));
-      }
-    });
+    const allPairs = questionsForLesson(qaMap, title, semester);
 
     const allForTopic = request.nextUrl.searchParams.get("all") === "true";
     if (allForTopic) {
@@ -92,14 +103,14 @@ export async function GET(request: NextRequest) {
       const remaining = shuffle(allPairs.filter((q) => !selected.includes(q)));
       selected.push(...remaining.slice(0, needMore));
     }
-    const shuffled = shuffle(selected.length > 0 ? selected : allPairs.slice(0, 5));
+    const shuffled = shuffle(selected);
 
     return NextResponse.json({
       questions: shuffled.map((q) => ({
         question: q.Question,
         answer: q.Answer,
         difficulty: q.Difficulty,
-        knowledgeDimension: (q as { KnowledgeDimension?: string }).KnowledgeDimension ?? "Factual",
+        knowledgeDimension: q.KnowledgeDimension ?? "Factual",
       })),
     });
   } catch (err) {

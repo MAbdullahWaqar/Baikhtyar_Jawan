@@ -39,6 +39,8 @@ from .schemas import (
 
 logger = logging.getLogger(__name__)
 _ID = TypeAdapter(Identifier)
+ONBOARDING_SESSION_ID = "onboarding"
+DEFAULT_PROFILE_KEY = "default"
 # One memory job per database at a time: the target device shares a single local SLM.
 _WORKER_LOCK = 724914907135
 
@@ -48,11 +50,16 @@ def namespaces(learner_id: str):
     return ("baikhtyar", learner_id, "profile"), ("baikhtyar", learner_id, "memories")
 
 
-def payload_hash(interaction: Interaction) -> str:
+def payload_hash(interaction: Interaction, *, profile: LearnerProfile | None = None,
+                 memory: LearnerMemory | None = None) -> str:
     payload = {
         "session_id": interaction.session_id,
         "messages": [_stored_message(message) for message in interaction.messages],
     }
+    if profile is not None:
+        payload["initial_profile"] = profile.model_dump()
+    if memory is not None:
+        payload["initial_memory"] = memory.model_dump()
     return hashlib.sha256(
         json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -183,13 +190,37 @@ class MemoryService:
         interaction_id: str,
         messages: Sequence[InteractionMessage | dict],
     ):
-        interaction = Interaction(
+        return await self._record_interaction(Interaction(
             learner_id=learner_id,
             session_id=session_id,
             interaction_id=interaction_id,
             messages=list(messages),
-        )
-        digest = payload_hash(interaction)
+        ))
+
+    async def record_onboarding(
+        self, learner_id: str, interaction_id: str, messages: Sequence[InteractionMessage | dict],
+        preferred_language: str, explanation_style: str, starting_point: str,
+    ) -> InteractionReceipt:
+        """Seed explicit form answers and queue English free-text extraction together."""
+        profile = LearnerProfile.model_validate({
+            **EMPTY_PROFILE, "preferred_language": preferred_language, "explanation_style": explanation_style,
+        })
+        memory = None
+        if starting_point != "unsure":
+            memory = LearnerMemory(
+                kind="background", topic="Starting automotive electrical experience",
+                content=f"At onboarding, the learner described their experience level as {starting_point}.",
+                evidence_quote=starting_point,
+            )
+        return await self._record_interaction(Interaction(
+            learner_id=learner_id, session_id=ONBOARDING_SESSION_ID,
+            interaction_id=interaction_id, messages=list(messages),
+        ), profile=profile, memory=memory)
+
+    async def _record_interaction(self, interaction: Interaction, *, profile: LearnerProfile | None = None,
+                                  memory: LearnerMemory | None = None) -> InteractionReceipt:
+        learner_id, session_id, interaction_id = interaction.learner_id, interaction.session_id, interaction.interaction_id
+        digest = payload_hash(interaction, profile=profile, memory=memory)
         async with self.pool.connection() as conn, conn.transaction():
             # Concurrent ingestion for this learner must commit in sequence order.
             await conn.execute(
@@ -226,9 +257,23 @@ class MemoryService:
                 ).fetchone()
                 if row["payload_hash"] != digest:
                     raise InteractionConflict("Interaction ID already belongs to different content/session")
+            elif profile is not None:
+                await self._seed_profile(conn, learner_id, profile, memory)
         return InteractionReceipt(
             interaction_id=interaction_id, sequence=row["sequence"], status=row["status"], duplicate=duplicate
         )
+
+    async def _seed_profile(self, conn, learner_id: str, profile: LearnerProfile,
+                            memory: LearnerMemory | None) -> None:
+        profile_ns, memory_ns = namespaces(learner_id)
+        async with self._store(conn) as store:
+            if await _profile_item(store, profile_ns) is None:
+                # LangMem searches for the current profile by vector before patching it.
+                await store.aput(profile_ns, DEFAULT_PROFILE_KEY,
+                                 {"kind": "LearnerProfile", "content": profile.model_dump()})
+            if memory is not None:
+                memory_key = uuid5(NAMESPACE_DNS, str((*memory_ns, "onboarding-level"))).hex
+                await store.aput(memory_ns, memory_key, {"kind": "LearnerMemory", "content": memory.model_dump()})
 
     async def get_learner_context(self, learner_id: str, query: str) -> LearnerContext:
         profile_ns, memory_ns = namespaces(learner_id)
@@ -353,8 +398,10 @@ class MemoryService:
                         # Guard failures roll back both managers before trying a smaller
                         # input. Previously committed chunks retain their checkpoints.
                         async with conn.transaction():
-                            await self._update_profile_and_facts(conn, job["learner_id"], batch.messages,
-                                                                 language_update, batch.complete)
+                            await self._update_profile_and_facts(
+                                conn, job["learner_id"], batch.messages, language_update, batch.complete,
+                                onboarding=job["session_id"] == ONBOARDING_SESSION_ID,
+                            )
                             status = "done" if batch.complete else "pending"
                             await conn.execute(
                                 "UPDATE bj_memory.interactions SET status=%s, error_code=NULL, "
@@ -411,60 +458,65 @@ class MemoryService:
                     chunks_processed=job["chunks_processed"],
                 )
 
-    async def _update_profile_and_facts(self, conn, learner_id, messages, language_update, complete):
-        if language_update is None:
-            await self._update_with_langmem(conn, learner_id, messages)
-            return
-
-        profile_ns, _ = namespaces(learner_id)
+    async def _update_profile_and_facts(self, conn, learner_id, messages, language_update, complete, *, onboarding):
+        profile_ns, memory_ns = namespaces(learner_id)
         async with self._store(conn) as store:
             before = await _profile_item(store, profile_ns)
-            previous_language = before.value["content"]["preferred_language"] if before else "unknown"
-            language = (language_update if complete and language_update != "unchanged" else previous_language)
-            await self._update_with_langmem(conn, learner_id, messages)
-            after = await _profile_item(store, profile_ns)
-            if after is None and language == "unknown":
+            previous = before.value["content"] if before else EMPTY_PROFILE
+            if before and "reported_strengths" not in previous:
+                previous = LearnerProfile.model_validate(previous).model_dump()
+                await store.aput(profile_ns, before.key, {**before.value, "content": previous})
+
+            await self._update_with_langmem(store, profile_ns, memory_ns, messages)
+            preferences = {}
+            if language_update is not None:
+                language = previous["preferred_language"]
+                if complete and language_update != "unchanged":
+                    language = language_update
+                preferences["preferred_language"] = language
+            if onboarding:
+                preferences["explanation_style"] = previous["explanation_style"]
+            if not preferences:
                 return
+
+            after = await _profile_item(store, profile_ns)
             content = after.value["content"] if after else EMPTY_PROFILE
-            if content["preferred_language"] == language:
+            if all(content[field] == value for field, value in preferences.items()):
                 return
             value = dict(after.value) if after else {"kind": "LearnerProfile"}
-            value["content"] = LearnerProfile.model_validate({**content, "preferred_language": language}).model_dump()
-            key = after.key if after else uuid5(NAMESPACE_DNS, str((*profile_ns, "default"))).hex
-            await store.aput(profile_ns, key, value, index=False)
+            value["content"] = LearnerProfile.model_validate({**content, **preferences}).model_dump()
+            await store.aput(profile_ns, after.key if after else DEFAULT_PROFILE_KEY, value)
 
-    async def _update_with_langmem(self, conn, learner_id: str, messages):
-        profile_ns, memory_ns = namespaces(learner_id)
+    async def _update_with_langmem(self, store, profile_ns, memory_ns, messages):
         model = self.model
         if isinstance(model, LlamaCppChat) and model.context_guard is not None:
             model = model.model_copy(update={"context_guard": model.context_guard.for_memory()})
-        async with self._store(conn) as store:
-            profile_manager = create_memory_store_manager(
-                model,
-                schemas=[LearnerProfile],
-                instructions=PROFILE_INSTRUCTIONS,
-                enable_inserts=False,
-                enable_deletes=False,
-                namespace=profile_ns,
-                store=store,
-                default_factory=lambda _: LearnerProfile(**EMPTY_PROFILE),
-                query_limit=4,
-            )
-            memory_manager = create_memory_store_manager(
-                model,
-                schemas=[LearnerMemory],
-                instructions=MEMORY_INSTRUCTIONS,
-                enable_inserts=True,
-                enable_deletes=True,
-                namespace=memory_ns,
-                store=store,
-                query_limit=self.settings.recall_limit,
-            )
-            with tracing_context(enabled=False), capacity_control():
-                for manager in (profile_manager, memory_manager):
-                    await manager.ainvoke(
-                        {"messages": messages, "max_steps": 1}, config={"recursion_limit": 20}
-                    )
+        profile_manager = create_memory_store_manager(
+            model,
+            schemas=[LearnerProfile],
+            instructions=PROFILE_INSTRUCTIONS,
+            enable_inserts=False,
+            enable_deletes=False,
+            namespace=profile_ns,
+            store=store,
+            default_factory=lambda _: LearnerProfile(**EMPTY_PROFILE),
+            query_limit=4,
+        )
+        memory_manager = create_memory_store_manager(
+            model,
+            schemas=[LearnerMemory],
+            instructions=MEMORY_INSTRUCTIONS,
+            enable_inserts=True,
+            enable_deletes=True,
+            namespace=memory_ns,
+            store=store,
+            query_limit=self.settings.recall_limit,
+        )
+        with tracing_context(enabled=False), capacity_control():
+            for manager in (profile_manager, memory_manager):
+                await manager.ainvoke(
+                    {"messages": messages, "max_steps": 1}, config={"recursion_limit": 20}
+                )
 
     async def retry_interaction(self, learner_id: str, interaction_id: str) -> bool:
         _ID.validate_python(learner_id)

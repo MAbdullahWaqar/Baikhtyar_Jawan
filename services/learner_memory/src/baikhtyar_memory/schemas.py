@@ -21,6 +21,9 @@ class LearnerProfile(BaseModel):
     reported_difficulties: list[str] = Field(
         description="All explicitly reported current technical difficulties; [] if none. Questions are not difficulties."
     )
+    reported_strengths: list[str] = Field(
+        default_factory=list, description="Technical skills the learner explicitly says they are confident using."
+    )
     reported_progress: list[str] = Field(
         description="Explicit self-reported progress, NOT assessed mastery; [] if none. Remove obsolete claims on relapse."
     )
@@ -32,6 +35,7 @@ EMPTY_PROFILE = {
     "experience": "",
     "learning_goals": [],
     "reported_difficulties": [],
+    "reported_strengths": [],
     "reported_progress": [],
 }
 
@@ -40,7 +44,7 @@ class LearnerMemory(BaseModel):
     """One durable personal fact with a verbatim learner quote as evidence."""
 
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["background", "goal", "difficulty", "self_reported_progress"]
+    kind: Literal["background", "goal", "difficulty", "strength", "self_reported_progress"]
     topic: str = Field(min_length=1, description="Concise English topic identifying this personal fact.")
     content: str = Field(
         min_length=1, description="Standalone English learner fact, preserving units and negation."

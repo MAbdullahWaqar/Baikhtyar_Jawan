@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, Lock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
-import { backendUrl } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 import { isUrdu } from "@/lib/uiLanguage";
 import { TocBilingualLabel } from "@/lib/tocUrduDisplay";
 import { COURSE2_TOC_URDU } from "@/lib/tocUrdu/course2TocUrdu";
@@ -318,18 +318,15 @@ export default function Course2LearnPage() {
   }, [flatSubtopics, completedContentSet]);
 
   useEffect(() => {
-    const u = user as { userId?: string; email?: string } | null;
-    if (!u?.userId && !u?.email) return;
+    if (!user?.sessionToken) return;
     const allSubtopics = [
       ...toc.theoryTopics.flatMap((t) => t.subtopics.map((s) => s.title)),
       ...toc.practicalTopics.flatMap((t) => t.subtopics.map((s) => s.title)),
     ];
-    fetch(backendUrl("/api/user/course-progress/init"), {
+    learnerFetch("/api/user/course-progress/init", user, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        userId: u?.userId,
-        email: u?.email,
         course: "Course 2",
         subtopics: allSubtopics,
       }),
@@ -337,16 +334,13 @@ export default function Course2LearnPage() {
   }, [user]);
 
   useEffect(() => {
-    const u = user as { userId?: string; email?: string } | null;
-    if (!u?.userId && !u?.email) return;
+    if (!user?.sessionToken) return;
     const refreshProgress = (silent = false) => {
       if (!silent) setProgressLoading(true);
-      fetch(backendUrl("/api/user/course-progress"), {
+      learnerFetch("/api/user/course-progress", user, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: u?.userId,
-          email: u?.email,
           course: "Course 2",
         }),
       })

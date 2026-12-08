@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, Lock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
-import { backendUrl } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 import { isUrdu } from "@/lib/uiLanguage";
 import { TocBilingualLabel } from "@/lib/tocUrduDisplay";
 import { COURSE3_TOC_URDU } from "@/lib/tocUrdu/course3TocUrdu";
@@ -90,10 +90,7 @@ export default function Course3LearnPage() {
   const router = useRouter();
   const { user } = useAuth();
   const urdu = isUrdu((user as { preferredLanguage?: string } | null)?.preferredLanguage);
-  const userProgressId = ((user as { userId?: string; email?: string } | null)?.userId ??
-    "").toString();
-  const userProgressEmail =
-    ((user as { email?: string } | null)?.email ?? "").toString();
+  const sessionToken = user?.sessionToken;
   const [completedContentSet, setCompletedContentSet] = useState<Set<string>>(new Set());
   /** Must end up false without a logged-in user, or expanded lesson rows skeleton forever */
   const [progressLoading, setProgressLoading] = useState(false);
@@ -114,9 +111,7 @@ export default function Course3LearnPage() {
       })
       .then((data: { topics: Topic[] }) => {
         setTopics(data.topics);
-        const uId = userProgressId.trim();
-        const uEm = userProgressEmail.trim();
-        if (uId || uEm) {
+        if (sessionToken) {
           const allSubtopics = data.topics.flatMap((t) =>
             t.subtopics.flatMap((s) =>
               s.subSubtopics?.length ? s.subSubtopics.map((ss) => ss.contentKey) : [s.contentKey]
@@ -124,12 +119,10 @@ export default function Course3LearnPage() {
           );
           const initCtl = new AbortController();
           const initDeadline = window.setTimeout(() => initCtl.abort(), PROGRESS_FETCH_MS);
-          fetch(backendUrl("/api/user/course-progress/init"), {
+          learnerFetch("/api/user/course-progress/init", { sessionToken }, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              userId: uId || undefined,
-              email: uEm || undefined,
               course: "Course 3",
               subtopics: allSubtopics,
             }),
@@ -151,7 +144,7 @@ export default function Course3LearnPage() {
       })
       .catch(() => setError("Failed to load table of contents"))
       .finally(() => setLoading(false));
-  }, [semester, userProgressId, userProgressEmail]);
+  }, [semester, sessionToken]);
 
   const toggleTopic = (id: string) => {
     setOpenTopics((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -195,25 +188,21 @@ export default function Course3LearnPage() {
   };
 
   useEffect(() => {
-    if (!userProgressId && !userProgressEmail) {
+    if (!sessionToken) {
       setCompletedContentSet(new Set());
       setProgressLoading(false);
       return;
     }
-    const uid = userProgressId;
-    const em = userProgressEmail;
 
     const refreshProgress = (silent = false) => {
       if (!silent) setProgressLoading(true);
       const ctl = new AbortController();
       const deadline = window.setTimeout(() => ctl.abort(), PROGRESS_FETCH_MS);
 
-      fetch(backendUrl("/api/user/course-progress"), {
+      learnerFetch("/api/user/course-progress", { sessionToken }, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: uid || undefined,
-          email: em || undefined,
           course: "Course 3",
         }),
         signal: ctl.signal,
@@ -250,7 +239,7 @@ export default function Course3LearnPage() {
       window.removeEventListener("teachus:progress-updated", onProgressSync);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [userProgressId, userProgressEmail]);
+  }, [sessionToken]);
 
   const goToContent = (contentKey: string, topicTitle?: string) => {
     if (isContentLocked(contentKey)) return;

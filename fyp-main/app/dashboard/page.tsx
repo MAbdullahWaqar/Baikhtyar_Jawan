@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
-import { backendUrl, learnerFetch } from "@/lib/backendUrl";
+import { learnerFetch } from "@/lib/backendUrl";
 
 /** Matches Sparky / assessment brown theme */
 const HEADER_BROWN = "#968e8a";
@@ -36,6 +36,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user, setUser, isLoading: loading, logout } = useAuth();
   const userTyped = user as User | null;
+  const sessionToken = user?.sessionToken;
   const [summary, setSummary] = useState<{
     quizzesAttempted: number;
     studiedSubtopics: { title: string }[];
@@ -46,15 +47,8 @@ export default function DashboardPage() {
   const [updatingLanguage, setUpdatingLanguage] = useState(false);
 
   useEffect(() => {
-    if (!userTyped?.userId && !userTyped?.email) return;
-    fetch(backendUrl("/api/user/dashboard-summary"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: userTyped?.userId,
-        email: userTyped?.email,
-      }),
-    })
+    if (!sessionToken) return;
+    learnerFetch("/api/user/dashboard-summary", { sessionToken }, { method: "POST" })
       .then((r) => (r.ok ? r.json() : Promise.resolve(null)))
       .then((d) => {
         if (!d) return;
@@ -65,12 +59,12 @@ export default function DashboardPage() {
           personalizationScore:
             typeof d.personalizationScore === "number"
               ? d.personalizationScore
-              : (userTyped?.personalizationScore ?? 40),
-          level: typeof d.level === "string" ? d.level : (userTyped?.level || "easy"),
+              : 40,
+          level: typeof d.level === "string" ? d.level : "easy",
         });
       })
       .catch(() => {});
-  }, [userTyped?.userId, userTyped?.email]);
+  }, [sessionToken]);
 
   if (loading) {
     return (

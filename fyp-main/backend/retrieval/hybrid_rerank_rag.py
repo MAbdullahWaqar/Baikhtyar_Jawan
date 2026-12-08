@@ -29,6 +29,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import chromadb
 from sentence_transformers import CrossEncoder, SentenceTransformer
+from language_layer import detect_query_script
 
 from indexing.build_llamaindex_kb import (
     CHROMA_V2_DIR,
@@ -118,24 +119,6 @@ def _sigmoid(x: float) -> float:
         return 1.0 / (1.0 + z)
     z = math.exp(x)
     return z / (1.0 + z)
-
-
-def detect_query_script(text: str) -> str:
-    sample = (text or "").strip()
-    if not sample:
-        return "en"
-    arabic = sum(1 for c in sample if 0x0600 <= ord(c) <= 0x06FF)
-    if arabic >= 4:
-        return "ur"
-    low = sample.lower()
-    roman_markers = (
-        "kya", "kaise", "kyun", "nahi", "hain", "hai", "karein", "karna",
-        "hota", "hoti", "agar", "wajah", "batao", "samjhao", "mujhe", "gari", "mein", "se",
-    )
-    hits = sum(1 for w in roman_markers if re.search(rf"\b{w}\b", low))
-    if hits >= 2:
-        return "roman_urdu"
-    return "en"
 
 
 def expand_multilingual_query(query: str) -> Tuple[str, str, str]:

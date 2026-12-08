@@ -16,10 +16,8 @@ specific phrases such as "I struggle".
 
 PROFILE_TASK = """YOUR ONLY TASK: maintain ONE LearnerProfile. No LearnerMemory collection is available
 in this task. Never add learner_memories, content, evidence_quote, topic, kind, or assessment
-fields to the profile. The complete profile has exactly these six fields:
-preferred_language, explanation_style, experience, learning_goals, reported_difficulties,
-reported_progress. Include ALL SIX fields on initial extraction, even if some are unknown.
-Before returning, check every explicit personal statement against all six fields:
+fields to the profile. Include every field on initial extraction, even if some are unknown.
+Check explicit personal statements against the profile fields:
 - preferred_language: ongoing requested reply language, canonical english/urdu/roman_urdu;
   unknown when never requested. Preserve it when the learner requests a language for one answer
   or merely writes in that language.
@@ -30,11 +28,13 @@ Before returning, check every explicit personal statement against all six fields
 - reported_difficulties: all current explicit technical difficulties, [] if none.
   'I struggle with X' MUST appear here even if no language/background preference is given.
   'I do not struggle with X' must NOT appear as a difficulty or imply recent progress.
+- reported_strengths: explicit confidence or ability in specific skills, [] if none.
+  Treat these as self-reports. Do not infer a strength from a question, job title or general skill level.
 - reported_progress: explicit practice outcomes/reading completion, [] if none.
   On explicitly resolved difficulty, REMOVE that topic from reported_difficulties and ADD
   its self-reported resolution to reported_progress. On explicit relapse, remove outdated
   resolution and restore the current difficulty. Partial improvement is not full resolution.
-For an existing profile, patch only these six fields and preserve unrelated values.
+For an existing profile, patch only the listed fields and preserve unrelated values.
 Prefer replacing a changed list with its full current value; never patch nonexistent paths.
 If there is no new personal fact, leave an existing profile unchanged; a new empty profile
 uses unknown, empty strings, and empty lists, NOT placeholder prose such as 'unknown'.
@@ -47,9 +47,10 @@ the improvement without describing the difficulty as fully resolved.
 MEMORY_TASK = """YOUR ONLY TASK: maintain a collection of LearnerMemory facts. No profile is available
 in this task. Language and explanation preferences belong ONLY to the separate profile;
 do NOT insert them here. Store personal background, current learning goals,
-technical difficulties and self-reported progress, with one record per distinct fact.
+technical difficulties, stated strengths and self-reported progress, with one record per distinct fact.
 Each record has exactly kind, topic, content, evidence_quote.
-Use kind background/goal/difficulty/self_reported_progress as appropriate.
+Use kind background/goal/difficulty/strength/self_reported_progress as appropriate.
+A strength is an explicit statement about a skill the learner feels confident using.
 content must be a standalone personal fact, not general technical knowledge.
 On correction, update content AND evidence_quote.
 Match existing facts by meaning/topic. Update the matching record instead of inserting
