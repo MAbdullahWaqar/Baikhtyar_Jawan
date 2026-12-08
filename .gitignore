@@ -2,6 +2,7 @@
 .local/
 .local-notes/
 .venv/
+.venv_linux/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -15,6 +16,13 @@ node_modules/
 *.gguf
 *.log
 dist/
+**/._*
+**/.DS_Store
+presentation/
+fyp-main/backend/models/
+fyp-main/backend/data/chroma_db/
+fyp-main/backend/data/chroma_v2/
+fyp-main/backend/data/llamaindex_store/
 
 # Checkout-only qualification material; not part of the shared system release
 /tests/

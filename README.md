@@ -56,4 +56,25 @@ cd fyp-main/backend
 ./start_local_gemma12b.sh
 ```
 
-See `docs/MEMORY_INTEGRATION.md` for LangMem learner memory architecture and CLI tools (`bj-memory`).
+See `docs/MEMORY_INTEGRATION.md` for LangMem learner memory architecture and CLI tools (`bj-memory`), and `fyp-main/RESOURCE-AGENT.md` / `fyp-main/backend/resource_agent/README.md` for Uswa's local-first Curriculum Catalogue + DDGS Resource Agent (`ddgs==9.16.1`).
+
+---
+
+## Automated Verification Suites
+
+```sh
+cd fyp-main/backend
+export PYTHONPATH=. HF_HOME=models/.hf_cache SENTENCE_TRANSFORMERS_HOME=models/.hf_cache
+
+# 1. Pedagogical Reasoning Agent + Hybrid RAG + Anti-Leakage + OOD Gate (14 tests)
+RAG_DEVICE=cpu .venv_linux/bin/python -m pytest -v tests/test_pedagogical_system.py
+
+# 2. Inference Queue + Language Layer + Concurrent Multi-Learner Flow (6 tests)
+.venv_linux/bin/python -m pytest -v tests/test_tutor_flow.py
+
+# 3. Resource Agent Local-First Catalogue + Web Providers + Ranking (70 tests)
+PYTHONPATH=.:resource_agent .venv_linux/bin/python -m pytest -v \
+  resource_agent/tests/test_resource_search.py \
+  resource_agent/tests/test_pipeline_stages.py \
+  resource_agent/tests/test_web_retrieval.py
+```

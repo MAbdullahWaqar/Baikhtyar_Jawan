@@ -252,6 +252,9 @@ def local_env() -> dict:
         {
             "UV_CACHE_DIR": str(LOCAL / "uv-cache"),
             "npm_config_cache": str(LOCAL / "npm-cache"),
+            "HF_HOME": str(BACKEND / "models" / ".hf_cache"),
+            "SENTENCE_TRANSFORMERS_HOME": str(BACKEND / "models" / ".hf_cache"),
+            "RAG_DEVICE": os.getenv("RAG_DEVICE", "cpu"),
             "LANGSMITH_TRACING": "false",
             "ANONYMIZED_TELEMETRY": "false",
             "PORT": "5000",
@@ -643,17 +646,18 @@ def start(args, env, server, npm, model):
         stack.wait_http("http://127.0.0.1:8080/health")
         memory = executable(LOCAL / "memory-venv", "bj-memory")
         run([memory, "init-db"], env=env)
-        # Seed a fresh local ONNX Chroma index; never rewrite an existing index.
-        run(
-            [
-                executable(LOCAL / "backend-venv", "python"),
-                "-c",
-                "import json; from pathlib import Path; from unified_rag import UnifiedRAG; r=UnifiedRAG(); "
-                "r.add_chunks(json.loads(Path('10_BTEC_Curriculum_Chunks.json').read_text())) if r.count()==0 else None",
-            ],
-            env=env,
-            cwd=BACKEND,
-        )
+        # Prefer upgraded LlamaIndex Hybrid KB (chroma_v2); only seed fallback MiniLM if absent.
+        if not (BACKEND / "data" / "chroma_v2").is_dir():
+            run(
+                [
+                    executable(LOCAL / "backend-venv", "python"),
+                    "-c",
+                    "import json; from pathlib import Path; from unified_rag import UnifiedRAG; r=UnifiedRAG(); "
+                    "r.add_chunks(json.loads(Path('10_BTEC_Curriculum_Chunks.json').read_text())) if r.count()==0 else None",
+                ],
+                env=env,
+                cwd=BACKEND,
+            )
         stack.spawn(
             "backend",
             [executable(LOCAL / "backend-venv", "python"), "app.py"],

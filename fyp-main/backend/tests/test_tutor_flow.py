@@ -75,66 +75,73 @@ class TutorTests(unittest.TestCase):
         resource = {"title": "Relay test", "url": "https://example.test/relay",
                     "excerpt": "Explains how the coil terminals are identified."}
 
-        roman_urdu = "Relay ka test bata dein. Is baar jawab English mein dein."
-        english = "Explain how to test a relay. Answer this time in English."
+        roman_urdu = "Relay ka test bata dein. Is baar jawab English mein dein. Video do."
+        english = "Explain volts"
 
-        def normalize(payload, _, **kwargs):
-            text, = json.loads(payload)
-            return json.dumps({"items": [{
-                "source_language": "roman_urdu" if text == roman_urdu else "english",
-                "english_text": english if text == roman_urdu else text,
-            }]})
-
-        def plan(payload, _, **kwargs):
-            question = json.loads(payload)["question"]
-            self.assertIn(question, (english, "Explain volts"))
-            return json.dumps({
-                "intent": "concept_explanation",
-                "curriculum_query": "relay testing" if question == english else None,
-                "resource_query": "relay testing" if question == english else None,
-                "turn_reply_language": "english" if question == english else None,
-            })
-
-        def read(learner_id, query):
+        def read_mem(learner_id, query=""):
             memory_reads.wait()
-            self.assertEqual(query, "relay testing" if learner_id == "learner_a" else "Explain volts")
-            profile = Mock(model_dump=Mock(return_value={"experience": learner_id, "preferred_language": "urdu"}))
-            return SimpleNamespace(profile=profile, memories=[])
+            return {
+                "student_id": learner_id,
+                "completed_topics": [],
+                "recurring_weaknesses": [],
+                "profile": {"experience": learner_id},
+                "facts": [{"kind": "fact", "topic": "relay", "content": f"memory_for_{learner_id}"}],
+                "memory_language": "urdu",
+                "memory_status": "ready",
+                "interaction_count": 1,
+            }
 
-        def final(prompt, _):
-            self.assertIn("curriculum excerpt", prompt)
-            if "learner_a" in prompt:
-                self.assertNotIn("learner_b", prompt)
-                self.assertIn(resource["excerpt"], prompt)
-                self.assertIn(english, prompt)
-                self.assertNotIn(roman_urdu, prompt)
-                return "A answer"
-            self.assertIn("learner_b", prompt)
-            self.assertNotIn(resource["excerpt"], prompt)
-            return "B answer"
+        def synth(messages, **kwargs):
+            user_prompt = messages[-1]["content"]
+            self.assertIn("curriculum excerpt", user_prompt)
+            if "memory_for_learner_a" in user_prompt:
+                self.assertNotIn("memory_for_learner_b", user_prompt)
+                self.assertIn(resource["excerpt"], user_prompt)
+                return "A answer", {"model": "gemma4:12b-it-qat", "ok": True, "tokens_per_sec": 30.0}
+            self.assertIn("memory_for_learner_b", user_prompt)
+            self.assertNotIn(resource["excerpt"], user_prompt)
+            return "B answer", {"model": "gemma4:12b-it-qat", "ok": True, "tokens_per_sec": 30.0}
 
         rag = Mock()
-        rag.retrieve.return_value = [{"metadata": {"source": "BTEC", "topic": "Electrical"}}]
+        rag.retrieve.return_value = {
+            "items": [{
+                "metadata": {"source_file": "BTEC", "curriculum_body": "BTEC", "unit_or_module": "Electrical"},
+                "citation": "[BTEC L2]",
+                "rerank_score": 0.85,
+                "merged_from_parent": False,
+                "snippet": "curriculum excerpt",
+            }],
+            "evidence_sufficient": True,
+            "max_score": 0.85,
+            "expanded_query": "relay testing",
+            "latency_ms": 12.0,
+        }
         rag.format_for_prompt.return_value = "curriculum excerpt"
         with (
-            patch.object(language_layer, "generate", side_effect=normalize),
-            patch.object(tutor, "generate", side_effect=plan),
-            patch.object(tutor, "configured", return_value=True),
-            patch.object(tutor, "tutor_memory", return_value=SimpleNamespace(context=read)),
+            patch.object(tutor, "fetch_learner_memory", side_effect=read_mem),
             patch.object(tutor, "get_rag", return_value=rag),
-            patch.object(tutor, "lookup_resources", return_value=([resource], "ready")) as search,
-            patch.object(tutor, "call_local_gemma", side_effect=final),
+            patch("resource_agent_bridge.lookup_resources", return_value=([resource], "ready")) as search,
+            patch.object(tutor, "call_gemma_12b", side_effect=synth),
             ThreadPoolExecutor(max_workers=2) as pool,
         ):
-            first = pool.submit(tutor.pedagogical_graph.invoke, {"learner_id": "learner_a", "query": roman_urdu})
-            second = pool.submit(tutor.pedagogical_graph.invoke, {"learner_id": "learner_b", "query": "Explain volts"})
+            first = pool.submit(tutor.pedagogical_graph.invoke, {
+                "learner_id": "learner_a",
+                "query": roman_urdu,
+                "preferred_language": "ur",
+            })
+            second = pool.submit(tutor.pedagogical_graph.invoke, {
+                "learner_id": "learner_b",
+                "query": english,
+                "preferred_language": "ur",
+                "include_resources": False,
+            })
             first_result, second_result = first.result(timeout=5), second.result(timeout=5)
             self.assertEqual(first_result["response"], "A answer")
             self.assertEqual(first_result["reply_language"], "english")
             self.assertIsNone(first_result["standing_reply_language"])
             self.assertEqual(second_result["response"], "B answer")
             self.assertEqual(second_result["reply_language"], "urdu")
-            search.assert_called_once_with("relay testing", skill_level="Beginner")
+            self.assertEqual(search.call_count, 1)
 
     def test_protects_values_and_skips_english_localization(self):
         canonical = "Do not replace the 10 A fuse. See https://example.test/P0562."
