@@ -215,6 +215,26 @@ def test_resource_ask_detection():
     assert user_asked_for_resources("Battery resting voltage kitna hota hai?") is False
 
 
+def test_plan_pedagogy_multilingual_english_query_is_string():
+    from pedagogical_langgraph import node_plan_pedagogy
+
+    ru = node_plan_pedagogy({
+        "query": "Alternator battery charge kyun nahi karta jab engine chal raha ho?",
+        "requested_mode": "diagnostic_guidance",
+        "preferred_language": "roman_urdu",
+    })
+    assert isinstance(ru["english_query"], str) and ru["english_query"].strip()
+    assert ru["intent"] == "guided_diagnosis"
+    assert ru["source_language"] == "roman_urdu"
+
+    ur = node_plan_pedagogy({
+        "query": "آلٹرنیٹر بیٹری کو کیسے چارج کرتا ہے؟",
+        "preferred_language": "urdu",
+    })
+    assert isinstance(ur["english_query"], str) and ur["english_query"].strip()
+    assert ur["source_language"] == "urdu"
+
+
 # =====================================================================
 # 4. HYBRID RETRIEVAL + AUTO-MERGING + BGE-M3 RERANKER + OOD GATE
 # =====================================================================

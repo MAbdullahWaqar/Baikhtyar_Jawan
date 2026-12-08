@@ -103,10 +103,12 @@ def create_app(
             return payload
         adapted = dict(payload)
         adapted["model"] = rewrite_model
-        # Ollama ignores llama.cpp's chat_template_kwargs; map enable_thinking=False -> think=False
+        # Ollama's OpenAI /v1/chat/completions ignores llama.cpp's chat_template_kwargs
+        # and ignores "think": false — it disables Gemma 4 reasoning via reasoning_effort="none".
         ctk = adapted.pop("chat_template_kwargs", None)
-        if isinstance(ctk, dict) and ctk.get("enable_thinking") is False:
-            adapted["think"] = False
+        think_flag = adapted.pop("think", None)
+        if (isinstance(ctk, dict) and ctk.get("enable_thinking") is False) or think_flag is False:
+            adapted["reasoning_effort"] = "none"
         return adapted
 
     def proxy(path, *, payload=None, timeout=10):

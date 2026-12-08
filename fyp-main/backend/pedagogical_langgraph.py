@@ -198,6 +198,8 @@ def node_plan_pedagogy(state: TutoringState) -> Dict[str, Any]:
 
     if state.get("is_follow_up") or req_mode == "follow_up":
         intent = "follow_up"
+    elif req_mode == "diagnostic_guidance":
+        intent = "guided_diagnosis"
     elif req_mode in ("interactive_lesson", "guided_diagnosis", "concept_explanation", "study_plan"):
         intent = req_mode
     elif _PLAN_PATTERNS.search(combined):
@@ -228,7 +230,10 @@ def node_plan_pedagogy(state: TutoringState) -> Dict[str, Any]:
     raw_q = query or topic
     english_q = (state.get("english_query") or "").strip()
     if not english_q:
-        english_q = expand_multilingual_query(raw_q) if source_lang != "english" else raw_q
+        if source_lang != "english":
+            _, english_q, _ = expand_multilingual_query(raw_q)
+        else:
+            english_q = raw_q
 
     tax = map_to_taxonomy(topic or query, combined)
     print(

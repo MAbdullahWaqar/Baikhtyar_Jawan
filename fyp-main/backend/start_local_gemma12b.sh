@@ -31,6 +31,8 @@ export LLAMA_CPP_CONTEXT_TOKENS="$LLM_NUM_CTX"
 export BJ_MEMORY_LLAMA_URL="$LLAMA_CPP_BASE_URL"
 export BJ_MEMORY_LLAMA_MODEL="$LLAMA_CPP_MODEL"
 export BJ_MEMORY_CONTEXT_TOKENS="$LLM_NUM_CTX"
+export BJ_MEMORY_MAX_OUTPUT_TOKENS="${BJ_MEMORY_MAX_OUTPUT_TOKENS:-1024}"
+export BJ_MEMORY_HISTORY_CHAR_BUDGET="${BJ_MEMORY_HISTORY_CHAR_BUDGET:-4000}"
 export BJ_MEMORY_EMBEDDING_CACHE="$BACKEND_DIR/models/.fastembed_cache"
 
 mkdir -p "$BACKEND_DIR/models" "$BJ_MEMORY_EMBEDDING_CACHE"
@@ -87,7 +89,7 @@ if ! curl -sf "http://127.0.0.1:8080/health" >/dev/null 2>&1; then
 fi
 
 # 4. LangMem Memory Background Worker (when Postgres + embedding cache are ready)
-if [ -n "${BJ_MEMORY_DATABASE_URL:-}" ] && [ -x "$BJ_MEMORY" ] && [ -f "$BJ_MEMORY_EMBEDDING_CACHE/model.onnx" ]; then
+if [ -n "${BJ_MEMORY_DATABASE_URL:-}" ] && [ -x "$BJ_MEMORY" ] && find "$BJ_MEMORY_EMBEDDING_CACHE" -maxdepth 3 -name "*.onnx" -print -quit 2>/dev/null | grep -q .; then
   if ! pgrep -f "bj-memory worker" >/dev/null 2>&1; then
     echo "[Start 4/5] Launching LangMem Learner Memory worker..."
     nohup "$BJ_MEMORY" worker > "$BACKEND_DIR/models/memory_worker.log" 2>&1 &
