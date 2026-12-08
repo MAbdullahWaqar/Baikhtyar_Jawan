@@ -1,6 +1,7 @@
 import os
 import json
 import random
+import sys
 import traceback
 from pathlib import Path
 from typing import Tuple, Any
@@ -18,6 +19,9 @@ import re
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _BACKEND_DIR.parent
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
+
 load_dotenv(_BACKEND_DIR / ".env")
 gemini_api_key = os.getenv("GEMINI_API_KEY")
 if not gemini_api_key:
@@ -57,28 +61,31 @@ print(f"[CORS] Allowed origins ({len(cors_origins)}): {cors_origins}")
 MONGO_URI = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
 MONGO_DB = os.getenv("MONGODB_DB", "teachus_fyp")
 
-mongo_client = MongoClient(MONGO_URI)
+mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2500)
 db = mongo_client[MONGO_DB]
 users: Collection = db["users"]
 quiz_submissions: Collection = db["quiz_submissions"]
 personalized_content: Collection = db["personalized_content"]
 user_subtopics: Collection = db["user_subtopics"]
+sparky_sessions: Collection = db["sparky_sessions"]
 
 # Single source of truth for per-user subtopic learning artifacts
-user_subtopics.create_index(
-  [("userId", ASCENDING), ("course", ASCENDING), ("subtopic", ASCENDING)],
-  unique=True,
-  name="uniq_user_course_subtopic",
-)
-user_subtopics.create_index([("userId", ASCENDING), ("course", ASCENDING)], name="idx_user_course")
-user_subtopics.create_index([("userId", ASCENDING), ("studied", ASCENDING)], name="idx_user_studied")
-
-sparky_sessions: Collection = db["sparky_sessions"]
-sparky_sessions.create_index(
-  [("userId", ASCENDING), ("dateKey", ASCENDING)],
-  unique=True,
-  name="uniq_sparky_user_day",
-)
+# Non-fatal when MongoDB is offline so standalone pedagogical endpoints still boot cleanly.
+try:
+  user_subtopics.create_index(
+    [("userId", ASCENDING), ("course", ASCENDING), ("subtopic", ASCENDING)],
+    unique=True,
+    name="uniq_user_course_subtopic",
+  )
+  user_subtopics.create_index([("userId", ASCENDING), ("course", ASCENDING)], name="idx_user_course")
+  user_subtopics.create_index([("userId", ASCENDING), ("studied", ASCENDING)], name="idx_user_studied")
+  sparky_sessions.create_index(
+    [("userId", ASCENDING), ("dateKey", ASCENDING)],
+    unique=True,
+    name="uniq_sparky_user_day",
+  )
+except Exception as _mongo_err:
+  print(f"[MongoDB] Offline at startup ({_mongo_err}); standalone pedagogical endpoints remain available.")
 
 LEVEL_QUIZ_MIX_ASSESS = {
   "easy": {"Easy": 4, "Intermediate": 1},
@@ -1266,99 +1273,38 @@ def personalize_content():
   if GEMINI_AVAILABLE:
     from gemini_service import personalize_content as gemini_personalize
   try:
-    # RAG: query enhancement + hybrid retrieve + rerank
-    enhanced_query = subtopic_name
-    rag_chunks = []
-    rag_context = ""
-    try:
-      from rag_pipeline import enhance_query, retrieve_context, recommend_resources_from_content
-      enhanced_query = enhance_query(subtopic_name, previous_quiz_feedback, last_topic_recap)
-      rag_chunks = retrieve_context(enhanced_query)
-      rag_context = "\n\n".join(
-        [f"[{i+1}] topic={c.get('topic','')}, url={c.get('url','')}\n{c.get('text','')}" for i, c in enumerate(rag_chunks)]
-      )
-    except Exception as rag_err:
-      print(f"[RAG] Retrieval disabled/fallback due to error: {rag_err}")
-
-    print(f"[Personalize] MISS -> generating for topic='{subtopic_name}', level='{user_level}'")
-    augmented_base = base_content
-    if rag_context:
-      augmented_base = (
-        base_content
-        + "\n\n--- RETRIEVED SUPPLEMENTARY CONTEXT (RAG — enrichment only; must NOT contradict or replace the base lesson above) ---\n"
-        + "Use it to add examples, clarify weak areas, and deepen explanations while staying grounded in the base content.\n\n"
-        + rag_context
-      )
-    if wanted_lang == "ur" and rag_context:
-      augmented_base += (
-        "\n\nThe retrieved context may be in English; extract facts and write the **full** personalized lesson in Urdu (Arabic script) for the learner."
-      )
-
+    # Unified Local Pedagogical Engine: LlamaIndex Hybrid + BGE-M3 Reranker + Gemma 4 12B ONLY
     content = ""
-    # 1. Primary Engine: LangGraph Pedagogical Reasoning Agent (Gemma 4B + Unified RAG)
-    try:
-      wf = get_pedagogical_workflow()
-      mapped_level = "Beginner" if user_level in ["easy", "beginner"] else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")
-      state_input = {
-        "student_id": resolved_user_id,
-        "topic": subtopic_name,
-        "query": "",
-        "skill_level": mapped_level,
-        "strengths": user.get("strengths", ["General electrical principles"]),
-        "weaknesses": [previous_quiz_feedback] if previous_quiz_feedback else ["Multimeter usage"],
-        "preferred_language": wanted_lang
-      }
-      print(f"[Personalize] Running LangGraph Pedagogical Agent for '{subtopic_name}' ({mapped_level}, {wanted_lang})...")
-      graph_res = wf["graph"].invoke(state_input)
-      if graph_res.get("lesson_plan"):
-        content = graph_res["lesson_plan"]
-        print(f"[Personalize] Generated via LangGraph ({len(content)} chars)")
-    except Exception as lg_err:
-      print(f"[Personalize] LangGraph execution fallback: {lg_err}")
-
-    # 2. Secondary Engine: Gemini Cloud if LangGraph produced empty content
-    if not content and GEMINI_AVAILABLE and gemini_personalize is not None:
-      with ThreadPoolExecutor(max_workers=1) as executor:
-        future = executor.submit(
-          gemini_personalize,
-          topic_name=subtopic_name,
-          base_content=augmented_base,
-          quiz_qas=quiz_qas,
-          user_level=user_level,
-          previous_quiz_feedback=previous_quiz_feedback or None,
-          last_topic_recap=last_topic_recap or None,
-          output_language=wanted_lang,
-        )
-        try:
-          content = future.result(timeout=60)
-        except FuturesTimeoutError:
-          content = ""
-          print("[Personalize] Gemini timed out after 60s; switching to fallback personalization.")
-
-    # 3. Tertiary Fallback: Local Base Content
-    if not isinstance(content, str) or not content.strip() or content.strip() == augmented_base.strip():
-      content = _local_personalize_content(
-        topic_name=subtopic_name,
-        base_content=base_content,
-        user_level=user_level,
-        previous_quiz_feedback=previous_quiz_feedback,
-        last_topic_recap=last_topic_recap,
-        output_language=wanted_lang,
-      )
-    rag_resources = _resources_from_rag_chunks(rag_chunks, top_k=5)
-    recommended_resources = []
-    try:
-      from rag_pipeline import recommend_resources_from_content
-      recommended_resources = recommend_resources_from_content(content, top_k=5)
-    except Exception as rec_err:
-      print(f"[RAG] Recommendation fallback due to error: {rec_err}")
-    recommended_resources = _merge_resources(
-      recommended_resources,
-      rag_resources,
-      _resources_from_text_urls(content, top_k=5),
-      _resources_from_text_urls(base_content, top_k=5),
-      top_k=5,
+    recommended_resources: list[dict] = []
+    wf = get_pedagogical_workflow()
+    mapped_level = (
+      "Beginner"
+      if user_level in ["easy", "beginner"]
+      else ("Intermediate" if user_level in ["medium", "intermediate"] else "Advanced")
     )
+    track_map = {"Course 1": "tevta_3m", "Course 2": "tevta_6m", "Course 3": "tevta_1yr"}
+    state_input = {
+      "student_id": resolved_user_id,
+      "topic": subtopic_name,
+      "query": "",
+      "requested_mode": "interactive_lesson",
+      "course_track": track_map.get(course, "auto"),
+      "skill_level": mapped_level,
+      "strengths": user.get("strengths", ["General electrical principles"]),
+      "weaknesses": [previous_quiz_feedback[:300]] if previous_quiz_feedback else ["Multimeter usage"],
+      "preferred_language": wanted_lang,
+      "include_resources": True,
+    }
+    print(
+      f"[Personalize] Running LangGraph Pedagogical Agent ({wf['model_name']}) for "
+      f"'{subtopic_name}' ({mapped_level}, {wanted_lang}, track={state_input['course_track']})..."
+    )
+    graph_res = wf["graph"].invoke(state_input)
+    content = (graph_res.get("response") or graph_res.get("lesson_plan") or "").strip()
+    recommended_resources = graph_res.get("recommended_resources") or []
+    if not content:
+      return jsonify({"error": "Local Gemma 4 12B returned an empty lesson response."}), 502
+
     content_with_resources = _append_reference_resource_section(content, recommended_resources, wanted_lang)
 
     print(f"[Personalize] MISS -> generated {len(content_with_resources)} chars, storing in user_subtopics")
@@ -1545,53 +1491,40 @@ def sparky_chat():
       history_lines.append(f"{role}: {content}")
   history_text = "\n".join(history_lines[-24:])
 
-  retrieved_block = ""
-  try:
-    from rag_pipeline import retrieve_context
-
-    chunks = retrieve_context(message)
-    if chunks:
-      parts = []
-      for i, c in enumerate(chunks, 1):
-        if not isinstance(c, dict):
-          continue
-        parts.append(
-          f"[{i}] topic={c.get('topic', '')} url={c.get('url', '')}\n{c.get('text', '')}"
-        )
-      retrieved_block = "\n\n".join(parts)
-  except Exception as rag_err:
-    print(f"[Sparky] RAG skipped: {rag_err}")
-
+  # Unified Local Sparky Chat: powered by LangGraph + LlamaIndex Hybrid + BGE-M3 Reranker + Gemma 4 12B ONLY
   reply_body = ""
   used_fallback = False
-  if not GEMINI_AVAILABLE:
+  try:
+    wf = get_pedagogical_workflow()
+    user_course = (user.get("course") or user.get("courseEnrolled") or "").strip()
+    track_map = {"Course 1": "tevta_3m", "Course 2": "tevta_6m", "Course 3": "tevta_1yr"}
+    raw_lvl = _normalize_level(user.get("level"))
+    mapped_lvl = "Beginner" if raw_lvl == "easy" else ("Advanced" if raw_lvl == "advanced" else "Intermediate")
+    res = wf["graph"].invoke({
+      "student_id": resolved,
+      "query": message,
+      "topic": user.get("currentTopic") or "",
+      "course_track": track_map.get(user_course, "auto"),
+      "skill_level": mapped_lvl,
+      "strengths": user.get("strengths", ["General automotive interest"]),
+      "weaknesses": [user.get("lastTopicJudgeSummary")] if user.get("lastTopicJudgeSummary") else ["Multimeter usage"],
+      "preferred_language": _wanted_content_language(user),
+      "is_follow_up": bool(prior_msgs),
+      "prior_context": history_text[-2500:],
+      "include_resources": False,
+    })
+    reply_body = (res.get("response") or "").strip()
+    if not reply_body:
+      reply_body = "Local Gemma 4 12B did not return a response. Please try rephrasing your question."
+      used_fallback = True
+  except Exception as e:
+    print(f"[Sparky] Local Gemma 4 12B error: {e}")
+    traceback.print_exc()
     reply_body = (
-      "⚠️ **Assistant unavailable**\n\nThe AI tutor can't run right now (missing Gemini API configuration). "
-      "Please configure `GEMINI_API_KEY` on the server, or continue learning from course materials."
+      "**Local Gemma 4 12B Tutor is currently unreachable.** "
+      "Please ensure Ollama is running with `gemma4:12b-it-qat` and try again."
     )
     used_fallback = True
-  else:
-    try:
-      from gemini_service import sparky_reply
-
-      with ThreadPoolExecutor(max_workers=1) as executor:
-        fut = executor.submit(sparky_reply, history_text, retrieved_block, message)
-        try:
-          reply_body = fut.result(timeout=90)
-        except FuturesTimeoutError:
-          reply_body = (
-            "**That took a bit long.** I couldn't finish in time—please try sending a shorter question, or try again in a moment."
-          )
-          used_fallback = True
-    except Exception as e:
-      _mark_gemini_unavailable(e)
-      print(f"[Sparky] ERROR: {e}")
-      traceback.print_exc()
-      reply_body = (
-        "**I'm having trouble reaching the AI service right now.** "
-        "Please try again shortly. If you were asking about safety-critical work, consult a qualified technician."
-      )
-      used_fallback = True
 
   now = datetime.utcnow()
   now_iso = now.isoformat() + "Z"
@@ -1800,10 +1733,12 @@ def migrate_user_subtopics():
 
 
 # =====================================================================
-# MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH ORCHESTRATED)
+# MODULE 2: PEDAGOGICAL REASONING AGENT (LANGGRAPH + LLAMAINDEX + GEMMA 4 12B)
 # Lead: Muhammad Abdullah Waqar
 # =====================================================================
 _langgraph_instance = None
+_bloom_qa_cache = None
+
 
 def get_pedagogical_workflow():
     global _langgraph_instance
@@ -1813,91 +1748,194 @@ def get_pedagogical_workflow():
             "graph": build_pedagogical_graph(),
             "rag": get_rag(),
             "model_name": MODEL_NAME,
-            "ollama_url": OLLAMA_BASE_URL
+            "ollama_url": OLLAMA_BASE_URL,
         }
     return _langgraph_instance
+
+
+def _load_held_out_bloom_qas() -> list[dict]:
+    """Load strictly held-out 07_Senior_Bloom_QA.json for live micro-quizzes (never indexed in RAG)."""
+    global _bloom_qa_cache
+    if _bloom_qa_cache is not None:
+        return _bloom_qa_cache
+    fyp_root = Path(os.getenv("FYP_ROOT", str(_BACKEND_DIR.parents[3])))
+    p = fyp_root / "Datasets" / "Cleaned_Dataset_FYP" / "07_Senior_Bloom_QA.json"
+    if p.is_file():
+        try:
+            with p.open("r", encoding="utf-8") as f:
+                _bloom_qa_cache = json.load(f)
+        except Exception as exc:
+            print(f"[QuickQuiz] Failed loading {p}: {exc}")
+            _bloom_qa_cache = []
+    else:
+        _bloom_qa_cache = []
+    return _bloom_qa_cache
+
 
 @app.route("/api/pedagogical/status", methods=["GET"])
 def pedagogical_status():
     try:
+        from llm_client import verify_gemma_12b_available
         wf = get_pedagogical_workflow()
-        count = wf["rag"].count()
+        rag = wf["rag"]
+        llm_info = verify_gemma_12b_available(wf["model_name"], wf["ollama_url"])
         return jsonify({
-            "status": "online",
-            "orchestrator": "LangGraph StateGraph (7-stage pipeline)",
+            "status": "online" if llm_info.get("installed") else "model_missing",
+            "orchestrator": "LangGraph Conditional StateGraph + LlamaIndex Parent-Child + BGE-M3 Reranker",
             "model": wf["model_name"],
+            "ollama_online": llm_info.get("ollama_online", False),
+            "model_installed": llm_info.get("installed", False),
             "ollama_url": wf["ollama_url"],
-            "rag_document_count": count,
-            "rag_collection": "auto_electrician_kb"
+            "rag_document_count": rag.count(),
+            "rag_parent_count": rag.parent_count(),
+            "rag_collection": rag.collection_name,
+            "embed_model": rag.embed_model_name,
+            "rerank_model": rag.rerank_model_name,
+            "purely_dynamic": True,
         }), 200
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 
+
 @app.route("/api/pedagogical/lesson-plan", methods=["POST"])
 def pedagogical_lesson_plan():
-    data = request.get_json() or {}
-    topic = data.get("topic")
+    """Generate a purely dynamic, curriculum-grounded interactive lesson or study plan."""
+    data = request.get_json(silent=True) or {}
+    topic = (data.get("topic") or "").strip()
     if not topic:
         return jsonify({"error": "topic is required"}), 400
     profile = data.get("student_profile") or {}
-    
+    requested_mode = (data.get("mode") or "interactive_lesson").strip().lower()
+    course_track = (data.get("course_track") or profile.get("courseTrack") or "auto").strip().lower()
+
     state_input = {
         "student_id": profile.get("studentId", "stu_guest"),
         "topic": topic,
-        "query": "",
-        "skill_level": profile.get("skillLevel", "Beginner"),
-        "strengths": profile.get("strengths", []),
-        "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
+        "query": (data.get("query") or "").strip(),
+        "requested_mode": requested_mode,
+        "course_track": course_track,
+        "skill_level": profile.get("skillLevel") or data.get("skill_level") or "Beginner",
+        "strengths": profile.get("strengths") or data.get("strengths") or [],
+        "weaknesses": profile.get("weaknesses") or data.get("weaknesses") or [],
+        "preferred_language": profile.get("preferredLanguage") or data.get("preferred_language") or "roman_urdu",
+        "is_follow_up": False,
+        "prior_context": "",
+        "include_resources": bool(data.get("include_resources", True)),
     }
     try:
         wf = get_pedagogical_workflow()
         result = wf["graph"].invoke(state_input)
+        text = result.get("response") or result.get("lesson_plan") or ""
         return jsonify({
             "topic": topic,
             "skill_level": result.get("skill_level"),
             "language": result.get("preferred_language"),
+            "course_track": result.get("course_track"),
             "intent": result.get("intent"),
-            "lesson_plan": result.get("lesson_plan"),
+            "topic_type": result.get("topic_type"),
+            "taxonomy_subtopic": result.get("taxonomy_subtopic"),
+            "evidence_sufficient": result.get("evidence_sufficient", True),
+            "refused": not bool(result.get("evidence_sufficient", True)),
+            "max_rerank_score": result.get("max_rerank_score", 0.0),
+            "response": text,
+            "lesson_plan": text,
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
-            "status": result.get("status")
+            "telemetry": result.get("telemetry", {}),
+            "status": result.get("status"),
         }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route("/api/pedagogical/explain", methods=["POST"])
 def pedagogical_explain():
-    data = request.get_json() or {}
-    query = data.get("query")
+    """Dynamic explanation, guided workshop diagnosis, study plan, or follow-up Q&A."""
+    data = request.get_json(silent=True) or {}
+    query = (data.get("query") or "").strip()
     if not query:
         return jsonify({"error": "query is required"}), 400
     profile = data.get("student_profile") or {}
-    
+    course_track = (data.get("course_track") or profile.get("courseTrack") or "auto").strip().lower()
+
     state_input = {
         "student_id": profile.get("studentId", "stu_guest"),
         "query": query,
-        "topic": "",
-        "skill_level": profile.get("skillLevel", "Beginner"),
-        "strengths": profile.get("strengths", []),
-        "weaknesses": profile.get("weaknesses", []),
-        "preferred_language": profile.get("preferredLanguage", "roman_urdu")
+        "topic": (data.get("topic") or "").strip(),
+        "requested_mode": (data.get("mode") or "").strip().lower(),
+        "course_track": course_track,
+        "skill_level": profile.get("skillLevel") or data.get("skill_level") or "Beginner",
+        "strengths": profile.get("strengths") or data.get("strengths") or [],
+        "weaknesses": profile.get("weaknesses") or data.get("weaknesses") or [],
+        "preferred_language": profile.get("preferredLanguage") or data.get("preferred_language") or "roman_urdu",
+        "is_follow_up": bool(data.get("is_follow_up")),
+        "prior_context": (data.get("prior_context") or "")[:3000],
+        "include_resources": bool(data.get("include_resources", not bool(data.get("is_follow_up")))),
     }
     try:
         wf = get_pedagogical_workflow()
         result = wf["graph"].invoke(state_input)
+        response_text = result.get("response") or result.get("lesson_plan") or ""
         return jsonify({
             "query": query,
             "skill_level": result.get("skill_level"),
             "language": result.get("preferred_language"),
+            "course_track": result.get("course_track"),
             "intent": result.get("intent"),
-            "response": result.get("response"),
+            "topic_type": result.get("topic_type"),
+            "taxonomy_subtopic": result.get("taxonomy_subtopic"),
+            "evidence_sufficient": result.get("evidence_sufficient", True),
+            "refused": not bool(result.get("evidence_sufficient", True)),
+            "max_rerank_score": result.get("max_rerank_score", 0.0),
+            "response": response_text,
             "retrieved_sources": result.get("retrieved_sources", []),
             "recommended_resources": result.get("recommended_resources", []),
-            "status": result.get("status")
+            "telemetry": result.get("telemetry", {}),
+            "status": result.get("status"),
         }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/pedagogical/quick-quiz", methods=["POST"])
+def pedagogical_quick_quiz():
+    """Return 3 Bloom-graded self-check questions from the held-out 07_Senior_Bloom_QA bank."""
+    data = request.get_json(silent=True) or {}
+    topic = (data.get("topic") or "").strip().lower()
+    skill = (data.get("skill_level") or "Beginner").strip().lower()
+    diff_target = "easy" if skill in ("beginner", "easy") else ("hard" if skill in ("advanced", "hard") else "intermediate")
+
+    pool = _load_held_out_bloom_qas()
+    if not pool:
+        return jsonify({"questions": []}), 200
+
+    keywords = [w for w in re.findall(r"[a-z0-9]{3,}", topic) if w not in {"the", "and", "for", "with", "how", "car", "vehicle"}]
+    scored = []
+    for item in pool:
+        if (item.get("difficulty") or "").lower() != diff_target:
+            continue
+        hay = f"{item.get('topic','')} {item.get('question','')}".lower()
+        hits = sum(1 for k in keywords if k in hay)
+        if hits > 0:
+            scored.append((hits, item))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    top_pool = [it for _, it in scored[:25]]
+    random.shuffle(top_pool)
+    picked = top_pool[:3]
+    return jsonify({
+        "topic": topic,
+        "difficulty": diff_target,
+        "questions": [
+            {
+                "question": q.get("question", ""),
+                "answer": q.get("answer", ""),
+                "difficulty": q.get("difficulty", diff_target),
+                "knowledge_dimension": q.get("knowledge_dimension") or "Conceptual",
+                "topic": q.get("topic", ""),
+            }
+            for q in picked
+        ],
+    }), 200
 
 
 if __name__ == "__main__":

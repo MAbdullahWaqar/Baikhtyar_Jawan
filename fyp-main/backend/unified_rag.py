@@ -98,8 +98,12 @@ class UnifiedRAG:
 
         return retrieved
 
-    def format_for_prompt(self, retrieved_items: List[Dict[str, Any]]) -> str:
-        """Format retrieved items into a strict grounding prompt block."""
+    def format_for_prompt(self, retrieved_items: List[Dict[str, Any]], max_chars: int = 700) -> str:
+        """Format retrieved items into a strict grounding prompt block.
+
+        Each passage is capped so the 4096-token context window still has
+        room for a full 9-section lesson (BTEC chunks can be thousands of words).
+        """
         if not retrieved_items:
             return "NO RETRIEVED CONTEXT AVAILABLE."
 
@@ -107,7 +111,10 @@ class UnifiedRAG:
         for i, it in enumerate(retrieved_items, 1):
             source = it["metadata"].get("source", "Technical Source")
             topic = it["metadata"].get("topic", "Automotive Electrical")
-            blocks.append(f"[SOURCE {i}: {source} | Topic: {topic}]\n{it['text'].strip()}")
+            text = (it.get("text") or "").strip()
+            if len(text) > max_chars:
+                text = text[:max_chars].rsplit(" ", 1)[0] + " ..."
+            blocks.append(f"[SOURCE {i}: {source} | Topic: {topic}]\n{text}")
 
         return "\n\n---\n\n".join(blocks)
 

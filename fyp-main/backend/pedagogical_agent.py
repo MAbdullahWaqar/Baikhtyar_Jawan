@@ -1,265 +1,225 @@
-import os
-import json
-import requests
-from typing import List, Dict, Any, Optional, Literal
-from unified_rag import UnifiedRAG
+"""Pedagogical Reasoning Agent — Dynamic Gemma 4 12B + LlamaIndex Hybrid RAG + BGE-M3 Reranker.
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "gemma3:4b")
-
-# =====================================================================
-# SYSTEM PROMPTS FOR PEDAGOGICAL AGENT
-# =====================================================================
-
-BASE_PEDAGOGICAL_SYSTEM_PROMPT = """You are an expert Auto Electrician Master Instructor and Pedagogical Reasoning Agent.
-Your role is to teach vocational trainees automotive electrical systems, practical workshop diagnosis, and repair.
-
-CRITICAL LANGUAGE INSTRUCTION FOR ROMAN URDU:
-- You must write EXCLUSIVELY in the standard English Latin alphabet (A-Z characters).
-- ABSOLUTELY FORBIDDEN: Do NOT use Devanagari script (NO हिंदी/देवनागरी letters).
-- ABSOLUTELY FORBIDDEN: Do NOT use Arabic script (NO اردو letters).
-- Write in natural Pakistani Roman Urdu (Latin script Urdu) with English technical terms preserved.
-- Example:
-  "Aaj hum car battery ka resting voltage test karna seekhenge. Sab se pehle hood open karein aur battery locate karein. Multimeter ko 20V DC scale par set karein. Red probe ko positive (+) terminal par aur black probe ko negative (-) terminal par lagayein. Agar reading 12.6V hai, toh battery fully charged hai."
-
-PEDAGOGICAL RULES:
-1. STRICT TECHNICAL GROUNDING:
-   - Base all instructions, voltage numbers, and diagnostics ONLY on the provided RETRIEVED CURRICULUM CONTEXT.
-   - If context is missing, say: "Yeh technical detail curriculum context mein mojood nahi hai."
-2. ADAPT TO STUDENT LEVEL:
-   - Beginner: Simple analogies, basic safety, step-by-step tool guidance.
-   - Intermediate: Component testing, multimeter measurement tables, circuit tracing.
-   - Advanced: DTC codes, oscilloscope waveforms, ECU diagnosis, root-cause failure trees.
+All generation strictly uses local Gemma 4 12B (`gemma4:12b-it-qat` via Ollama).
+No hardcoded 9-section lesson template; all responses are dynamically shaped to
+the learner's intent, skill level, topic type, and reranked curriculum evidence.
 """
 
-LESSON_PLAN_PROMPT_TEMPLATE = """Generate a comprehensive 9-Section Structured Lesson Plan on the topic: "{topic}".
+from __future__ import annotations
 
-STUDENT PROFILE (from Module 1):
-- Skill Level: {skill_level}
-- Strengths: {strengths}
-- Weaknesses: {weaknesses}
-- Language: {language}
+import re
+import time
+from typing import Any, Dict, List, Optional
 
-RETRIEVED CURRICULUM CONTEXT:
-{context}
+from indexing.taxonomy_mapper import map_to_taxonomy
+from llm_client import GEMMA_12B_MODEL, OLLAMA_BASE_URL, call_gemma_12b
+from prompts.pedagogical_prompts import (
+    build_dynamic_user_prompt,
+    build_refusal_message,
+    build_system_prompt,
+)
+from retrieval.hybrid_rerank_rag import HybridRerankRAG
 
-MANDATORY 9-SECTION STRUCTURE:
-Output the lesson plan using EXACTLY these 9 markdown headings:
-# 1. Lesson Title
-## 2. Learning Objectives (Use Bloom's Taxonomy verbs matching {skill_level})
-## 3. Prerequisites
-## 4. Lesson Content (Detailed technical concepts grounded in context)
-## 5. Practical Workshop Steps (Step-by-step hands-on diagnostic/repair procedure)
-## 6. Key Terms (List with English term and definition/explanation)
-## 7. Quick Check Questions (3 self-test diagnostic/conceptual questions)
-## 8. Summary
-## 9. Suggested Next Topics
+MODEL_NAME = GEMMA_12B_MODEL
 
-Ensure the output is written in {language_instruction}.
-"""
+_RESOURCE_ASK_PHRASES = (
+    "curriculum reference",
+    "video do",
+    "article chahiye",
+    "resources do",
+    "links do",
+    "dhoond",
+    "doondho",
+)
+_RESOURCE_ASK_WORDS = re.compile(
+    r"\b(resources?|videos?|youtube|articles?|links?|materials?|references?|pdf)\b",
+    re.IGNORECASE,
+)
 
-EXPLANATION_PROMPT_TEMPLATE = """The student asks: "{query}"
 
-STUDENT PROFILE:
-- Skill Level: {skill_level}
-- Weaknesses to address: {weaknesses}
-- Language: {language}
+def user_asked_for_resources(text: str) -> bool:
+    """True when the student explicitly asks for videos, articles, or links."""
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    if any(phrase in low for phrase in _RESOURCE_ASK_PHRASES):
+        return True
+    return bool(_RESOURCE_ASK_WORDS.search(t))
 
-RETRIEVED CURRICULUM CONTEXT:
-{context}
-
-Provide a clear, pedagogical response grounded in the retrieved context. 
-If diagnosing a fault, structure your guidance as:
-1. Understanding the Symptom
-2. Safety & Required Tools
-3. Step-by-Step Workshop Checks
-4. Common Mistakes to Avoid
-
-Written in {language_instruction}.
-"""
 
 # =====================================================================
-# TEAMMATE HOOKS (Ready for Uswa and Rashid)
+# TEAMMATE HOOKS (Uswa Khan — Resource Agent & Rashid — Memory Agent)
 # =====================================================================
 
-def query_resource_agent(topic: str, language: str = "en") -> List[Dict[str, str]]:
-    """
-    HOOK FOR USWA (Resource Recommendation Agent):
-    Will query external YouTube and Web search with MMR diversity ranking.
-    Currently returns structured placeholder resources.
-    """
-    # Placeholder contract ready for Uswa's agent
+def query_resource_agent(
+    topic: str,
+    language: str = "en",
+    skill_level: str = "Beginner",
+) -> List[Dict[str, str]]:
+    """HOOK FOR USWA (Resource Recommendation Agent)."""
+    try:
+        from resource_agent_bridge import fetch_resources
+
+        resources = fetch_resources(topic, skill_level=skill_level)
+        if resources:
+            return resources
+    except Exception as exc:
+        print(f"[ResourceAgent] Fallback due to: {exc}", flush=True)
+
+    clean_topic = (
+        topic.replace("automotive vehicle workshop", "")
+        .replace("how to diagnose", "")
+        .strip()
+        or "Automotive Electrical"
+    )
     return [
         {
             "type": "Video",
-            "title": f"Complete Workshop Guide to {topic}",
+            "title": f"Workshop Practical Guide: {clean_topic}",
             "source": "Automotive Technical Channel (YouTube)",
-            "url": "https://youtube.com/results?search_query=" + topic.replace(" ", "+")
+            "url": "https://www.youtube.com/results?search_query=" + clean_topic.replace(" ", "+"),
         },
         {
             "type": "Curriculum Reference",
-            "title": "BTEC International Vehicle Technology & Electrical Principles",
-            "source": "BTEC Specification (Unit 8)",
-            "url": "local://btec-curriculum-l2"
+            "title": "BTEC Vehicle Technology & Electrical Systems Specification",
+            "source": "Pearson BTEC (Units 2, 7, 8, 9, 10)",
+            "url": "https://qualifications.pearson.com",
         },
         {
-            "type": "Workshop Manual",
-            "title": f"{topic} Standard Diagnostic Procedure",
+            "type": "Article",
+            "title": f"{clean_topic} Standard Diagnostic Procedure",
             "source": "NAVTTC / TEVTA Auto Electrician Manual",
-            "url": "local://navttc-manual"
-        }
+            "url": "https://navttc.gov.pk",
+        },
     ]
 
+
 def fetch_learner_memory(student_id: str, db=None) -> Dict[str, Any]:
-    """
-    HOOK FOR RASHID (Learner-Memory Agent):
-    Fetches historical interactions, recurring difficulties, and memory tokens.
-    """
-    # Default initial memory profile
+    """HOOK FOR RASHID (Learner-Memory Agent)."""
     return {
         "student_id": student_id,
         "completed_topics": [],
         "recurring_weaknesses": [],
-        "interaction_count": 0
+        "interaction_count": 0,
     }
 
-def update_learner_memory(student_id: str, interaction: Dict[str, Any], db=None):
-    """
-    HOOK FOR RASHID (Learner-Memory Agent):
-    Records learner interaction for long-term memory consolidation.
-    """
-    pass
 
+def update_learner_memory(student_id: str, interaction: Dict[str, Any], db=None) -> None:
+    """HOOK FOR RASHID (Learner-Memory Agent)."""
+    return None
 
-# =====================================================================
-# PEDAGOGICAL REASONING AGENT CLASS
-# =====================================================================
 
 class PedagogicalReasoningAgent:
-    def __init__(self, rag: Optional[UnifiedRAG] = None):
-        self.rag = rag or UnifiedRAG()
-        self.ollama_url = f"{OLLAMA_BASE_URL}/api/generate"
-        self.model_name = MODEL_NAME
+    """Direct programmatic facade over HybridRerankRAG + Gemma 4 12B."""
 
-    def _get_language_instruction(self, lang: str) -> str:
-        l = (lang or "roman_urdu").lower()
-        if l in ["roman_urdu", "roman urdu", "roman"]:
-            return "fluent Roman Urdu (Latin script Urdu) while preserving all technical automotive terms in English (e.g. alternator, starter motor, multimeter, voltage drop, DTC)"
-        elif l in ["ur", "urdu"]:
-            return "Urdu script (اردو)"
-        else:
-            return "clear, professional English"
+    def __init__(self, rag: Optional[HybridRerankRAG] = None):
+        self.rag = rag or HybridRerankRAG()
+        self.model_name = GEMMA_12B_MODEL
 
-    def _call_llm(self, prompt: str, system_prompt: str) -> str:
-        """Call local Gemma 4B instruction model via Ollama."""
-        payload = {
-            "model": self.model_name,
-            "prompt": prompt,
-            "system": system_prompt,
-            "stream": False,
-            "options": {
-                "temperature": 0.3,
-                "top_p": 0.85,
-                "repeat_penalty": 1.2,
-                "num_ctx": 4096
-            }
-        }
-        try:
-            resp = requests.post(self.ollama_url, json=payload, timeout=90)
-            resp.raise_for_status()
-            data = resp.json()
-            return data.get("response", "").strip()
-        except Exception as e:
-            return f"Error connecting to local LLM ({self.model_name}): {str(e)}"
-
-    def generate_lesson_plan(
+    def respond(
         self,
-        topic: str,
-        student_profile: Dict[str, Any]
+        *,
+        mode: str,
+        topic: str = "",
+        query: str = "",
+        student_profile: Optional[Dict[str, Any]] = None,
+        course_track: str = "auto",
+        prior_context: str = "",
+        include_resources: bool = False,
     ) -> Dict[str, Any]:
-        """
-        Generate a personalized 9-section lesson plan.
-        """
-        skill_level = student_profile.get("skillLevel") or student_profile.get("skill_level", "Beginner")
-        strengths = ", ".join(student_profile.get("strengths", ["General interest"]))
-        weaknesses = ", ".join(student_profile.get("weaknesses", ["Multimeter usage"]))
-        language = student_profile.get("preferredLanguage") or student_profile.get("language", "roman_urdu")
+        profile = student_profile or {}
+        skill_level = profile.get("skillLevel") or profile.get("skill_level") or "Beginner"
+        strengths = profile.get("strengths") or ["General electrical interest"]
+        weaknesses = profile.get("weaknesses") or ["Multimeter usage"]
+        language = profile.get("preferredLanguage") or profile.get("language") or "roman_urdu"
+        student_id = profile.get("studentId") or "stu_guest"
 
-        # 1. Retrieve domain knowledge from unified RAG (BTEC + Datasets)
-        retrieved_items = self.rag.retrieve(query=topic, top_k=5, level=skill_level)
-        context_str = self.rag.format_for_prompt(retrieved_items)
+        search_q = (query or topic).strip()
+        tax = map_to_taxonomy(topic or query, search_q)
 
-        # 2. Build prompt
-        lang_instruction = self._get_language_instruction(language)
-        user_prompt = LESSON_PLAN_PROMPT_TEMPLATE.format(
+        ret = self.rag.retrieve(
+            query=search_q,
+            top_k=5,
+            level=skill_level,
+            course_track=course_track,
+        )
+        items = ret["items"]
+
+        if not ret["evidence_sufficient"]:
+            refusal = build_refusal_message(search_q, language)
+            return {
+                "mode": mode,
+                "topic": topic,
+                "query": query,
+                "skill_level": skill_level,
+                "language": language,
+                "response": refusal,
+                "evidence_sufficient": False,
+                "max_rerank_score": ret["max_score"],
+                "retrieved_sources": [],
+                "recommended_resources": [],
+                "telemetry": {"model": self.model_name, "refused": True},
+            }
+
+        evidence_block = self.rag.format_for_prompt(items)
+        memory = fetch_learner_memory(student_id)
+        system_prompt = build_system_prompt(language, skill_level, tax["topic_type"])
+        user_prompt = build_dynamic_user_prompt(
+            mode=mode,
+            query=query,
             topic=topic,
             skill_level=skill_level,
             strengths=strengths,
             weaknesses=weaknesses,
-            language=language,
-            context=context_str,
-            language_instruction=lang_instruction
+            course_track=course_track,
+            evidence_block=evidence_block,
+            learner_memory=memory,
+            prior_context=prior_context,
         )
 
-        # 3. Call local Gemma model
-        content = self._call_llm(user_prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
+        t0 = time.perf_counter()
+        content, telemetry = call_gemma_12b(
+            [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ]
+        )
+        print(
+            f"[PedagogicalAgent] {mode} synthesized by {self.model_name} in {time.perf_counter() - t0:.1f}s "
+            f"({telemetry.get('tokens_per_sec', 0)} tok/s)",
+            flush=True,
+        )
 
-        # 4. Query Resource Agent Hook (for Uswa)
-        recommended_resources = query_resource_agent(topic, language)
+        resources: List[Dict[str, str]] = []
+        if include_resources or user_asked_for_resources(query):
+            resources = query_resource_agent(topic or query, language, skill_level=skill_level)
+
+        sources = [
+            {
+                "source": it["metadata"].get("source_file", "Curriculum"),
+                "curriculum_body": it["metadata"].get("curriculum_body", "Reference"),
+                "course_track": it["metadata"].get("course_track", "general"),
+                "topic": it["metadata"].get("unit_or_module", "Automotive Electrical"),
+                "page": it["metadata"].get("page_number", ""),
+                "citation": it.get("citation", ""),
+                "rerank_score": it.get("rerank_score", 0.0),
+                "merged_from_parent": bool(it.get("merged_from_parent")),
+                "snippet": it.get("snippet", ""),
+            }
+            for it in items
+        ]
 
         return {
+            "mode": mode,
             "topic": topic,
-            "skill_level": skill_level,
-            "language": language,
-            "lesson_plan": content,
-            "retrieved_sources": [
-                {"source": it["metadata"].get("source"), "topic": it["metadata"].get("topic")}
-                for it in retrieved_items
-            ],
-            "recommended_resources": recommended_resources
-        }
-
-    def explain_concept(
-        self,
-        query: str,
-        student_profile: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """
-        Provide adaptive concept explanation or diagnostic troubleshooting.
-        """
-        skill_level = student_profile.get("skillLevel") or student_profile.get("skill_level", "Beginner")
-        weaknesses = ", ".join(student_profile.get("weaknesses", ["None noted"]))
-        language = student_profile.get("preferredLanguage") or student_profile.get("language", "roman_urdu")
-
-        # 1. Retrieve grounded context
-        retrieved_items = self.rag.retrieve(query=query, top_k=4, level=skill_level)
-        context_str = self.rag.format_for_prompt(retrieved_items)
-
-        # 2. Build prompt
-        lang_instruction = self._get_language_instruction(language)
-        user_prompt = EXPLANATION_PROMPT_TEMPLATE.format(
-            query=query,
-            skill_level=skill_level,
-            weaknesses=weaknesses,
-            language=language,
-            context=context_str,
-            language_instruction=lang_instruction
-        )
-
-        # 3. Call local Gemma
-        response_text = self._call_llm(user_prompt, BASE_PEDAGOGICAL_SYSTEM_PROMPT)
-
-        return {
             "query": query,
             "skill_level": skill_level,
             "language": language,
-            "response": response_text,
-            "retrieved_sources": [
-                {"source": it["metadata"].get("source"), "topic": it["metadata"].get("topic")}
-                for it in retrieved_items
-            ]
+            "response": content,
+            "evidence_sufficient": True,
+            "max_rerank_score": ret["max_score"],
+            "retrieved_sources": sources,
+            "recommended_resources": resources,
+            "telemetry": telemetry,
         }
-
-if __name__ == "__main__":
-    agent = PedagogicalReasoningAgent()
-    print("Pedagogical Reasoning Agent initialized successfully!")

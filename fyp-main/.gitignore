@@ -14,14 +14,33 @@ node_modules/
 .next/
 out/
 
+# Local RAG / agent artifacts (do not commit indexes or run logs)
+backend/data/chroma_db/
+backend/resource_agent/logs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
 # Data / large files
 Data/
 *.pdf
 
-# system
+# IDE / system
+.idea/
+.vscode/
 .DS_Store
 
 __pycache__/
 *.pyc
+
+../._.DS_Store
+../.DS_Store
+../._fyp-main
+backend/.venv_linux/
+backend/models/.hf_cache/
+backend/models/.pip_cache/
+backend/models/ollama_runtime/
+backend/models/ollama_store/
+./presentation/
 
 updates.md
