@@ -44,7 +44,7 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   if ! docker ps --format '{{.Names}}' | grep -qx 'bj-mongo-local'; then
     echo "[Start 1/5] Starting MongoDB container on 127.0.0.1:27018..."
     docker start bj-mongo-local >/dev/null 2>&1 || \
-      docker run -d --name bj-mongo-local -p 127.0.0.1:27018:27017 -v bj_mongo_data:/data/db mongo:8.0 >/dev/null
+      docker run -d --name bj-mongo-local -p 127.0.0.1:27018:27017 -v bj_mongo_data:/data/db mongo:8.0 --wiredTigerCacheSizeGB 0.5 >/dev/null
   fi
   if ! docker ps --format '{{.Names}}' | grep -qx 'bj-pgvector-local'; then
     echo "[Start 1/5] Starting PostgreSQL+pgvector container on 127.0.0.1:55433..."
