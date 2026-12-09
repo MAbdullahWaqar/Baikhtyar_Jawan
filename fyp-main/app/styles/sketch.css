@@ -1,0 +1,34 @@
+/* Hero engine drawing: pencil draw-in, live current and pulsing hotspots. */
+.sketch-draw path,
+.sketch-draw circle,
+.sketch-draw rect,
+.sketch-draw line {
+  stroke-dasharray: 2400;
+  animation: sketch-in 2.6s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+.current-flow {
+  stroke-dasharray: 10 12;
+  animation: current-flow 0.7s linear infinite;
+}
+.hotspot-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: hotspot 1.8s ease-out infinite;
+}
+@keyframes sketch-in {
+  from { stroke-dashoffset: 2400; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes current-flow {
+  to { stroke-dashoffset: -22; }
+}
+@keyframes hotspot {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sketch-draw path, .sketch-draw circle, .sketch-draw rect, .sketch-draw line {
+    animation: none; stroke-dasharray: none;
+  }
+  .current-flow, .hotspot-ring { animation: none; }
+}

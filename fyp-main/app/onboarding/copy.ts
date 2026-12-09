@@ -1,4 +1,5 @@
 import type { UILanguage } from "@/lib/uiLanguage";
+import { BRAND } from "@/lib/brand";
 
 export const wordLimit = 400;
 export const characterLimit = 6000;
@@ -58,7 +59,7 @@ type OnboardingCopy = {
 export const onboardingCopy: Record<UILanguage, OnboardingCopy> = {
   english: {
     title: "Set up your learning profile",
-    intro: "Tell us how you learn so Teachus can tailor your first lesson and Sparky replies.",
+    intro: `Tell us how you learn so ${BRAND.name} can tailor your first lesson and your AI tutor's replies.`,
     language: "Which language would you like to learn in?",
     languageHint: "This sets the language for this form and your tutor’s replies.",
     stages: ["Language and teaching style", "Your starting point", "Goals, strengths, and difficulties"],
@@ -99,7 +100,7 @@ export const onboardingCopy: Record<UILanguage, OnboardingCopy> = {
   },
   urdu: {
     title: "اپنا تعلیمی پروفائل بنائیں",
-    intro: "بتائیں کہ آپ کیسے سیکھتے ہیں تاکہ Teachus آپ کے پہلے سبق اور Sparky کے جوابات کو آپ کے مطابق بنا سکے۔",
+    intro: `بتائیں کہ آپ کیسے سیکھتے ہیں تاکہ ${BRAND.name} آپ کے پہلے سبق اور اے آئی ٹیوٹر کے جوابات کو آپ کے مطابق بنا سکے۔`,
     language: "آپ کس زبان میں سیکھنا چاہتے ہیں؟",
     languageHint: "یہ زبان اس فارم اور آپ کے ٹیوٹر کے جوابات کے لیے استعمال ہوگی۔",
     stages: ["زبان اور سیکھنے کا طریقہ", "آپ کی موجودہ سطح", "اہداف، مہارتیں اور مشکلات"],
@@ -140,7 +141,7 @@ export const onboardingCopy: Record<UILanguage, OnboardingCopy> = {
   },
   roman_urdu: {
     title: "Apna learning profile banayein",
-    intro: "Batayein aap kaise seekhte hain, taake Teachus pehla sabaq aur Sparky ke jawab aap ke mutabiq de sake.",
+    intro: `Batayein aap kaise seekhte hain, taake ${BRAND.name} pehla sabaq aur AI tutor ke jawab aap ke mutabiq de sake.`,
     language: "Aap kis zaban mein seekhna chahte hain?",
     languageHint: "Yehi zaban is form aur tutor ke jawabon mein istemal hogi.",
     stages: ["Zaban aur seekhne ka tareeqa", "Aap ki maujooda level", "Maqsad, maharat aur mushkilaat"],

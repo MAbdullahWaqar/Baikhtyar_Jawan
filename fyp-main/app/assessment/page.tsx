@@ -1,18 +1,18 @@
 "use client";
 
+import { BRAND_HEADER as HEADER_BROWN } from "@/lib/theme";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
-import { LandingNavbar } from "@/app/components/LandingNavbar";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { learnerFetch } from "@/lib/backendUrl";
 import { TranslationRetry } from "@/components/TranslationRetry";
 import type { JudgeResult } from "@/components/QuizFeedbackRetry";
 
 /** Matches curriculum / Sparky brown header */
-const HEADER_BROWN = "#968e8a";
 
 type AQ = {
   question: string;
@@ -138,9 +138,9 @@ export default function AssessmentPage() {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen flex flex-col bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-800"
+        className="min-h-screen flex flex-col page-bg text-stone-800"
       >
-        <LandingNavbar />
+        <SiteHeader />
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin" style={{ color: HEADER_BROWN }} />
         </div>
@@ -153,13 +153,13 @@ export default function AssessmentPage() {
   if (!["Course 1", "Course 2", "Course 3"].includes(enrolled)) {
     return (
       <div
-        className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}
+        className={`min-h-screen page-bg text-stone-900 ${urdu ? "urdu-text" : ""}`}
       >
-        <LandingNavbar />
+        <SiteHeader />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-gray-900 md:text-3xl mb-4">{urdu ? "سب سے پہلے اندراج کریں" : "Enrollment required"}</h1>
-            <p className="text-base leading-relaxed text-gray-700 mb-8 md:text-lg">
+          <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-8 shadow-sm">
+            <h1 className="text-2xl font-bold text-stone-900 md:text-3xl mb-4">{urdu ? "سب سے پہلے اندراج کریں" : "Enrollment required"}</h1>
+            <p className="text-base leading-relaxed text-stone-700 mb-8 md:text-lg">
               {urdu
                 ? "آٹومیٹڈ اسیسمنٹ آپ کے موجودہ کورس سے سوالات کھینچتی ہے۔ براہ کرم پہلے کوئی کورس منتخب کریں۔"
                 : "Automated assessment pulls randomized questions from the course you're enrolled in. Please enroll from a course page first."}
@@ -179,12 +179,12 @@ export default function AssessmentPage() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen page-bg text-stone-900 ${urdu ? "urdu-text" : ""}`}
     >
-      <LandingNavbar />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-[min(100%,1100px)] px-4 py-8 sm:px-6 md:px-7 lg:px-8">
-        <section className="mb-8 overflow-hidden rounded-2xl border border-[#c3bebb]/45 bg-white shadow-sm">
-          <div className="border-b border-[#c3bebb]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
+        <section className="mb-8 overflow-hidden rounded-2xl border border-[#d9d0c1]/45 bg-white shadow-sm">
+          <div className="border-b border-[#d9d0c1]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">{urdu ? "خودکار اسیسمنٹ" : "Automated assessment"}</h1>
             <p className="mt-2 text-base text-white/95 md:text-lg">
               {urdu ? "کورس" : "Course"}: <span className="font-semibold text-white">{enrolled}</span>
@@ -212,11 +212,11 @@ export default function AssessmentPage() {
         ) : null}
 
         {results && totalMarks !== null ? (
-          <div className="mb-8 rounded-2xl border border-[#c3bebb]/40 bg-[#faf8f7] p-5 shadow-sm sm:p-6">
+          <div className="mb-8 rounded-2xl border border-[#d9d0c1]/40 bg-[#fbf8f2] p-5 shadow-sm sm:p-6">
             <p className="text-xs font-bold uppercase tracking-wide md:text-sm" style={{ color: HEADER_BROWN }}>
               {urdu ? "نتیجہ" : "Score"}
             </p>
-            <p className="mt-1 text-3xl font-bold text-gray-900 md:text-4xl">
+            <p className="mt-1 text-3xl font-bold text-stone-900 md:text-4xl">
               {totalMarks} / {maxMarks}
             </p>
             {feedbackId && <TranslationRetry language={feedbackLanguage} busy={translating} onRetry={() => void retryFeedback()} />}
@@ -234,9 +234,9 @@ export default function AssessmentPage() {
             const open = reviewOpen[i] ?? false;
             const r = results?.[i];
             return (
-              <div key={i} className="rounded-2xl border border-[#c3bebb]/40 bg-white p-5 shadow-sm sm:p-6">
+              <div key={i} className="rounded-2xl border border-[#d9d0c1]/40 bg-white p-5 shadow-sm sm:p-6">
                 <div className="mb-3 flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#5c5755] md:text-sm">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#4d453a] md:text-sm">
                     {urdu ? "سوال" : "Q"}
                     {i + 1} · {q.difficulty}
                   </span>
@@ -249,9 +249,9 @@ export default function AssessmentPage() {
                     </span>
                   ) : null}
                 </div>
-                <p className="mb-3 text-base font-medium leading-relaxed text-gray-900 md:text-lg">{q.question}</p>
+                <p className="mb-3 text-base font-medium leading-relaxed text-stone-900 md:text-lg">{q.question}</p>
                 <textarea
-                  className="w-full min-h-[100px] rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base outline-none transition focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:text-lg"
+                  className="w-full min-h-[100px] rounded-xl border border-[#d9d0c1]/45 bg-[#fbf8f2] px-4 py-3 text-base outline-none transition focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:text-lg"
                   placeholder={urdu ? "اپنا جواب لکھیں…" : "Your answer…"}
                   value={answers[i] ?? ""}
                   onChange={(e) => {
@@ -279,12 +279,12 @@ export default function AssessmentPage() {
                 </button>
 
                 {open ? (
-                  <div className="mt-3 rounded-xl border border-[#c3bebb]/35 bg-[#f4f3f2] p-4 text-base leading-relaxed md:p-5">
-                    <p className="mb-2 font-semibold text-gray-900">{urdu ? "ماڈل جواب" : "Model answer"}</p>
-                    <p className="mb-4 whitespace-pre-wrap text-gray-800">{q.modelAnswer || "—"}</p>
+                  <div className="mt-3 rounded-xl border border-[#d9d0c1]/35 bg-[#f7f3ea] p-4 text-base leading-relaxed md:p-5">
+                    <p className="mb-2 font-semibold text-stone-900">{urdu ? "ماڈل جواب" : "Model answer"}</p>
+                    <p className="mb-4 whitespace-pre-wrap text-stone-800">{q.modelAnswer || "—"}</p>
                     {q.sourceUrl ? (
                       <p>
-                        <span className="font-semibold text-gray-900">{urdu ? "وسیلہ (ویڈیو)" : "Resource (video)"}: </span>
+                        <span className="font-semibold text-stone-900">{urdu ? "وسیلہ (ویڈیو)" : "Resource (video)"}: </span>
                         <a
                           href={q.sourceUrl}
                           target="_blank"
@@ -296,15 +296,15 @@ export default function AssessmentPage() {
                         </a>
                       </p>
                     ) : (
-                      <p className="text-gray-500">{urdu ? "کوئی لنک دستیاب نہیں۔" : "No source URL for this item."}</p>
+                      <p className="text-stone-500">{urdu ? "کوئی لنک دستیاب نہیں۔" : "No source URL for this item."}</p>
                     )}
                   </div>
                 ) : null}
 
                 {r?.suggestion ? (
-                  <div className="mt-4 rounded-xl border border-[#c3bebb]/35 bg-[#ebe8e6]/60 px-4 py-3 text-base md:px-5 md:py-4">
-                    <p className="mb-1 font-semibold text-gray-900">{urdu ? "تجاویز" : "Feedback"}</p>
-                    <p dir={isUrdu(feedbackLanguage) ? "rtl" : "ltr"} className="text-gray-800">{r.suggestion}</p>
+                  <div className="mt-4 rounded-xl border border-[#d9d0c1]/35 bg-[#ece5d8]/60 px-4 py-3 text-base md:px-5 md:py-4">
+                    <p className="mb-1 font-semibold text-stone-900">{urdu ? "تجاویز" : "Feedback"}</p>
+                    <p dir={isUrdu(feedbackLanguage) ? "rtl" : "ltr"} className="text-stone-800">{r.suggestion}</p>
                   </div>
                 ) : null}
               </div>
@@ -318,7 +318,7 @@ export default function AssessmentPage() {
               type="button"
               onClick={() => void submitJudge()}
               disabled={grading}
-              className="inline-flex items-center gap-2 rounded-xl px-8 py-3 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#c3bebb] disabled:text-gray-600 md:text-lg"
+              className="inline-flex items-center gap-2 rounded-xl px-8 py-3 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#d9d0c1] disabled:text-stone-600 md:text-lg"
               style={{ backgroundColor: HEADER_BROWN }}
             >
               {grading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}

@@ -8,8 +8,8 @@ const BAR_DATA = {
 };
 
 const COURSES = ["Course 1", "Course 2", "Course 3"];
-const BAR_COLORS = ["#6f6461", "#a89a96", "#c3bebb"];
-const BAR_BORDERS = ["#4a3f3c", "#7a6e6b", "#9c918e"];
+const BAR_COLORS = ["#6a5f50", "#a89a96", "#d9d0c1"];
+const BAR_BORDERS = ["#37312a", "#6a5f50", "#8a7e6c"];
 
 function makeTrend(data: number[]) {
   const n = data.length;
@@ -76,9 +76,9 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
 
       const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const GRID = isDark ? "rgba(195,190,187,0.12)" : "rgba(111,100,97,0.09)";
-      const TICK = isDark ? "#b8aca8" : "#7a6e6b";
-      const LABEL = isDark ? "#e8ddd9" : "#4a3f3c";
-      const TREND_COLOR = isDark ? "#d4c8c4" : "#9c918e";
+      const TICK = isDark ? "#b8aca8" : "#6a5f50";
+      const LABEL = isDark ? "#e8ddd9" : "#37312a";
+      const TREND_COLOR = isDark ? "#d4c8c4" : "#8a7e6c";
       const trend = makeTrend(data);
 
       const barDatasets = COURSES.map((c, i) => ({
@@ -133,7 +133,7 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
             legend: { display: false },
             tooltip: {
               backgroundColor: isDark ? "#3a2e2b" : "#ffffff",
-              borderColor: isDark ? "#6f6461" : "#c3bebb",
+              borderColor: isDark ? "#6a5f50" : "#d9d0c1",
               borderWidth: 1,
               titleColor: LABEL,
               bodyColor: TICK,
@@ -225,7 +225,7 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
       </h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="rounded-xl p-4" style={{ background: "#c3bebb" }}>
+        <div className="rounded-xl p-4" style={{ background: "#d9d0c1" }}>
           <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "#000000" }}>
             {urdu ? "اسکریپ شدہ ویب سائٹس" : "Websites scraped"}
           </p>
@@ -235,32 +235,32 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f6f1e8)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "کل منتقلاً" : "Total transcripts"}
           </p>
-          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>3,632</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #25211c)" }}>3,632</p>
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "3 کورسز میں" : "Across 3 courses"}
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f6f1e8)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "کل سوال جواب" : "Total QA pairs"}
           </p>
-          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>33,967</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #25211c)" }}>33,967</p>
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "3 کورسز میں" : "Across 3 courses"}
           </p>
         </div>
 
-        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f5f3f2)" }}>
-          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+        <div className="rounded-xl p-4" style={{ background: "var(--color-background-secondary, #f6f1e8)" }}>
+          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "اوسط توسیع" : "Avg expansion"}
           </p>
-          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #1a1a1a)" }}>9.4×</p>
-          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #7a6e6b)" }}>
+          <p className="font-medium mb-1" style={{ fontSize: "22px", color: "var(--color-text-primary, #25211c)" }}>9.4×</p>
+          <p className="text-[11px]" style={{ color: "var(--color-text-secondary, #6a5f50)" }}>
             {urdu ? "سوال جواب بہ منتقلاً" : "QA per transcript"}
           </p>
         </div>
@@ -268,7 +268,7 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-xl p-5" style={{ background: "var(--color-background-primary, #fff)", border: "0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1))" }}>
-          <p className="text-2xl font-bold mb-4" style={{ color: "#4a3f3c" }}>
+          <p className="text-2xl font-bold mb-4" style={{ color: "#37312a" }}>
             {urdu ? "کورس کے مطابق منتقلاں" : "Transcripts per course"}
           </p>
           <div className="relative" style={{ height: "420px" }}>
@@ -277,7 +277,7 @@ export function DataCollectionChart({ urdu }: { urdu: boolean }) {
         </div>
 
         <div className="rounded-xl p-5" style={{ background: "var(--color-background-primary, #fff)", border: "0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1))" }}>
-          <p className="text-2xl font-bold mb-4" style={{ color: "#4a3f3c" }}>
+          <p className="text-2xl font-bold mb-4" style={{ color: "#37312a" }}>
             {urdu ? "کورس کے مطابق سوال جواب" : "QA pairs per course"}
           </p>
           <div className="relative" style={{ height: "420px" }}>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { LandingNavbar } from "@/app/components/LandingNavbar";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import QuizModal from "@/components/QuizModal";
 import ContentLoader from "@/components/ContentLoader";
 import PersonalizedContentRenderer from "@/components/PersonalizedContentRenderer";
@@ -168,7 +168,7 @@ function ContentView() {
 
   if (!authLoading && !isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] flex items-center justify-center text-gray-600">
+      <div className="min-h-screen page-bg flex items-center justify-center text-stone-600">
         <p>{urdu ? "لاگ اِن کی طرف منتقل کیا جا رہا ہے..." : "Redirecting to login..."}</p>
       </div>
     );
@@ -176,12 +176,12 @@ function ContentView() {
 
   if (!titleParam || !semesterParam) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] flex items-center justify-center text-gray-600">
+      <div className="min-h-screen page-bg flex items-center justify-center text-stone-600">
         <div className="text-center p-8">
           <p className="mb-4">{urdu ? "کوئی سب ٹاپک منتخب نہیں کیا گیا۔" : "No subtopic selected."}</p>
           <button
             onClick={() => router.push("/course3/learn")}
-            className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
+            className="px-4 py-2 bg-black text-white rounded-lg hover:bg-stone-800 transition-colors"
           >
             {urdu ? "نصاب پر واپس جائیں" : "Back to Curriculum"}
           </button>
@@ -196,15 +196,15 @@ function ContentView() {
 
   if (state.error || (!state.content && !state.translationPending)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] flex items-center justify-center text-gray-600">
+      <div className="min-h-screen page-bg flex items-center justify-center text-stone-600">
         <div className="text-center p-8 max-w-md">
-          <p className="text-gray-900 font-medium mb-2">{state.error || "Content not found"}</p>
+          <p className="text-stone-900 font-medium mb-2">{state.error || "Content not found"}</p>
           <p className="text-sm mb-4 opacity-90">
             No content found for &quot;{state.title || titleParam}&quot;.
           </p>
           <button
             onClick={() => router.push("/course3/learn")}
-            className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
+            className="px-4 py-2 bg-black text-white rounded-lg hover:bg-stone-800 transition-colors"
           >
             {urdu ? "نصاب پر واپس جائیں" : "Back to Curriculum"}
           </button>
@@ -215,13 +215,13 @@ function ContentView() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-600 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen page-bg text-stone-600 ${urdu ? "urdu-text" : ""}`}
     >
-      <LandingNavbar
+      <SiteHeader
         rightPrefix={
           <Link
             href="/course3/learn"
-            className="px-3 py-2 sm:px-4 text-sm font-semibold rounded-lg border border-black/15 text-gray-900 hover:bg-black/5 transition-colors whitespace-nowrap"
+            className="px-3 py-2 sm:px-4 text-sm font-semibold rounded-lg border border-black/15 text-stone-900 hover:bg-black/5 transition-colors whitespace-nowrap"
           >
             {urdu ? "نصاب پر واپس جائیں" : "Back to Curriculum"}
           </Link>
@@ -229,8 +229,8 @@ function ContentView() {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <article className="rounded-2xl border border-[#c3bebb]/40 bg-[#f4f3f2] shadow-sm p-6 md:p-10 lg:p-12">
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 pb-5 border-b border-[#c3bebb]/30 leading-tight tracking-tight">
+        <article className="rounded-2xl border border-[#d9d0c1]/40 bg-[#f7f3ea] shadow-sm p-6 md:p-10 lg:p-12">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-stone-900 mb-6 pb-5 border-b border-[#d9d0c1]/30 leading-tight tracking-tight">
             {state.title}
           </h1>
           {state.translationPending ? (
@@ -247,10 +247,10 @@ function ContentView() {
             </div>
           )}
           {!state.translationPending && !quizCompleted && (
-            <div className="mt-10 pt-8 border-t border-[#c3bebb]/25">
+            <div className="mt-10 pt-8 border-t border-[#d9d0c1]/25">
               <button
                 onClick={() => setShowQuiz(true)}
-                className="w-full py-4 px-6 rounded-xl bg-black text-white font-semibold hover:bg-gray-800 transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2 shadow-lg"
+                className="w-full py-4 px-6 rounded-xl bg-black text-white font-semibold hover:bg-stone-800 transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2 shadow-lg"
               >
                 Attempt Quiz
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -260,9 +260,9 @@ function ContentView() {
             </div>
           )}
           {quizCompleted && quizReview && (
-            <div className="mt-8 pt-6 border-t border-[#c3bebb]/25">
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">Your Quiz Review</h2>
-              <p className="text-xs text-gray-600 mb-4">
+            <div className="mt-8 pt-6 border-t border-[#d9d0c1]/25">
+              <h2 className="text-xl md:text-2xl font-bold text-stone-900 mb-4">Your Quiz Review</h2>
+              <p className="text-xs text-stone-600 mb-4">
                 Submitted at:{" "}
                 {quizReview.submittedAt ? new Date(quizReview.submittedAt).toLocaleString() : "—"}
               </p>
@@ -278,15 +278,15 @@ function ContentView() {
                 {quizReview.questions.map((q, idx) => {
                   const judge = quizReview.judgeResults?.[idx];
                   return (
-                    <div key={idx} className="border border-[#c3bebb]/30 rounded-xl p-4 bg-[#ebe8e6]">
+                    <div key={idx} className="border border-[#d9d0c1]/30 rounded-xl p-4 bg-[#ece5d8]">
                       <div className="flex justify-between items-start gap-2 mb-2">
-                        <p className="font-medium text-gray-900">Q{idx + 1}. {q.question}</p>
-                        {judge != null && <span className="text-xs font-semibold text-gray-600 shrink-0">{judge.marks}/10</span>}
+                        <p className="font-medium text-stone-900">Q{idx + 1}. {q.question}</p>
+                        {judge != null && <span className="text-xs font-semibold text-stone-600 shrink-0">{judge.marks}/10</span>}
                       </div>
-                      <p className="text-gray-700"><span className="font-semibold">Your answer:</span> {quizReview.userAnswers?.[idx] || "—"}</p>
-                      <p className="text-gray-500 text-xs mt-1"><span className="font-semibold">Model answer:</span> {q.answer}</p>
+                      <p className="text-stone-700"><span className="font-semibold">Your answer:</span> {quizReview.userAnswers?.[idx] || "—"}</p>
+                      <p className="text-stone-500 text-xs mt-1"><span className="font-semibold">Model answer:</span> {q.answer}</p>
                       {judge?.suggestion && (
-                        <p className="mt-2 pt-2 border-t border-[#c3bebb]/25 text-gray-700 italic">
+                        <p className="mt-2 pt-2 border-t border-[#d9d0c1]/25 text-stone-700 italic">
                           <span className="font-semibold not-italic">Teacher suggestion:</span>{" "}
                           <span dir={isUrdu(quizReview.replyLanguage) ? "rtl" : "ltr"}>{judge.suggestion}</span>
                         </p>
@@ -320,7 +320,7 @@ export default function Course3ContentPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] flex items-center justify-center text-gray-600">
+        <div className="min-h-screen page-bg flex items-center justify-center text-stone-600">
           <p>Loading...</p>
         </div>
       }

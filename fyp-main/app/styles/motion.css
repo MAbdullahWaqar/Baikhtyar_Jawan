@@ -1,0 +1,66 @@
+/* Scroll reveal, page opening and menu animation. */
+.reveal {
+  opacity: 0;
+  transform: translateY(46px);
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+.rise-in {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rise-in-1 { animation-delay: 0.12s; }
+.rise-in-2 { animation-delay: 0.24s; }
+.rise-in-3 { animation-delay: 0.36s; }
+
+.preloader {
+  animation: preloader-out 0.8s cubic-bezier(0.75, 0, 0.2, 1) 1.5s forwards;
+}
+.preloader-mark {
+  animation: preloader-pulse 0.75s ease-in-out infinite alternate;
+}
+.preloader-bar {
+  transform-origin: left;
+  animation: preloader-bar 1.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.menu-panel {
+  animation: menu-in 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-link {
+  animation: menu-link-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.logo-reveal {
+  animation: logo-reveal 0.55s ease-out forwards;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes logo-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes preloader-out {
+  to { transform: translateY(-101%); visibility: hidden; }
+}
+@keyframes preloader-pulse {
+  to { transform: scale(1.12); }
+}
+@keyframes preloader-bar {
+  from { transform: scaleX(0); }
+}
+@keyframes menu-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes menu-link-in {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .rise-in, .menu-panel, .menu-link { animation: none; }
+  .preloader { display: none; }
+}

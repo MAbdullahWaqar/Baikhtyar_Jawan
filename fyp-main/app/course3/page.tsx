@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_HEADER as FOUNDATION_BROWN } from "@/lib/theme";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, Calendar, Globe, TrendingUp, BarChart } from "lucide-react";
@@ -7,15 +8,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import EnrollModal from "@/components/EnrollModal";
 import { learnerFetch } from "@/lib/backendUrl";
 import { isUrdu } from "@/lib/uiLanguage";
-import { LandingNavbar } from "@/app/components/LandingNavbar";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 
 const COURSE_NAME = "Course 3";
 const COURSE_LEARN_PATH = "/course3/learn";
 
-const FOUNDATION_BROWN = "#968e8a";
 
 const courseContentPanelClass =
-  "rounded-2xl border border-gray-200/70 bg-[#f4f3f2] overflow-hidden shadow-none";
+  "rounded-2xl border border-stone-200/70 bg-[#f7f3ea] overflow-hidden shadow-none";
 
 export default function Course3() {
   const router = useRouter();
@@ -182,23 +182,23 @@ export default function Course3() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-600 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen page-bg text-stone-600 ${urdu ? "urdu-text" : ""}`}
     >
-      <LandingNavbar />
+      <SiteHeader />
 
-      <section className="px-4 pt-8 pb-3 sm:px-6 sm:pt-10 sm:pb-3 max-w-7xl mx-auto text-gray-600">
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+      <section className="px-4 pt-8 pb-3 sm:px-6 sm:pt-10 sm:pb-3 max-w-7xl mx-auto text-stone-600">
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-stone-100">
           <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 p-5 sm:p-8 lg:p-12">
             <div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 text-gray-900 leading-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 text-stone-900 leading-tight">
                 Auto Electrician <br />
-                <span className="text-[#968e8a]">G-III Level</span>
-                <span className="block text-gray-500 text-xl font-medium mt-2">
+                <span className="text-[#25211c]">G-III Level</span>
+                <span className="block text-stone-500 text-xl font-medium mt-2">
                   {urdu ? "کورس 3 (1 سال کا دورانیہ)" : "Course 3 (1-Year Duration)"}
                 </span>
               </h1>
 
-              <p className="text-gray-600 text-lg leading-relaxed mb-8">
+              <p className="text-stone-600 text-lg leading-relaxed mb-8">
                 {urdu
                   ? "آٹوموٹیو ٹیکنالوجی میں الیکٹرانکس اور تیز ماڈل تبدیلیوں کے ساتھ ماہر آٹو الیکٹریشنز کی مانگ بڑھ رہی ہے۔ یہ کورس نظری بنیادوں کو گہری عملی تربیت سے جوڑتا ہے۔"
                   : "As automotive technology evolves with electronics and rapid model changes, specialized auto electricians are more in demand than ever. This curriculum bridges theoretical concepts with intensive practical application."}
@@ -207,7 +207,7 @@ export default function Course3() {
               <button
                 onClick={handleStartCourse}
                 disabled={enrolling}
-                className="bg-black text-white px-12 py-5 rounded-2xl font-bold hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
+                className="bg-black text-white px-12 py-5 rounded-2xl font-bold hover:bg-stone-800 transition-all duration-300 transform hover:scale-105 shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isEnrolledInThis
                   ? urdu
@@ -219,8 +219,8 @@ export default function Course3() {
               </button>
             </div>
 
-            <div className="bg-[#f4f3f2] rounded-xl p-8 border border-[#c3bebb]/30">
-              <h3 className="text-2xl font-bold mb-6 text-gray-900">
+            <div className="bg-[#f7f3ea] rounded-xl p-8 border border-[#d9d0c1]/30">
+              <h3 className="text-2xl font-bold mb-6 text-stone-900">
                 {urdu ? "کریکولم کی جھلک" : "Curriculum Salients"}
               </h3>
 
@@ -244,41 +244,41 @@ export default function Course3() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#c3bebb]"
+                    className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#d9d0c1]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-gray-500">{item.icon}</span>
+                      <span className="text-stone-500">{item.icon}</span>
                       <span className="font-medium">{item.label}</span>
                     </div>
-                    <span className="font-bold text-gray-900">{item.val}</span>
+                    <span className="font-bold text-stone-900">{item.val}</span>
                   </div>
                 ))}
 
-                <div className="p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#c3bebb]">
+                <div className="p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#d9d0c1]">
                   <div className="flex items-center gap-3 mb-3">
-                    <Clock className="w-5 h-5 text-gray-500" />
+                    <Clock className="w-5 h-5 text-stone-500" />
                     <span className="font-medium">{urdu ? "کل تربیتی گھنٹے" : "Total Training Hours"}</span>
                   </div>
                   <div className="ml-8 grid grid-cols-2 gap-2 text-sm">
-                    <div className="bg-[#c3bebb]/10 p-2 rounded text-center flex flex-col">
-                      <span className="text-[10px] uppercase font-bold text-gray-500">{urdu ? "کل" : "Total"}</span>
-                      <strong className="text-gray-900 text-base">1600 Hrs</strong>
+                    <div className="bg-[#d9d0c1]/10 p-2 rounded text-center flex flex-col">
+                      <span className="text-[10px] uppercase font-bold text-stone-500">{urdu ? "کل" : "Total"}</span>
+                      <strong className="text-stone-900 text-base">1600 Hrs</strong>
                     </div>
-                    <div className="bg-[#c3bebb]/10 p-2 rounded text-center flex flex-col">
-                      <span className="text-[10px] uppercase font-bold text-gray-500">{urdu ? "ہفتہ وار" : "Weekly"}</span>
-                      <strong className="text-gray-900 text-base">40 Hrs</strong>
+                    <div className="bg-[#d9d0c1]/10 p-2 rounded text-center flex flex-col">
+                      <span className="text-[10px] uppercase font-bold text-stone-500">{urdu ? "ہفتہ وار" : "Weekly"}</span>
+                      <strong className="text-stone-900 text-base">40 Hrs</strong>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#c3bebb]">
+                <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border-l-4 border-[#d9d0c1]">
                   <div className="flex items-center gap-3">
-                    <BarChart className="w-5 h-5 text-gray-500" />
+                    <BarChart className="w-5 h-5 text-stone-500" />
                     <span className="font-medium">{urdu ? "طریقہ کار" : "Methodology"}</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-gray-900">{urdu ? "عملی 80%" : "Practical 80%"}</span>
-                    <span className="text-xs text-gray-500 block">{urdu ? "نظری 20%" : "Theory 20%"}</span>
+                    <span className="font-bold text-stone-900">{urdu ? "عملی 80%" : "Practical 80%"}</span>
+                    <span className="text-xs text-stone-500 block">{urdu ? "نظری 20%" : "Theory 20%"}</span>
                   </div>
                 </div>
               </div>
@@ -290,10 +290,10 @@ export default function Course3() {
       <section className="px-6 py-3 max-w-7xl mx-auto">
         <div className={courseContentPanelClass}>
           <div className="p-7 md:p-9">
-            <h3 className="text-2xl font-bold text-gray-900 mb-5">
+            <h3 className="text-2xl font-bold text-stone-900 mb-5">
               {urdu ? "تربیتی مقاصد" : "Training objectives"}
             </h3>
-            <div className="space-y-4 text-lg leading-relaxed text-gray-600">
+            <div className="space-y-4 text-lg leading-relaxed text-stone-600">
               {urdu ? (
                 <>
                   <p>
@@ -338,8 +338,8 @@ export default function Course3() {
       <section className="px-6 py-3 max-w-7xl mx-auto">
         <div className={courseContentPanelClass}>
           <div className="p-8">
-            <h2 className="text-2xl font-bold mb-6 text-gray-900">{urdu ? "فہرستِ مضامین" : "Table of Contents"}</h2>
-            <div className="overflow-x-auto rounded-xl bg-[#ebe8e6]">
+            <h2 className="text-2xl font-bold mb-6 text-stone-900">{urdu ? "فہرستِ مضامین" : "Table of Contents"}</h2>
+            <div className="overflow-x-auto rounded-xl bg-[#ece5d8]">
               <table className="w-full">
                 <thead>
                   <tr style={{ backgroundColor: FOUNDATION_BROWN }}>
@@ -354,24 +354,24 @@ export default function Course3() {
                   {courseModules.map((module, index) => (
                     <tr
                       key={index}
-                      className={`border-b border-gray-300/40 last:border-b-0 ${
-                        index % 2 === 0 ? "bg-[#f5f4f3]" : "bg-[#e8e4e2]"
+                      className={`border-b border-stone-300/40 last:border-b-0 ${
+                        index % 2 === 0 ? "bg-[#f6f1e8]" : "bg-[#e9e1d3]"
                       }`}
                     >
-                      <td className="px-4 py-3 text-[#5c5755]">{module.no}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{module.component}</td>
-                      <td className="px-4 py-3 text-center text-[#5c5755]">{module.theory}</td>
-                      <td className="px-4 py-3 text-center text-[#5c5755]">{module.practical}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-gray-900">{module.total}</td>
+                      <td className="px-4 py-3 text-[#4d453a]">{module.no}</td>
+                      <td className="px-4 py-3 font-medium text-stone-900">{module.component}</td>
+                      <td className="px-4 py-3 text-center text-[#4d453a]">{module.theory}</td>
+                      <td className="px-4 py-3 text-center text-[#4d453a]">{module.practical}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-stone-900">{module.total}</td>
                     </tr>
                   ))}
-                  <tr className="border-t border-gray-400/45 bg-[#d4cfcc] font-bold">
-                    <td className="px-4 py-3 text-[#2d2a28]" colSpan={2}>
+                  <tr className="border-t border-stone-400/45 bg-[#d9d0c1] font-bold">
+                    <td className="px-4 py-3 text-[#25211c]" colSpan={2}>
                       Total
                     </td>
-                    <td className="px-4 py-3 text-center text-[#2d2a28]">{theorySum}</td>
-                    <td className="px-4 py-3 text-center text-[#2d2a28]">{practicalSum}</td>
-                    <td className="px-4 py-3 text-center text-[#2d2a28]">{totalSum}</td>
+                    <td className="px-4 py-3 text-center text-[#25211c]">{theorySum}</td>
+                    <td className="px-4 py-3 text-center text-[#25211c]">{practicalSum}</td>
+                    <td className="px-4 py-3 text-center text-[#25211c]">{totalSum}</td>
                   </tr>
                 </tbody>
               </table>
@@ -383,15 +383,15 @@ export default function Course3() {
       <section className="px-6 py-3 max-w-7xl mx-auto">
         <div className={courseContentPanelClass}>
           <div className="p-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900">
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">
               {urdu ? "مہارتی اہلیت کی تفصیلات" : "Skill proficiency details"}
             </h2>
-            <p className="text-lg font-medium text-gray-800 mb-6">
+            <p className="text-lg font-medium text-stone-800 mb-6">
               {urdu
                 ? "اس کورس کی کامیاب تکمیل پر، تربیت حاصل کرنے والا درج ذیل کر سکنا چاہیے:"
                 : "On successful completion of this course, the trainee should be able to:"}
             </p>
-            <ol className="list-decimal list-outside pl-6 space-y-3 text-lg leading-relaxed text-gray-600">
+            <ol className="list-decimal list-outside pl-6 space-y-3 text-lg leading-relaxed text-stone-600">
               {skillProficiencyItems.map((item, index) => (
                 <li key={index} className="pl-1">
                   {urdu ? item.ur : item.en}
@@ -405,15 +405,15 @@ export default function Course3() {
       <section className="px-6 py-3 max-w-7xl mx-auto">
         <div className={courseContentPanelClass}>
           <div className="p-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900">
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">
               {urdu ? "علمی اہلیت کی تفصیلات" : "Knowledge proficiency details"}
             </h2>
-            <p className="text-lg font-medium text-gray-800 mb-6">
+            <p className="text-lg font-medium text-stone-800 mb-6">
               {urdu
                 ? "اس کورس کی کامیاب تکمیل پر، تربیت حاصل کرنے والا درج ذیل کر سکنا چاہیے:"
                 : "On successful completion of this course, the trainee should be able to:"}
             </p>
-            <ol className="list-decimal list-outside pl-6 space-y-3 text-lg leading-relaxed text-gray-600">
+            <ol className="list-decimal list-outside pl-6 space-y-3 text-lg leading-relaxed text-stone-600">
               {knowledgeProficiencyItems.map((item, index) => (
                 <li key={index} className="pl-1">
                   {urdu ? item.ur : item.en}
@@ -425,7 +425,7 @@ export default function Course3() {
       </section>
 
       <section className="px-6 py-16 max-w-7xl mx-auto">
-        <div className="bg-[#c3bebb] text-black rounded-3xl p-12 text-center shadow-2xl shadow-[#c3bebb]/40 relative overflow-hidden">
+        <div className="bg-[#d9d0c1] text-black rounded-3xl p-12 text-center shadow-2xl shadow-[#d9d0c1]/40 relative overflow-hidden">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
           <h2 className="text-4xl font-bold mb-4">
             {urdu ? "اپنا ٹیکنیکل کیریئر شروع کریں" : "Start Your Technical Career"}
@@ -438,7 +438,7 @@ export default function Course3() {
           <button
             onClick={handleStartCourse}
             disabled={enrolling}
-            className="bg-white text-black px-12 py-5 rounded-2xl font-bold border border-gray-200 shadow-xl hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="bg-white text-black px-12 py-5 rounded-2xl font-bold border border-stone-200 shadow-xl hover:bg-stone-50 transition-all duration-300 transform hover:scale-105 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {urdu ? "آج ہی داخلہ لیں" : "Enroll in Course 3 Today"}
           </button>

@@ -1,0 +1,36 @@
+/* ------------------------------------------------------------------
+   Design tokens: one place for every colour and font.
+   Brand: warm graphite + copper "spark" on drafting paper.
+------------------------------------------------------------------- */
+:root {
+  --background: #f6f1e8;
+  --foreground: #181512;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: "Didot", "Bodoni 72", "Playfair Display", "Iowan Old Style", Georgia, serif;
+
+  --color-paper: #f6f1e8;
+  --color-paper-deep: #ece5d8;
+
+  --color-brand-50: #f7f4ef;
+  --color-brand-100: #ece6dc;
+  --color-brand-200: #d9d0c1;
+  --color-brand-300: #b5a996;
+  --color-brand-400: #8a7e6c;
+  --color-brand-500: #6a5f50;
+  --color-brand-600: #4d453a;
+  --color-brand-700: #37312a;
+  --color-brand-800: #25211c;
+  --color-brand-900: #181512;
+
+  --color-spark-300: #ffb38a;
+  --color-spark-400: #ff8a4c;
+  --color-spark-500: #ee6a28;
+  --color-spark-600: #b4470f;
+}

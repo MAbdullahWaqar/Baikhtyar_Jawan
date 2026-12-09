@@ -1,0 +1,73 @@
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), var(--font-geist-mono), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-spark-300);
+  color: var(--color-brand-900);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-spark-500);
+  outline-offset: 2px;
+}
+
+/* Type */
+.display {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.urdu-text .display,
+.urdu-text .serif {
+  letter-spacing: 0;
+  line-height: 1.7;
+  text-transform: none;
+}
+
+/* Surfaces */
+.paper-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(rgba(138, 126, 108, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138, 126, 108, 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(138, 126, 108, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138, 126, 108, 0.06) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+.page-bg {
+  background-color: var(--color-paper);
+  background-image: linear-gradient(rgba(138, 126, 108, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138, 126, 108, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.ink-grid {
+  background-color: var(--color-brand-900);
+  background-image:
+    radial-gradient(60% 70% at 100% 0%, rgba(238, 106, 40, 0.5), transparent 65%),
+    radial-gradient(50% 60% at 0% 100%, rgba(255, 138, 76, 0.22), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+.notch {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+}

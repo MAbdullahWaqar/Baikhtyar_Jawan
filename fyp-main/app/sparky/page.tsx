@@ -6,8 +6,8 @@ import chatbotIcon from "@/app/images/chatbot.png";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
-import { LandingNavbar } from "@/app/components/LandingNavbar";
-import ReactMarkdown from "react-markdown";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import TutorMarkdown from "@/components/ui/TutorMarkdown";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TranslationRetry } from "@/components/TranslationRetry";
 import { learnerFetch } from "@/lib/backendUrl";
@@ -167,11 +167,11 @@ export default function SparkyPage() {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen flex flex-col bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-800"
+        className="min-h-screen flex flex-col page-bg text-stone-800"
       >
-        <LandingNavbar />
+        <SiteHeader />
         <div className="flex flex-1 items-center justify-center">
-          <div className="text-lg text-gray-700">{urdu ? "لوڈ ہو رہا ہے…" : "Loading…"}</div>
+          <div className="text-lg text-stone-700">{urdu ? "لوڈ ہو رہا ہے…" : "Loading…"}</div>
         </div>
       </div>
     );
@@ -183,14 +183,14 @@ export default function SparkyPage() {
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-gray-900 ${urdu ? "urdu-text" : ""}`}
+      className={`min-h-screen page-bg text-stone-900 ${urdu ? "urdu-text" : ""}`}
     >
-      <LandingNavbar />
+      <SiteHeader />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:gap-8">
         <aside className="w-full shrink-0 lg:max-w-sm">
-          <div className="rounded-2xl border border-[#c3bebb]/45 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-xl font-bold text-gray-900 md:text-2xl">{urdu ? "چیٹ تاریخ" : "Chat history"}</h2>
+              <h2 className="text-xl font-bold text-stone-900 md:text-2xl">{urdu ? "چیٹ تاریخ" : "Chat history"}</h2>
               <button
                 type="button"
                 disabled={busy}
@@ -198,12 +198,12 @@ export default function SparkyPage() {
                   setSelectedDateKey(todayKey);
                   void loadSessions();
                 }}
-                className="rounded-lg bg-[#968e8a] px-3 py-2 text-sm font-bold text-white transition hover:opacity-95"
+                className="rounded-lg bg-[#25211c] px-3 py-2 text-sm font-bold text-white transition hover:opacity-95"
               >
                 {urdu ? "آج" : "Today"}
               </button>
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-gray-700 md:text-base">
+            <p className="mb-4 text-sm leading-relaxed text-stone-700 md:text-base">
               {urdu
                 ? "ہر کیلینڈر دن الگ سیشن۔ پرانے دن منتخب کریں یا آج کی بات چیت جاری رکھیں۔"
                 : "Each calendar day is its own chat. Pick a past day or continue today\u2019s conversation."}
@@ -212,11 +212,11 @@ export default function SparkyPage() {
               {loadingSessions ? (
                 <div className="animate-pulse space-y-2">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-12 rounded-xl bg-[#ebe8e6]" />
+                    <div key={i} className="h-12 rounded-xl bg-[#ece5d8]" />
                   ))}
                 </div>
               ) : sessions.length === 0 ? (
-                <p className="text-base text-gray-600 md:text-lg">{urdu ? "ابھی تک کوئی سیشن نہیں" : "No sessions yet"}</p>
+                <p className="text-base text-stone-600 md:text-lg">{urdu ? "ابھی تک کوئی سیشن نہیں" : "No sessions yet"}</p>
               ) : (
                 sessions.map((s) => (
                   <button
@@ -226,12 +226,12 @@ export default function SparkyPage() {
                     onClick={() => setSelectedDateKey(s.dateKey)}
                     className={`flex w-full flex-col rounded-xl border px-3 py-3 text-left transition md:px-4 md:py-3.5 ${
                       s.dateKey === selectedDateKey
-                        ? "border-[#968e8a] bg-[#f4f3f2] shadow-sm"
-                        : "border-[#c3bebb]/40 bg-white hover:border-[#968e8a]/50"
+                        ? "border-[#25211c] bg-[#f7f3ea] shadow-sm"
+                        : "border-[#d9d0c1]/40 bg-white hover:border-[#25211c]/50"
                     }`}
                   >
-                    <span className="text-sm font-bold text-gray-900 md:text-base">{s.dateKey}</span>
-                    <span className="mt-0.5 truncate text-sm text-gray-600 md:text-base">
+                    <span className="text-sm font-bold text-stone-900 md:text-base">{s.dateKey}</span>
+                    <span className="mt-0.5 truncate text-sm text-stone-600 md:text-base">
                       {s.preview || `(${s.messageCount} messages)`}
                     </span>
                   </button>
@@ -241,16 +241,16 @@ export default function SparkyPage() {
           </div>
         </aside>
 
-        <section className="flex min-h-[70vh] flex-1 flex-col overflow-hidden rounded-2xl border border-[#c3bebb]/45 bg-white shadow-sm">
+        <section className="flex min-h-[70vh] flex-1 flex-col overflow-hidden rounded-2xl border border-[#d9d0c1]/45 bg-white shadow-sm">
           <header
-            className="relative border-b border-[#c3bebb]/35 px-5 py-4 text-white sm:px-7 sm:py-5"
-            style={{ backgroundColor: "#968e8a" }}
+            className="relative border-b border-[#d9d0c1]/35 px-5 py-4 text-white sm:px-7 sm:py-5"
+            style={{ backgroundColor: "#25211c" }}
           >
             <div className="max-w-[calc(100%-7.5rem)] sm:max-w-[calc(100%-9rem)]">
               <div className={`flex flex-row items-center gap-3 sm:gap-4 ${urdu ? 'flex-row-reverse' : ''}`} dir="ltr">
                 <Image
                   src={chatbotIcon}
-                  alt={urdu ? "اسپارکی" : "Sparky"}
+                  alt={urdu ? "اے آئی ٹیوٹر" : "AI Tutor"}
                   width={48}
                   height={48}
                   className="h-10 w-10 shrink-0 object-contain md:h-11 md:w-11 lg:h-12 lg:w-12"
@@ -258,7 +258,7 @@ export default function SparkyPage() {
                 />
                 <div className="min-w-0 flex-1">
                   <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">
-                    {urdu ? "اسپارکی" : "Sparky"}
+                    {urdu ? "اے آئی آٹو الیکٹریشن ٹیوٹر" : "AI Auto-Electrician Tutor"}
                   </h1>
                   <p className="mt-1 text-base text-white/95 md:text-lg">
                     {urdu ? "ورچوئل آٹو الیکٹریشن انسٹرکٹر" : "Virtual auto electrician instructor"}
@@ -273,19 +273,19 @@ export default function SparkyPage() {
             </div>
           </header>
 
-          <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto bg-[#f4f3f2]/50 px-4 py-5 sm:px-7 sm:py-6">
+          <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto bg-[#f7f3ea]/50 px-4 py-5 sm:px-7 sm:py-6">
             {messages.length === 0 ? (
-              <div className="rounded-2xl border border-[#c3bebb]/35 bg-white p-6 text-base leading-relaxed text-gray-800 md:p-8 md:text-lg">
+              <div className="rounded-2xl border border-[#d9d0c1]/35 bg-white p-6 text-base leading-relaxed text-stone-800 md:p-8 md:text-lg">
                 {urdu ? (
                   <>
-                    <p className="mb-3 text-lg font-bold text-gray-900 md:text-xl">السلام علیکم</p>
+                    <p className="mb-3 text-lg font-bold text-stone-900 md:text-xl">السلام علیکم</p>
                     <p>
                       آٹو الیکٹریکل نظام، فالٹ ٹربل شوٹنگ، یا حفاظتی مشورہ — اپنا سوال درج کریں۔
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="mb-3 text-lg font-bold text-gray-900 md:text-xl">Hey there !</p>
+                    <p className="mb-3 text-lg font-bold text-stone-900 md:text-xl">Hey there !</p>
                     <p>
                       Ask anything about automotive electrics diagnostics, tools, circuits, safety. Messages for this
                       calendar day stay in this chat.
@@ -307,8 +307,8 @@ export default function SparkyPage() {
                     dir={mine ? "auto" : urduMessage ? "rtl" : "ltr"}
                     className={`max-w-[92%] rounded-2xl border px-4 py-3 leading-relaxed sm:max-w-[85%] md:px-5 md:py-4 ${urduMessage ? "urdu-text" : ""} ${
                       mine
-                        ? "border-[#7a736f] bg-[#968e8a] text-white md:text-lg"
-                        : "border-[#c3bebb]/45 bg-white text-gray-900 prose prose-lg max-w-none md:text-lg [&_p]:my-2 [&_li]:my-1"
+                        ? "border-[#7a736f] bg-[#25211c] text-white md:text-lg"
+                        : "border-[#d9d0c1]/45 bg-white text-stone-900 max-w-none"
                     }`}
                   >
                     {language === "english" && !m.translationPending ? (
@@ -327,7 +327,7 @@ export default function SparkyPage() {
                         onRetry={() => void retryTranslation(m.turnId)} />
                     ) : !mine ? (
                       <>
-                        <ReactMarkdown>{m.content}</ReactMarkdown>
+                        <TutorMarkdown>{m.content}</TutorMarkdown>
                         {m.resources && m.resources.length > 0 && (
                           <ol aria-label={urduMessage ? "تجویز کردہ وسائل" : language === "roman_urdu" ?
                             "Tajweez karda zarae" : "Recommended resources"} className="list-decimal ps-5">
@@ -339,13 +339,13 @@ export default function SparkyPage() {
                           </ol>
                         )}
                         {m.contextStatus?.resources === "unavailable" && (
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-stone-600">
                             {urduMessage ? "وسائل کی تلاش دستیاب نہیں تھی۔" : language === "roman_urdu" ?
                               "Wasail ki talash dastiyab nahin thi." : "Resource search was unavailable."}
                           </p>
                         )}
                         {m.contextStatus?.memory === "unavailable" && (
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-stone-600">
                             {urduMessage ? "سیکھنے کی سابقہ معلومات دستیاب نہیں تھیں۔" : language === "roman_urdu" ?
                               "Seekhne ki pichhli maloomat dastiyab nahin thi." : "Learner memory was unavailable."}
                           </p>
@@ -360,19 +360,19 @@ export default function SparkyPage() {
             })}
             {sending ? (
               <div className="flex justify-start">
-                <div className="rounded-2xl border border-[#c3bebb]/40 bg-white px-4 py-3 text-base text-gray-600 md:px-5 md:py-4 md:text-lg">
-                  {urdu ? "سوچ رہا ہے…" : "Sparky is thinking…"}
+                <div className="rounded-2xl border border-[#d9d0c1]/40 bg-white px-4 py-3 text-base text-stone-600 md:px-5 md:py-4 md:text-lg">
+                  {urdu ? "سوچ رہا ہے…" : "Your tutor is thinking…"}
                 </div>
               </div>
             ) : null}
           </div>
 
-          <footer className="border-t border-[#c3bebb]/30 bg-white p-4 sm:p-6">
+          <footer className="border-t border-[#d9d0c1]/30 bg-white p-4 sm:p-6">
             {sendError && <p role="alert" className="mb-3 text-sm text-red-700">{sendError}</p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <textarea
-                className="min-h-[56px] flex-1 resize-none rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base outline-none transition focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:min-h-[60px] md:px-5 md:py-3.5 md:text-lg"
-                placeholder={urdu ? "اپنا سوال لکھیں…" : "Ask Sparky anything…"}
+                className="min-h-[56px] flex-1 resize-none rounded-xl border border-[#d9d0c1]/45 bg-[#fbf8f2] px-4 py-3 text-base outline-none transition focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:min-h-[60px] md:px-5 md:py-3.5 md:text-lg"
+                placeholder={urdu ? "اپنا سوال لکھیں…" : "Ask your tutor anything…"}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -388,7 +388,7 @@ export default function SparkyPage() {
                 type="button"
                 onClick={() => void send()}
                 disabled={busy || !input.trim()}
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#968e8a] px-6 py-3.5 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#c3bebb] disabled:text-gray-600 md:px-8 md:text-lg"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#25211c] px-6 py-3.5 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#d9d0c1] disabled:text-stone-600 md:px-8 md:text-lg"
               >
                 {urdu ? "بھیجیں" : "Send"}
               </button>

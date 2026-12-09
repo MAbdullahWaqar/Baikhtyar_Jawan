@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_HEADER as HEADER_BROWN } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { X, ChevronRight, BookOpen, CheckCircle2, Loader2 } from "lucide-react";
@@ -7,7 +8,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { learnerFetch } from "@/lib/backendUrl";
 import type { QuizFeedback } from "@/components/QuizFeedbackRetry";
 
-const HEADER_BROWN = "#968e8a";
 
 type QuizQuestion = { question: string; answer: string; difficulty: string };
 
@@ -151,12 +151,12 @@ export default function QuizModal({
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#c3bebb]/50 bg-white shadow-2xl"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#d9d0c1]/50 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 z-10 rounded-full p-2 text-gray-600 transition hover:bg-[#f4f3f2] sm:top-6 sm:right-6"
+          className="absolute top-5 right-5 z-10 rounded-full p-2 text-stone-600 transition hover:bg-[#f7f3ea] sm:top-6 sm:right-6"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -168,15 +168,15 @@ export default function QuizModal({
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1 }}
-              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#c3bebb]/40 shadow-sm"
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#d9d0c1]/40 shadow-sm"
               style={{ backgroundColor: HEADER_BROWN }}
             >
               <BookOpen className="h-10 w-10 text-white" />
             </motion.div>
-            <h2 className="mb-3 text-2xl font-bold text-gray-900 md:text-3xl">
+            <h2 className="mb-3 text-2xl font-bold text-stone-900 md:text-3xl">
               {urdu ? "فوری کوئز کے لیے تیار ہیں؟" : "Ready for a Quick Quiz?"}
             </h2>
-            <p className="mx-auto mb-8 max-w-md text-base leading-relaxed text-gray-700 md:text-lg">
+            <p className="mx-auto mb-8 max-w-md text-base leading-relaxed text-stone-700 md:text-lg">
               {urdu
                 ? `اپنی سطح کے مطابق 5 ذاتی سوالات کے ساتھ "${subtopicTitle}" کی سمجھ چیک کریں۔ سکون سے جواب دیں۔`
                 : `Test your understanding of "${subtopicTitle}" with 5 personalized questions based on your level. Take your time and answer thoughtfully.`}
@@ -207,7 +207,7 @@ export default function QuizModal({
 
         {step === "quiz" && (
           <div className="p-8 md:p-12">
-            <h2 className="mb-6 text-xl font-bold text-gray-900 md:text-2xl">
+            <h2 className="mb-6 text-xl font-bold text-stone-900 md:text-2xl">
               {urdu ? "کوئز:" : "Quiz:"} {subtopicTitle}
             </h2>
             <div className="space-y-8">
@@ -221,12 +221,12 @@ export default function QuizModal({
                   <p className="mb-1 text-sm font-semibold md:text-base" style={{ color: HEADER_BROWN }}>
                   {urdu ? "سوال" : "Question"} {i + 1} · {q.difficulty}
                   </p>
-                  <p className="mb-3 text-base font-semibold text-gray-900 md:text-lg">{q.question}</p>
+                  <p className="mb-3 text-base font-semibold text-stone-900 md:text-lg">{q.question}</p>
                   <textarea
                   value={answers[i]}
                   onChange={(e) => updateAnswer(i, e.target.value)}
                   placeholder={urdu ? "اپنا جواب یہاں لکھیں..." : "Type your answer here..."}
-                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#c3bebb]/45 bg-[#faf8f7] px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#968e8a] focus:ring-2 focus:ring-[#968e8a]/25 md:text-lg"
+                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#d9d0c1]/45 bg-[#fbf8f2] px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-500 focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:text-lg"
                   rows={4}
                   />
                 </motion.div>
@@ -236,7 +236,7 @@ export default function QuizModal({
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
               <button
                 onClick={onClose}
-                className="rounded-xl border border-[#c3bebb]/50 bg-white px-6 py-3 text-base font-semibold text-gray-800 transition hover:bg-[#f4f3f2] md:text-lg"
+                className="rounded-xl border border-[#d9d0c1]/50 bg-white px-6 py-3 text-base font-semibold text-stone-800 transition hover:bg-[#f7f3ea] md:text-lg"
               >
                 {urdu ? "منسوخ کریں" : "Cancel"}
               </button>
@@ -255,7 +255,7 @@ export default function QuizModal({
         {step === "submitting" && (
           <div className="p-12 text-center">
             <Loader2 className="mx-auto mb-4 h-16 w-16 animate-spin" style={{ color: HEADER_BROWN }} />
-            <p className="text-lg font-medium text-gray-700 md:text-xl">{urdu ? "آپ کا کوئز جمع کیا جا رہا ہے..." : "Submitting your quiz..."}</p>
+            <p className="text-lg font-medium text-stone-700 md:text-xl">{urdu ? "آپ کا کوئز جمع کیا جا رہا ہے..." : "Submitting your quiz..."}</p>
           </div>
         )}
 
@@ -266,12 +266,12 @@ export default function QuizModal({
             className="p-8 md:p-12 text-center"
           >
             <div
-              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#c3bebb]/35 bg-[#f4f3f2]"
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d0c1]/35 bg-[#f7f3ea]"
             >
               <CheckCircle2 className="h-12 w-12" style={{ color: HEADER_BROWN }} />
             </div>
-            <h2 className="mb-3 text-2xl font-bold text-gray-900 md:text-3xl">{urdu ? "کوئز جمع ہو گیا!" : "Quiz Submitted!"}</h2>
-            <p className="mb-8 text-base text-gray-600 md:text-lg">
+            <h2 className="mb-3 text-2xl font-bold text-stone-900 md:text-3xl">{urdu ? "کوئز جمع ہو گیا!" : "Quiz Submitted!"}</h2>
+            <p className="mb-8 text-base text-stone-600 md:text-lg">
               {urdu ? "آپ کے جوابات محفوظ ہو گئے ہیں۔ بہت خوب!" : "Your answers have been saved. Great job completing this quiz!"}
             </p>
             <button

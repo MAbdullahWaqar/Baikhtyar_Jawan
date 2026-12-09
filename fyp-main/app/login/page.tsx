@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import AuthShell from "@/components/forms/AuthShell";
+import { Button } from "@/components/ui/Button";
+import { FormMessage, RadioChoice, TextField, FieldLabel, fieldControl } from "@/components/forms/fields";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useAuth, type AuthUser } from "@/contexts/AuthContext";
@@ -73,134 +77,73 @@ function LoginForm() {
     }
   };
 
+  const languages: { value: FormState["preferredLanguage"]; label: string }[] = [
+    { value: "", label: urdu ? "محفوظ کردہ زبان استعمال کریں" : "Use saved preference" },
+    { value: "english", label: "English" },
+    { value: "urdu", label: "Urdu" },
+    { value: "roman_urdu", label: "Roman Urdu" },
+  ];
+
   return (
-    <>
-    <div className={`min-h-screen bg-white text-black flex items-center justify-center px-4 py-10 sm:px-6 sm:py-12 ${urdu ? "urdu-text" : ""}`}>
-      <div className="max-w-5xl w-full grid grid-cols-1 gap-6 items-center lg:grid-cols-2 lg:gap-10">
-        <div
-          className="hidden lg:block h-full rounded-3xl p-10 shadow-lg"
-          style={{ backgroundColor: "#c3bebb" }}
-        >
-          <p className="text-sm uppercase tracking-wide font-semibold mb-4 text-black/80">
-            Teachus
-          </p>
-          <h1 className="text-4xl font-bold leading-tight mb-4">
-            {urdu ? "اپنے ذاتی تعلیمی پورٹل میں خوش آمدید" : "Welcome back to your personalized learning space"}
-          </h1>
-          <p className="text-black/80 text-lg leading-relaxed">
-            {urdu
-              ? "کورسز تک رسائی حاصل کریں، اسیسمنٹس دیکھیں اور اپنی اے آئی ذاتی تعلیمی پیش رفت جاری رکھیں۔"
-              : "Access courses, track assessments, and continue your AI-personalized journey. Login to pick up where you left off."}
-          </p>
-        </div>
+    <AuthShell
+      urdu={urdu}
+      headline={urdu ? "اپنے ذاتی تعلیمی پورٹل میں خوش آمدید" : "Welcome back to your personalized learning space"}
+      blurb={
+        urdu
+          ? "کورسز تک رسائی حاصل کریں، اسیسمنٹس دیکھیں اور اپنی اے آئی ذاتی تعلیمی پیش رفت جاری رکھیں۔"
+          : "Access courses, track assessments, and continue your AI-personalized journey. Login to pick up where you left off."
+      }
+      eyebrow={urdu ? "خوش آمدید" : "Welcome back"}
+      title={urdu ? "لاگ اِن" : "Login"}
+      subtitle={urdu ? `${BRAND.name} کے ساتھ سیکھنا جاری رکھیں۔` : `Continue learning with ${BRAND.name}.`}
+    >
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <TextField
+          required
+          type="email"
+          label={urdu ? "ای میل" : "Email"}
+          value={form.email}
+          onChange={(e) => handleChange("email")(e.target.value)}
+          placeholder={urdu ? "آپ کی ای میل" : "you@example.com"}
+        />
+        <TextField
+          required
+          type="password"
+          label={urdu ? "پاس ورڈ" : "Password"}
+          value={form.password}
+          onChange={(e) => handleChange("password")(e.target.value)}
+          placeholder={urdu ? "اپنا پاس ورڈ درج کریں" : "Enter your password"}
+        />
 
-        <div className="bg-white rounded-3xl border border-gray-200 shadow-lg p-5 sm:p-6 lg:p-8">
-          <div className="mb-6">
-            <p className="text-sm uppercase tracking-wide font-semibold text-gray-500">
-              {urdu ? "خوش آمدید" : "Welcome back"}
-            </p>
-            <h2 className="text-3xl font-bold mt-2">{urdu ? "لاگ اِن" : "Login"}</h2>
-            <p className="text-gray-500 mt-1">{urdu ? "Teachus کے ساتھ سیکھنا جاری رکھیں۔" : "Continue learning with Teachus."}</p>
+        <div>
+          <FieldLabel>{urdu ? "سیکھنے کی زبان" : "Learning Language Preference"}</FieldLabel>
+          <div className={`${fieldControl} flex flex-wrap items-center gap-x-5 gap-y-2`}>
+            {languages.map((language) => (
+              <RadioChoice
+                key={language.value}
+                name="preferredLanguage"
+                label={language.label}
+                checked={form.preferredLanguage === language.value}
+                onChange={() => handleChange("preferredLanguage")(language.value)}
+              />
+            ))}
           </div>
-
-          <form className="space-y-5" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{urdu ? "ای میل" : "Email"}</label>
-              <input
-                required
-                type="email"
-                value={form.email}
-                onChange={(e) => handleChange("email")(e.target.value)}
-                placeholder={urdu ? "آپ کی ای میل" : "you@example.com"}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{urdu ? "پاس ورڈ" : "Password"}</label>
-              <input
-                required
-                type="password"
-                value={form.password}
-                onChange={(e) => handleChange("password")(e.target.value)}
-                placeholder={urdu ? "اپنا پاس ورڈ درج کریں" : "Enter your password"}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10 transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{urdu ? "سیکھنے کی زبان" : "Learning Language Preference"}</label>
-              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 px-4 py-3">
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                  <input
-                    type="radio"
-                    name="preferredLanguage"
-                    checked={form.preferredLanguage === ""}
-                    onChange={() => handleChange("preferredLanguage")("")}
-                  />
-                  {urdu ? "محفوظ کردہ زبان استعمال کریں" : "Use saved preference"}
-                </label>
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                  <input
-                    type="radio"
-                    name="preferredLanguage"
-                    checked={form.preferredLanguage === "english"}
-                    onChange={() => handleChange("preferredLanguage")("english")}
-                  />
-                  English
-                </label>
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                  <input
-                    type="radio"
-                    name="preferredLanguage"
-                    checked={form.preferredLanguage === "urdu"}
-                    onChange={() => handleChange("preferredLanguage")("urdu")}
-                  />
-                  Urdu
-                </label>
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                  <input
-                    type="radio"
-                    name="preferredLanguage"
-                    checked={form.preferredLanguage === "roman_urdu"}
-                    onChange={() => handleChange("preferredLanguage")("roman_urdu")}
-                  />
-                  Roman Urdu
-                </label>
-              </div>
-            </div>
-
-            {message && (
-              <div
-                className={`rounded-xl px-4 py-3 text-sm ${
-                  message.type === "success"
-                    ? "bg-green-50 text-green-700 border border-green-200"
-                    : "bg-red-50 text-red-700 border border-red-200"
-                }`}
-              >
-                {message.text}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-black text-white py-3 rounded-xl font-semibold transition-transform duration-300 hover:scale-[1.01] hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {loading ? (urdu ? "لاگ اِن ہو رہا ہے..." : "Signing in...") : (urdu ? "لاگ اِن" : "Login")}
-            </button>
-          </form>
-
-          <p className="text-sm text-gray-600 mt-6 text-center">
-            {urdu ? "Teachus پر نئے ہیں؟" : "New to Teachus?"}{" "}
-            <Link href="/register" className="font-semibold text-black hover:underline">
-              {urdu ? "اکاؤنٹ بنائیں" : "Create an account"}
-            </Link>
-          </p>
         </div>
-      </div>
-    </div>
-    </>
+
+        <FormMessage message={message} />
+
+        <Button type="submit" variant="dark" disabled={loading} className="w-full !py-4">
+          {loading ? (urdu ? "لاگ اِن ہو رہا ہے..." : "Signing in...") : urdu ? "لاگ اِن" : "Login"}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-brand-500">
+        {urdu ? `${BRAND.name} پر نئے ہیں؟` : `New to ${BRAND.name}?`}{" "}
+        <Link href="/register" className="font-extrabold text-brand-900 underline decoration-spark-500 decoration-2 underline-offset-4">
+          {urdu ? "اکاؤنٹ بنائیں" : "Create an account"}
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
 
@@ -208,8 +151,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center">
-          <p className="text-gray-500">Loading...</p>
+        <div className="paper-grid flex min-h-screen items-center justify-center">
+          <p className="text-brand-500">Loading...</p>
         </div>
       }
     >
@@ -217,4 +160,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-

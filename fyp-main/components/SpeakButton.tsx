@@ -72,7 +72,7 @@ export function SpeakButton({
   const baseBtn =
     variant === "onPrimary"
       ? "border-white/35 bg-white/15 text-white hover:bg-white/25 hover:border-white/50"
-      : "border-[#c3bebb]/50 bg-white text-[#5c5755] hover:border-[#968e8a] hover:bg-[#faf8f7] hover:text-gray-900";
+      : "border-[#d9d0c1]/50 bg-white text-[#4d453a] hover:border-[#25211c] hover:bg-[#fbf8f2] hover:text-stone-900";
 
   return (
     <button
@@ -80,7 +80,7 @@ export function SpeakButton({
       onClick={toggle}
       title={speaking ? "Stop" : label}
       aria-label={speaking ? "Stop speaking" : label}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${variant === "onPrimary" ? "focus-visible:ring-white/70" : "focus-visible:ring-[#968e8a]"} ${baseBtn} ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${variant === "onPrimary" ? "focus-visible:ring-white/70" : "focus-visible:ring-[#25211c]"} ${baseBtn} ${className}`}
     >
       {speaking ? <Square className="h-4 w-4 fill-current" strokeWidth={0} /> : <Volume2 className="h-5 w-5" strokeWidth={2} />}
     </button>

@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, BookOpen, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import Wordmark from "@/components/brand/Wordmark";
+import { fieldControl } from "@/components/forms/fields";
+import { buttonClass } from "@/components/ui/Button";
 import type { FormEvent } from "react";
 import type { UILanguage } from "@/lib/uiLanguage";
 import {
@@ -9,8 +12,8 @@ import {
 } from "./copy";
 import { useOnboarding } from "./useOnboarding";
 
-const control = "w-full rounded-xl border border-[#d9d6ce] bg-white px-4 py-3 text-base text-[#242c27] outline-none focus:border-[#426251] focus:ring-2 focus:ring-[#426251]/20";
-const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2d493c] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#223a2f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#426251] disabled:opacity-60";
+const control = fieldControl;
+const primary = buttonClass("dark", "min-h-11");
 const steps = [1, 2, 3] as const;
 
 function countWords(text: string): number {
@@ -35,7 +38,7 @@ function TextAnswer({
   return (
     <div>
       <label htmlFor={id} className="mb-2 block font-medium">{label}</label>
-      {hint && <p id={`${id}-hint`} className="mb-3 text-sm text-[#5c645d]">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="mb-3 text-sm text-[#6a5f50]">{hint}</p>}
       <textarea
         id={id}
         dir="auto"
@@ -49,7 +52,7 @@ function TextAnswer({
         aria-invalid={overLimit}
         aria-describedby={hint ? `${id}-hint ${id}-count` : `${id}-count`}
       />
-      <p id={`${id}-count`} className={`mt-2 text-end text-sm ${overLimit ? "font-medium text-red-700" : "text-[#5c645d]"}`}>
+      <p id={`${id}-count`} className={`mt-2 text-end text-sm ${overLimit ? "font-medium text-red-700" : "text-[#6a5f50]"}`}>
         {wordCount(words)}
       </p>
     </div>
@@ -82,35 +85,30 @@ export default function OnboardingPage() {
     <main
       dir={rightToLeft ? "rtl" : "ltr"}
       lang={rightToLeft ? "ur" : language === "roman_urdu" ? "ur-Latn" : "en"}
-      className={`min-h-screen bg-[#f7f5ee] text-[#252c26] ${rightToLeft ? "urdu-text [zoom:1]!" : ""}`}
+      className={`paper-grid min-h-screen text-brand-900 ${rightToLeft ? "urdu-text [zoom:1]!" : ""}`}
     >
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <div className="flex items-center gap-2.5 font-semibold">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#2d493c] text-white">
-            <BookOpen className="size-5" aria-hidden="true" />
-          </span>
-          <span dir="ltr">Teachus</span>
-        </div>
-        <button type="button" onClick={logout} className="rounded px-1 py-1 text-sm font-medium text-[#536656] underline-offset-4 hover:underline">
+        <Wordmark />
+        <button type="button" onClick={logout} className="rounded px-1 py-1 text-sm font-medium text-[#6a5f50] underline-offset-4 hover:underline">
           {copy.signOut}
         </button>
       </header>
 
       <div className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-14">
         <div className="mb-8 max-w-3xl sm:mb-10">
-          <h1 className="mb-3 text-3xl font-semibold tracking-tight sm:text-[2.6rem]">{copy.title}</h1>
-          <p className="max-w-xl text-[#565f57]">{copy.intro}</p>
+          <h1 className="display mb-3 text-4xl sm:text-6xl">{copy.title}</h1>
+          <p className="max-w-xl text-[#6a5f50]">{copy.intro}</p>
         </div>
         <div className="grid items-start gap-6 md:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
-          <nav aria-label={copy.title} className="rounded-2xl border border-[#dedbd1] bg-[#efede4] p-3">
+          <nav aria-label={copy.title} className="rounded-2xl border border-[#e4dccd] bg-[#efe8dc] p-3">
             <ol className="grid gap-1.5">
               {steps.map((step) => (
                 <li key={step} aria-current={step === draft.step ? "step" : undefined}
                     className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm ${
-                      step === draft.step ? "bg-white font-semibold text-[#254032] shadow-sm" : "text-[#535c54]"
+                      step === draft.step ? "bg-white font-semibold text-[#25211c] shadow-sm" : "text-[#6a5f50]"
                     }`}>
                   <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                    step <= draft.step ? "bg-[#2d493c] text-white" : "bg-[#e0ded3]"
+                    step <= draft.step ? "bg-[#25211c] text-white" : "bg-[#e4dccd]"
                   }`}>
                     {step < draft.step ? <Check className="size-4" aria-hidden="true" /> : step}
                   </span>
@@ -120,7 +118,7 @@ export default function OnboardingPage() {
             </ol>
           </nav>
 
-          <section className="rounded-2xl border border-[#dedbd1] bg-white p-5 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-[#e4dccd] bg-white p-5 shadow-sm sm:p-8">
             {editing ? (
               <form noValidate onSubmit={advance}>
                 <h2 className="mb-6 text-xl font-semibold" aria-live="polite">{copy.stages[draft.step - 1]}</h2>
@@ -136,7 +134,7 @@ export default function OnboardingPage() {
                             <option key={value} value={value}>{label}</option>,
                           )}
                         </select>
-                        <p id="learning-language-hint" className="mt-2 text-sm text-[#5c645d]">{copy.languageHint}</p>
+                        <p id="learning-language-hint" className="mt-2 text-sm text-[#6a5f50]">{copy.languageHint}</p>
                       </div>
                       <div>
                         <label htmlFor="teaching-style" className="mb-2 block font-medium">{copy.teachingStyle}</label>
@@ -162,7 +160,7 @@ export default function OnboardingPage() {
                             <option key={value} value={value}>{label}</option>,
                           )}
                         </select>
-                        <p id="starting-hint" className="mt-2 text-sm text-[#5c645d]">{copy.startingHint}</p>
+                        <p id="starting-hint" className="mt-2 text-sm text-[#6a5f50]">{copy.startingHint}</p>
                       </div>
                       <TextAnswer id="experience" label={copy.experience} value={draft.experience} rows={4}
                                   placeholder={copy.experienceExample} wordCount={copy.wordCount}
@@ -175,11 +173,11 @@ export default function OnboardingPage() {
                                 onChange={(value) => edit("learningDetails", value)} required />
                   )}
                 </fieldset>
-                {error && <p role="alert" className="mt-5 rounded-lg bg-[#fff1ee] px-4 py-3 text-sm text-red-800">{copy[error]}</p>}
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#eeece5] pt-5">
+                {error && <p role="alert" className="mt-5 rounded-lg bg-[#ffe9dc] px-4 py-3 text-sm text-red-800">{copy[error]}</p>}
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece5d8] pt-5">
                   {draft.step > 1 ? (
                     <button type="button" disabled={busy} onClick={() => void move((draft.step - 1) as Step)}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#426251] hover:underline disabled:opacity-60">
+                            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#b4470f] hover:underline disabled:opacity-60">
                       <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
                       {copy.back}
                     </button>
@@ -196,7 +194,7 @@ export default function OnboardingPage() {
                 {phase === "failed" || phase === "load_failed" ? (
                   <>
                     <h2 className="text-xl font-semibold">{phase === "failed" ? copy.failedTitle : copy.unavailable}</h2>
-                    {phase === "failed" && <p className="text-[#565f57]">{copy.failedHint}</p>}
+                    {phase === "failed" && <p className="text-[#6a5f50]">{copy.failedHint}</p>}
                     <button type="button" className={`${primary} self-start`} disabled={busy}
                             onClick={() => phase === "failed" ? void finish(true) : void refresh()}>
                       {busy ? copy.waiting : copy.retry}
@@ -204,9 +202,9 @@ export default function OnboardingPage() {
                   </>
                 ) : (
                   <>
-                    <Loader2 className="size-6 animate-spin text-[#426251]" aria-hidden="true" />
+                    <Loader2 className="size-6 animate-spin text-[#b4470f]" aria-hidden="true" />
                     <h2 className="text-xl font-semibold">{phase === "processing" ? copy.processingTitle : copy.loading}</h2>
-                    {phase === "processing" && <p className="text-[#565f57]">{copy.processingHint}</p>}
+                    {phase === "processing" && <p className="text-[#6a5f50]">{copy.processingHint}</p>}
                   </>
                 )}
                 {error && phase !== "load_failed" && <p role="alert" className="text-sm text-red-800">{copy[error]}</p>}

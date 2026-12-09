@@ -79,7 +79,7 @@ export default function ContentLoader({ urdu = false }: { urdu?: boolean }) {
   return (
     <div
       className={`min-h-screen flex flex-col items-center justify-start sm:justify-center px-5 sm:px-10 py-12 sm:py-16 lg:py-20 select-none
-        bg-gradient-to-b from-[#f3f0ee] via-[#e9e5e3] to-[#ddd8d5] text-black
+        page-bg text-black
         ${urdu ? "urdu-text" : ""}`}
     >
       <div className="w-full max-w-2xl lg:max-w-3xl mx-auto flex flex-col items-center">
@@ -88,28 +88,28 @@ export default function ContentLoader({ urdu = false }: { urdu?: boolean }) {
         </h1>
 
         <div
-          className="w-full rounded-3xl border border-gray-300 bg-white shadow-sm
+          className="w-full rounded-3xl border border-stone-300 bg-white shadow-sm
           px-7 py-9 sm:px-10 sm:py-11 lg:px-12 lg:py-12 min-h-[12rem] sm:min-h-[14rem]"
         >
-          <p className="text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-gray-700 mb-6 sm:mb-7 lg:mb-8 text-center normal-case tracking-normal">
+          <p className="text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-stone-700 mb-6 sm:mb-7 lg:mb-8 text-center normal-case tracking-normal">
             {labelDidYouKnow}
           </p>
 
           <div className="relative min-h-[7rem] sm:min-h-[8.5rem] lg:min-h-[9.5rem]">
             <p
               key={tipIndex}
-              className="text-lg sm:text-xl lg:text-2xl leading-relaxed lg:leading-snug text-gray-800 text-center"
+              className="text-lg sm:text-xl lg:text-2xl leading-relaxed lg:leading-snug text-stone-800 text-center"
             >
               {line}
             </p>
           </div>
 
-          <div className="mt-8 sm:mt-10 pt-7 sm:pt-8 border-t border-gray-200">
+          <div className="mt-8 sm:mt-10 pt-7 sm:pt-8 border-t border-stone-200">
             <div className="flex justify-center gap-2 flex-wrap pb-2">
               {dots.map((active, i) => (
                 <span
                   key={i}
-                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#6f6461]" : "w-2.5 sm:w-3 bg-gray-300"}`}
+                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#6a5f50]" : "w-2.5 sm:w-3 bg-stone-300"}`}
                   aria-hidden
                 />
               ))}
