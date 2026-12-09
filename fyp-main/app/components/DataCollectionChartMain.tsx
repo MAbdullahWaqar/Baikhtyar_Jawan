@@ -8,7 +8,7 @@ const BAR_DATA = {
 };
 
 const COURSES = ["Track 1 · 3 mo", "Track 2 · 6 mo", "Track 3 · 12 mo"];
-const BAR_COLORS = ["#174d37", "#78716c", "#d6d3d1"];
+const BAR_COLORS = ["#25211c", "#78716c", "#d6d3d1"];
 const BAR_BORDERS = ["#1c1917", "#44403c", "#a8a29e"];
 
 function makeTrend(data: number[]) {
@@ -133,7 +133,7 @@ function SingleChart({ id, data, yLabel, yMax, animate, urdu }: ChartProps) {
             legend: { display: false },
             tooltip: {
               backgroundColor: isDark ? "#292524" : "#ffffff",
-              borderColor: isDark ? "#174d37" : "#d6d3d1",
+              borderColor: isDark ? "#25211c" : "#d6d3d1",
               borderWidth: 1,
               titleColor: LABEL,
               bodyColor: TICK,

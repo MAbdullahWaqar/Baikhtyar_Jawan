@@ -109,7 +109,7 @@ export default function ContentLoader({ urdu = false }: { urdu?: boolean }) {
               {dots.map((active, i) => (
                 <span
                   key={i}
-                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#174d37]" : "w-2.5 sm:w-3 bg-gray-300"}`}
+                  className={`h-2.5 sm:h-3 rounded-full ${active ? "w-11 sm:w-12 bg-[#25211c]" : "w-2.5 sm:w-3 bg-gray-300"}`}
                   aria-hidden
                 />
               ))}

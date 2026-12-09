@@ -201,6 +201,8 @@ export default function StudioView() {
 
   useEffect(() => {
     setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
+    const asked = new URLSearchParams(window.location.search).get("q");
+    if (asked) setInput(asked.slice(0, 300));
   }, []);
 
   // Count seconds while an answer is being prepared, so a long wait never feels frozen.
@@ -224,7 +226,7 @@ export default function StudioView() {
   // Guided learning is for signed-in learners, like Sparky and Assessment.
   useEffect(() => {
     if (!authLoading && (!isLoggedIn || !user?.sessionToken)) {
-      router.replace("/login?returnTo=/tutor");
+      router.replace(`/login?returnTo=${encodeURIComponent(`/tutor${window.location.search}`)}`);
     }
   }, [authLoading, isLoggedIn, user?.sessionToken, router]);
 

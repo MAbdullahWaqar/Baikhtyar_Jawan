@@ -2,23 +2,24 @@
 
 import Link from "next/link";
 import HeroDemo from "@/app/components/HeroDemo";
+import HeroEngine from "@/app/components/HeroEngine";
+import Preloader from "@/app/components/Preloader";
+import { Drift, Reveal } from "@/app/components/motion";
 import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowRight,
   BarChart3,
   Brain,
-  CheckCircle2,
   ClipboardCheck,
+  FileText,
   Gauge,
   Languages,
   Library,
   MessageCircle,
   Minus,
   Plus,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
+  PlayCircle,
   Volume2,
   Wand2,
 } from "lucide-react";
@@ -31,7 +32,6 @@ import logoNavttc from "./images/navttc.png";
 import logoDaad from "./images/daad.png";
 import logoDfki from "./images/dfki.png";
 import logoMachvis from "./images/machvis.png";
-import sparkyIcon from "./images/chatbot.png";
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -49,29 +49,6 @@ export default function Home() {
     { name: "DAAD", src: logoDaad, compact: true },
     { name: "DFKI", src: logoDfki, large: true },
     { name: "MachVIS", src: logoMachvis },
-  ];
-
-  const highlights = [
-    {
-      icon: Gauge,
-      title: t("Adapts to your level", "آپ کی سطح کے مطابق"),
-      body: t("From Beginner to Advanced, automatically", "ابتدائی سے اعلیٰ تک، خود بخود"),
-    },
-    {
-      icon: Languages,
-      title: t("In your language", "آپ کی زبان میں"),
-      body: t("English, Urdu or Roman Urdu", "انگریزی، اردو یا رومن اردو"),
-    },
-    {
-      icon: Library,
-      title: t("Videos, articles & PDFs", "ویڈیوز، مضامین اور PDF"),
-      body: t("Picked for every question", "ہر سوال کے لیے منتخب"),
-    },
-    {
-      icon: ShieldCheck,
-      title: t("Safety first", "حفاظت پہلے"),
-      body: t("Precautions before any hands-on step", "ہر عملی قدم سے پہلے احتیاطیں"),
-    },
   ];
 
   const features = [
@@ -149,31 +126,6 @@ export default function Home() {
     },
   ];
 
-  const sparkyPoints = [
-    t("Knows your level and the weak spots from your last quiz", "آپ کی سطح اور پچھلے کوئز کی کمزوریاں جانتا ہے"),
-    t("Answers from the NAVTTC, TEVTA and BTEC curriculum material", "NAVTTC، TEVTA اور BTEC نصابی مواد سے جواب دیتا ہے"),
-    t("Adds a video, article and PDF when they would help", "جب مفید ہو تو ویڈیو، مضمون اور PDF بھی دیتا ہے"),
-    t("Saves your chats day by day, and can read answers aloud", "آپ کی چیٹس دن بہ دن محفوظ کرتا ہے اور جوابات سنا بھی سکتا ہے"),
-  ];
-
-  const resourceBenefits = [
-    {
-      icon: Gauge,
-      title: t("Matched to your level", "آپ کی سطح کے مطابق"),
-      body: t("A beginner gets introductions, an advanced learner gets testing and troubleshooting.", "ابتدائی سیکھنے والے کو تعارف ملتا ہے، اعلیٰ سطح والے کو ٹیسٹنگ اور خرابی کی تشخیص۔"),
-    },
-    {
-      icon: CheckCircle2,
-      title: t("Checked before you see them", "دکھانے سے پہلے جانچے ہوئے"),
-      body: t("Every link is opened first, so you never land on a dead page.", "ہر لنک پہلے کھول کر دیکھا جاتا ہے، اس لیے آپ کبھی خراب صفحے پر نہیں پہنچتے۔"),
-    },
-    {
-      icon: ShieldCheck,
-      title: t("No shops or advertisements", "نہ دکانیں، نہ اشتہار"),
-      body: t("Shops, CVs and social media posts are filtered out.", "دکانیں، سی وی اور سوشل میڈیا پوسٹس ہٹا دی جاتی ہیں۔"),
-    },
-  ];
-
   const faqs = [
     {
       q: t("How does the system know my level?", "نظام کو میری سطح کیسے معلوم ہوتی ہے؟"),
@@ -218,111 +170,181 @@ export default function Home() {
 
   const primaryCta = isLoggedIn ? "/dashboard" : "/register";
 
+  const marqueeTop = t("Your level · Your language · Your pace · ", "آپ کی سطح · آپ کی زبان · آپ کی رفتار · ");
+  const marqueeBottom = t("Ask · Learn · Fix the fault · Ask · ", "پوچھیں · سیکھیں · خرابی ٹھیک کریں · ");
+
+  const photo = (src: string, caption: string, extra: string) => (
+    <figure className={extra}>
+      <figcaption className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-400">{caption}</figcaption>
+      <div className="overflow-hidden rounded-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="h-full w-full object-cover transition duration-700 hover:scale-105" />
+      </div>
+    </figure>
+  );
+
   return (
-    <div className={`min-h-screen bg-[#fbf8f2] text-stone-900 ${urdu ? "urdu-text" : ""}`}>
+    <div className={`min-h-screen overflow-x-clip bg-[#f6f1e8] text-brand-900 ${urdu ? "urdu-text" : ""}`}>
+      <Preloader />
       <LandingNavbar />
 
-      {/* ───────── Hero ───────── */}
-      <section className="hero-glow relative overflow-hidden text-white">
-        <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-60" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g fill="none" stroke="rgba(167,243,208,0.14)" strokeWidth="1.5">
-            <path d="M0 120H220l40 40h180l30-30h220" />
-            <path d="M0 330H140l50-50h260l40 40h300" />
-            <path d="M0 560H300l60-60h220l40 40h380" />
-            <path d="M700 0v120l50 50v180l-40 40v120" />
-            <path d="M980 0v200l-60 60v220l60 60v160" />
-          </g>
-          <g fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round">
-            <path className="trace-run" d="M0 120H220l40 40h180l30-30h220" />
-            <path className="trace-run slow" d="M0 330H140l50-50h260l40 40h300" />
-            <path className="trace-run" style={{ animationDelay: "-2s" }} d="M700 0v120l50 50v180l-40 40v120" />
-            <path className="trace-run slow" d="M980 0v200l-60 60v220l60 60v160" />
-          </g>
-          <g fill="#fbbf24" fillOpacity="0.55">
-            <circle cx="440" cy="160" r="3.5" />
-            <circle cx="750" cy="170" r="3.5" />
-            <circle cx="920" cy="260" r="3.5" />
-            <circle cx="360" cy="500" r="3.5" />
-          </g>
-        </svg>
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24">
-          <div className="min-w-0 lg:col-span-6">
-            <p className="rise-in inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-50 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-spark-400 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-spark-400" />
-              </span>
-              {t("Built on NAVTTC & TEVTA curricula", "NAVTTC اور TEVTA نصاب پر مبنی")}
-            </p>
-            <h1 className="rise-in rise-in-1 mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.6rem]">
-              {t("Learn the trade.", "کام سیکھیں۔")}
-              <br />
-              <span className="bg-gradient-to-r from-spark-300 via-spark-400 to-spark-500 bg-clip-text text-transparent">
-                {t("Your way, your language.", "اپنے انداز، اپنی زبان میں۔")}
-              </span>
-            </h1>
-            <p className="rise-in rise-in-2 mt-6 max-w-xl text-lg leading-relaxed text-emerald-50/80">
-              {t(
-                "A tutor that remembers your level and mistakes, explains in English, Urdu or Roman Urdu, and hands you the right video, article and PDF with every answer.",
-                "ایک ٹیوٹر جو آپ کی سطح اور غلطیاں یاد رکھتا ہے، انگریزی، اردو یا رومن اردو میں سمجھاتا ہے، اور ہر جواب کے ساتھ صحیح ویڈیو، مضمون اور PDF دیتا ہے۔"
-              )}
-            </p>
-            {!isLoading && (
-              <div className="rise-in rise-in-3 mt-9 flex flex-wrap items-center gap-3">
-                <Link
-                  href={primaryCta}
-                  className="group inline-flex items-center gap-2 rounded-xl bg-spark-400 px-7 py-3.5 text-sm font-bold text-stone-900 shadow-lg shadow-spark-500/30 transition hover:bg-spark-300"
-                >
-                  {isLoggedIn ? t("Go to my dashboard", "میرے ڈیش بورڈ پر جائیں") : t("Start learning free", "مفت سیکھنا شروع کریں")}
-                  <ArrowRight className={arrow} />
-                </Link>
-                <Link
-                  href="/tutor"
-                  className="group inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15"
-                >
-                  <Sparkles className="h-4 w-4 text-spark-400" />
-                  {t("Try guided learning", "رہنمائی شدہ سیکھنا آزمائیں")}
-                </Link>
-              </div>
+      {/* ───────── Hero: the engine drawing ───────── */}
+      <section className="topo relative grid min-h-[calc(100svh-68px)] items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h1 className="rise-in text-[12vw] sm:text-6xl xl:text-7xl">
+            <span className="display block">{t("See what\u2019s", "دیکھیں")}</span>
+            <span className="serif block leading-[0.95] text-spark-600">{t("under the hood", "بونٹ کے نیچے کیا ہے")}</span>
+          </h1>
+          <p className="rise-in rise-in-1 mt-5 max-w-md text-base leading-relaxed text-brand-700">
+            {t(
+              "A tutor that remembers your level and mistakes, and explains auto electrics in English, Urdu or Roman Urdu.",
+              "ایک ٹیوٹر جو آپ کی سطح اور غلطیاں یاد رکھتا ہے، اور آٹو الیکٹرکس انگریزی، اردو یا رومن اردو میں سمجھاتا ہے۔"
             )}
-            <ul className="rise-in rise-in-3 mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-emerald-100/70">
-              <li className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-spark-400" />{t("3 languages", "3 زبانیں")}</li>
-              <li className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-spark-400" />{t("Adapts after every quiz", "ہر کوئز کے بعد ڈھلتا ہے")}</li>
-              <li className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-spark-400" />{t("Self-paced", "اپنی رفتار سے")}</li>
-            </ul>
-          </div>
-
-          <div className="rise-in rise-in-2 min-w-0 lg:col-span-6">
-            <HeroDemo />
-          </div>
+          </p>
+          {!isLoading && (
+            <Link href={primaryCta} className="btn-volt rise-in rise-in-2 mt-7">
+              {isLoggedIn ? t("My dashboard", "میرا ڈیش بورڈ") : t("Start learning free", "مفت سیکھنا شروع کریں")}
+              <ArrowRight className={arrow} />
+            </Link>
+          )}
+          <p className="mt-7 flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-500">
+            <span className="h-2.5 w-2.5 shrink-0 animate-ping rounded-full bg-spark-500" />
+            {t("Tap any part of the engine to ask the tutor", "ٹیوٹر سے پوچھنے کے لیے انجن کا کوئی پرزہ دبائیں")}
+          </p>
+        </div>
+        <div className="rise-in rise-in-2 min-w-0 lg:col-span-8">
+          <HeroEngine />
         </div>
       </section>
 
-      {/* ───────── Highlights ───────── */}
-      <section className="border-b border-stone-200 bg-[#fbf8f2]">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 shadow-sm lg:grid-cols-4">
-            {highlights.map((h) => (
-              <div key={h.title} className="bg-white px-5 py-5 sm:px-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50">
-                  <h.icon className="h-5 w-5 text-brand-600" />
-                </span>
-                <p className="mt-3 text-sm font-semibold text-stone-900">{h.title}</p>
-                <p className="mt-0.5 text-xs leading-snug text-stone-500 sm:text-sm">{h.body}</p>
-              </div>
-            ))}
+      {/* ───────── Giant moving type + Sparky live ───────── */}
+      <section className="topo relative overflow-hidden bg-brand-900 py-24 text-[#f6f1e8]">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-4 whitespace-nowrap" aria-hidden="true">
+          <Drift x={-700}>
+            <p className="serif ps-[10vw] text-[13vw] leading-none text-spark-400">{marqueeTop.repeat(3)}</p>
+          </Drift>
+          <Drift x={700}>
+            <p className="display -ms-[90vw] text-[13vw] text-[#f6f1e8]/90">{marqueeBottom.repeat(3)}</p>
+          </Drift>
+        </div>
+        <Reveal className="relative mx-auto max-w-xl px-5">
+          <p className="mb-4 text-center text-[11px] font-extrabold uppercase tracking-[0.25em] text-spark-400">
+            {t("A message to Sparky", "اسپارکی کو پیغام")}
+          </p>
+          <HeroDemo />
+        </Reveal>
+      </section>
+
+      {/* ───────── Floating story ───────── */}
+      <section className="topo relative overflow-hidden px-5 py-28 sm:px-10">
+        <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-16 md:grid-cols-12">
+          <Drift y={-90} className="md:col-span-3">
+            {photo("/images/image2.png", t("Lighting circuits", "لائٹنگ سرکٹ"), "")}
+          </Drift>
+          <div className="md:col-span-5 md:col-start-5">
+            <Reveal>
+              <p className="serif text-center text-3xl leading-tight sm:text-5xl">
+                {t("It doesn\u2019t matter ", "یہ اہم نہیں کہ آپ ")}
+                <span className="display">{t("where", "کہاں")}</span>
+                {t(" you start. It\u2019s ", " سے شروع کرتے ہیں۔ اہم یہ ہے کہ ")}
+                <span className="display">{t("how", "کیسے")}</span>
+                {t(" you progress.", " آگے بڑھتے ہیں۔")}
+              </p>
+            </Reveal>
           </div>
+          <Drift y={120} className="hidden md:col-span-2 md:col-start-11 md:block">
+            {photo("/images/image3.png", t("Dashboard & instruments", "ڈیش بورڈ اور آلات"), "grayscale")}
+          </Drift>
+
+          <Drift y={70} className="md:col-span-3 md:col-start-2">
+            <div className="rounded-xl bg-brand-900 p-5 text-[#f6f1e8] shadow-2xl">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-300">{t("Example level", "مثالی سطح")}</p>
+              <p className="display mt-3 text-3xl text-spark-400">{t("Intermediate", "درمیانی")}</p>
+              <div className="mt-4 h-2 rounded-full bg-white/10">
+                <div className="h-full w-[52%] rounded-full bg-spark-400" />
+              </div>
+              <p className="mt-3 text-sm text-brand-200">{t("Changes only when 2 of your last 3 quizzes agree.", "صرف تب بدلتی ہے جب آخری 3 میں سے 2 کوئز متفق ہوں۔")}</p>
+            </div>
+          </Drift>
+          <Drift y={-60} className="md:col-span-5 md:col-start-6">
+            {photo("/images/image4.png", t("Safety systems", "حفاظتی نظام"), "")}
+          </Drift>
+
+          <Drift y={-110} className="md:col-span-4">
+            {photo("/images/image1.png", t("Hands-on trade", "عملی کام"), "")}
+          </Drift>
+          <div className="md:col-span-4 md:col-start-6">
+            <Reveal>
+              <p className="serif text-2xl leading-snug sm:text-3xl">
+                {t(
+                  "Every question gets one video, one article and one PDF, opened and checked before you see them.",
+                  "ہر سوال کے ساتھ ایک ویڈیو، ایک مضمون اور ایک PDF، دکھانے سے پہلے کھول کر جانچے ہوئے۔"
+                )}
+              </p>
+            </Reveal>
+          </div>
+          <Drift y={100} className="md:col-span-3 md:col-start-10">
+            <div className="space-y-3">
+              {[
+                { icon: PlayCircle, label: t("Video", "ویڈیو") },
+                { icon: FileText, label: t("Article", "مضمون") },
+                { icon: Library, label: "PDF" },
+              ].map((r, i) => (
+                <div key={r.label} className="flex items-center gap-3 rounded-xl border-2 border-brand-900 bg-white p-4" style={{ marginInlineStart: i * 18 }}>
+                  <r.icon className="h-6 w-6" />
+                  <span className="display text-xl">{r.label}</span>
+                </div>
+              ))}
+            </div>
+          </Drift>
+        </div>
+      </section>
+
+      {/* ───────── Toolkit ───────── */}
+      <section id="features" className="scroll-mt-20 bg-[#12100e] px-4 py-24 text-[#f6f1e8] sm:px-8">
+        <Reveal>
+          <h2 className="text-5xl sm:text-7xl lg:text-8xl">
+            <span className="display block">{t("The toolkit", "ٹول کٹ")}</span>
+            <span className="serif block text-spark-400">{t("built around you", "آپ کے لیے بنی")}</span>
+          </h2>
+        </Reveal>
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f, i) => (
+            <Reveal key={f.title} as="article" delay={(i % 3) * 90} className="h-full">
+              <div className="notch group flex h-full min-h-[17rem] flex-col justify-between rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-300 hover:bg-spark-400 hover:text-brand-900">
+                <div className="flex items-start justify-between">
+                  <f.icon className="h-12 w-12 text-spark-400 transition duration-500 group-hover:rotate-[-10deg] group-hover:scale-110 group-hover:text-brand-900" strokeWidth={1.4} />
+                  <span className="serif text-2xl text-white/25 group-hover:text-brand-900/50">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <div>
+                  <h3 className="display text-2xl leading-none">{f.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed opacity-75">{f.body}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-12 flex justify-center">
+          <Link href="/tutor" className="btn-volt">
+            {t("Open the tutor", "ٹیوٹر کھولیں")}
+            <ArrowRight className={arrow} />
+          </Link>
         </div>
       </section>
 
       {/* ───────── Partners (logos unchanged) ───────── */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-stone-400">
-            {t("In collaboration with", "اشتراک کے ساتھ")}
+      <section className="relative overflow-hidden px-5 py-24 sm:px-10">
+        <Drift x={-240} className="pointer-events-none absolute inset-x-0 top-6">
+          <p className="serif text-center text-[18vw] italic leading-none text-spark-400/70" style={{ textTransform: "none" }} aria-hidden="true">
+            {t("together", "ساتھ")}
           </p>
-          <div className="mt-6 grid w-full grid-cols-5 items-center gap-6 sm:gap-10 lg:gap-14">
+        </Drift>
+        <div className="relative mx-auto max-w-7xl">
+          <h2 className="text-4xl sm:text-6xl">
+            <span className="display block">{t("Partners", "شراکت دار")}</span>
+            <span className="serif block">{t("& collaborators", "اور معاونین")}</span>
+          </h2>
+          <div className="mt-16 grid w-full grid-cols-5 items-center gap-6 sm:gap-10 lg:gap-14">
             {partnerLogos.map((partner, index) => (
               <div
                 key={partner.name}
@@ -346,176 +368,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── Features ───────── */}
-      <section id="features" className="scroll-mt-24 bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <div className="max-w-2xl">
-            <span className="section-eyebrow">{t("Platform", "پلیٹ فارم")}</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
-              {t("What the system gives each learner", "نظام ہر سیکھنے والے کو کیا دیتا ہے")}
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <article key={f.title} className="card-surface p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
-                  <f.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-stone-900">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600">{f.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Meet Sparky ───────── */}
-      <section className="border-y border-stone-200 bg-stone-50/60">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12">
-          <div className="flex justify-center lg:col-span-4">
-            <div className="relative flex h-56 w-56 items-center justify-center rounded-[2rem] bg-gradient-to-br from-brand-800 to-brand-900 shadow-2xl shadow-brand-900/20 sm:h-64 sm:w-64">
-              <div className="grid-backdrop absolute inset-0 rounded-[2rem] opacity-30" aria-hidden="true" />
-              <Image src={sparkyIcon} alt="Sparky" className="relative h-36 w-36 object-contain sm:h-44 sm:w-44" />
-            </div>
-          </div>
-          <div className="lg:col-span-8">
-            <span className="section-eyebrow">{t("Meet Sparky", "اسپارکی سے ملیے")}</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
-              {t("Your personal AI tutor, not a generic chatbot", "آپ کا ذاتی اے آئی ٹیوٹر، عام چیٹ بوٹ نہیں")}
-            </h2>
-            <p className="mt-4 max-w-2xl text-stone-600">
-              {t(
-                "Sparky is the tutor you chat with inside Teachus. Because it sits on top of your learner profile, it answers at your level and builds on what you have already struggled with.",
-                "اسپارکی وہ ٹیوٹر ہے جس سے آپ Teachus کے اندر بات کرتے ہیں۔ چونکہ یہ آپ کی لرنر پروفائل کے اوپر کام کرتا ہے، اس لیے آپ کی سطح کے مطابق جواب دیتا ہے اور اس پر بنتا ہے جس میں آپ پہلے مشکل محسوس کر چکے ہیں۔"
-              )}
-            </p>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {sparkyPoints.map((line) => (
-                <li key={line} className="flex items-start gap-2.5 text-sm text-stone-700">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/tutor?view=chat"
-              className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-800 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:bg-brand-700"
-            >
-              {t("Chat with Sparky", "اسپارکی سے بات کریں")}
-              <ArrowRight className={arrow} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Resource agent ───────── */}
-      <section className="bg-brand-900 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-spark-400">
-              <span className="h-0.5 w-6 rounded bg-spark-500" />
-              {t("Go deeper", "مزید گہرائی میں")}
-            </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              {t("The right video, article and PDF for every question", "ہر سوال کے لیے درست ویڈیو، مضمون اور PDF")}
-            </h2>
-            <p className="mt-4 text-stone-300">
-              {t(
-                "Ask a question and you also get one video, one article and one PDF to go deeper, taken from reviewed curriculum material first and the wider web only when needed.",
-                "سوال پوچھیں تو گہرائی میں جانے کے لیے ایک ویڈیو، ایک مضمون اور ایک PDF بھی ملتا ہے، جو پہلے جانچے ہوئے نصابی مواد سے اور ضرورت پڑنے پر ہی وسیع ویب سے لیا جاتا ہے۔"
-              )}
-            </p>
-            <ul className="mt-6 space-y-3 text-sm text-stone-200">
-              {[
-                t("One video, one article and one PDF per question", "ہر سوال کے لیے ایک ویڈیو، ایک مضمون اور ایک PDF"),
-                t("Open them from Sparky chat or Guided Learning", "انہیں اسپارکی چیٹ یا رہنمائی شدہ سیکھنا سے کھولیں"),
-              ].map((line) => (
-                <li key={line} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-spark-400" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid gap-3">
-            {resourceBenefits.map((b) => (
-              <div key={b.title} className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spark-500 text-brand-900">
-                  <b.icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold">{b.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-stone-300">{b.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ───────── FAQ ───────── */}
-      <section className="border-t border-stone-200 bg-stone-50/60">
-        <div className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
-          <div className="text-center">
-            <span className="section-eyebrow">{t("FAQ", "سوالات")}</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
-              {t("Frequently asked questions", "اکثر پوچھے گئے سوالات")}
+      <section className="px-5 pb-12 pt-8 sm:px-10">
+        <div className="mx-auto max-w-4xl">
+          <Reveal>
+            <h2 className="display text-center text-4xl sm:text-6xl">
+              {t("Good", "اچھے")} <span className="serif">{t("questions", "سوالات")}</span>
             </h2>
-          </div>
-          <div className="mt-10 space-y-3">
+          </Reveal>
+          <div className="mt-12 border-t-2 border-brand-900">
             {faqs.map((faq, index) => {
               const open = openFaq === index;
               return (
-                <div key={faq.q} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+                <div key={faq.q} className="border-b-2 border-brand-900">
                   <button
                     type="button"
                     onClick={() => setOpenFaq(open ? null : index)}
                     aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start"
+                    className="flex w-full items-center justify-between gap-4 py-5 text-start"
                   >
-                    <h3 className="text-sm font-semibold text-stone-900 sm:text-base">{faq.q}</h3>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                      {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                    <h3 className="text-lg font-extrabold uppercase tracking-tight sm:text-2xl">{faq.q}</h3>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${open ? "bg-spark-400" : "bg-brand-100"}`}>
+                      {open ? <Minus className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
                     </span>
                   </button>
                   <div className={`grid transition-all duration-300 ease-in-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                     <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-stone-600">{faq.a}</p>
+                      <p className="max-w-2xl pb-6 text-base leading-relaxed text-brand-600">{faq.a}</p>
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* ───────── Final call to action ───────── */}
-      <section className="bg-gradient-to-br from-brand-800 to-brand-900 text-white">
-        <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {t("Learn with a system that adapts to you", "ایسے سسٹم کے ساتھ سیکھیں جو آپ کے مطابق ڈھلتا ہے")}
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-stone-300">
-            {t("Create your profile, take your first quiz, and watch your lessons change.", "اپنی پروفائل بنائیں، پہلا کوئز دیں، اور دیکھیں کہ آپ کے اسباق کیسے بدلتے ہیں۔")}
-          </p>
-          {!isLoading && (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href={primaryCta}
-                className="group inline-flex items-center gap-2 rounded-xl bg-spark-500 px-7 py-3 text-sm font-semibold text-brand-900 shadow-lg transition hover:bg-spark-400"
-              >
-                {isLoggedIn ? t("Go to my dashboard", "میرے ڈیش بورڈ پر جائیں") : t("Create your profile", "اپنی پروفائل بنائیں")}
-                <ArrowRight className={arrow} />
-              </Link>
-              <Link
-                href="/#how-it-works"
-                className="rounded-xl border border-white/25 px-7 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                {t("See how it works", "دیکھیں یہ کیسے کام کرتا ہے")}
-              </Link>
-            </div>
-          )}
         </div>
       </section>
 

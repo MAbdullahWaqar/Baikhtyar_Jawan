@@ -220,7 +220,7 @@ export default function SparkyView() {
                   setSelectedDateKey(todayKey);
                   void loadSessions();
                 }}
-                className="rounded-lg bg-[#174d37] px-3 py-2 text-sm font-bold text-white transition hover:opacity-95"
+                className="rounded-lg bg-[#25211c] px-3 py-2 text-sm font-bold text-white transition hover:opacity-95"
               >
                 {urdu ? "آج" : "Today"}
               </button>
@@ -248,8 +248,8 @@ export default function SparkyView() {
                     onClick={() => setSelectedDateKey(s.dateKey)}
                     className={`flex w-full flex-col rounded-xl border px-3 py-3 text-left transition md:px-4 md:py-3.5 ${
                       s.dateKey === selectedDateKey
-                        ? "border-[#174d37] bg-[#f5f5f4] shadow-sm"
-                        : "border-[#d6d3d1]/40 bg-white hover:border-[#174d37]/50"
+                        ? "border-[#25211c] bg-[#f5f5f4] shadow-sm"
+                        : "border-[#d6d3d1]/40 bg-white hover:border-[#25211c]/50"
                     }`}
                   >
                     <span className="text-sm font-bold text-gray-900 md:text-base">{s.dateKey}</span>
@@ -266,7 +266,7 @@ export default function SparkyView() {
         <section className="flex min-h-[70vh] flex-1 flex-col overflow-hidden rounded-2xl border border-[#d6d3d1]/45 bg-white shadow-sm">
           <header
             className="relative border-b border-[#d6d3d1]/35 px-5 py-4 text-white sm:px-7 sm:py-5"
-            style={{ backgroundColor: "#174d37" }}
+            style={{ backgroundColor: "#25211c" }}
           >
             <div className="max-w-[calc(100%-7.5rem)] sm:max-w-[calc(100%-9rem)]">
               <div className={`flex flex-row items-center gap-3 sm:gap-4 ${urdu ? 'flex-row-reverse' : ''}`} dir="ltr">
@@ -329,7 +329,7 @@ export default function SparkyView() {
                     dir={mine ? "auto" : urduMessage ? "rtl" : "ltr"}
                     className={`max-w-[92%] rounded-2xl border px-4 py-3 leading-relaxed sm:max-w-[85%] md:px-5 md:py-4 ${urduMessage ? "urdu-text" : ""} ${
                       mine
-                        ? "border-[#44403c] bg-[#174d37] text-white md:text-lg"
+                        ? "border-[#44403c] bg-[#25211c] text-white md:text-lg"
                         : "border-[#d6d3d1]/45 bg-white text-gray-900 tutor-prose max-w-none md:text-lg"
                     }`}
                   >
@@ -372,9 +372,9 @@ export default function SparkyView() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   dir="ltr"
-                                  className="group flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3 no-underline transition hover:border-[#55a07a] hover:bg-white"
+                                  className="group flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3 no-underline transition hover:border-[#8a7e6c] hover:bg-white"
                                 >
-                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#174d37] shadow-sm">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#25211c] shadow-sm">
                                     <Icon className="h-4 w-4" />
                                   </span>
                                   <span className="min-w-0 flex-1">
@@ -386,11 +386,11 @@ export default function SparkyView() {
                                         {resource.type}
                                       </span>
                                       {resource.source ? <span className="break-all">{resource.source}</span> : null}
-                                      {origin ? <span className="rounded-full bg-[#dcede3] px-2 py-0.5 font-medium text-[#174d37]">{origin}</span> : null}
+                                      {origin ? <span className="rounded-full bg-[#ece6dc] px-2 py-0.5 font-medium text-[#25211c]">{origin}</span> : null}
                                       {time ? <span className="font-mono">{time}</span> : null}
                                     </span>
                                   </span>
-                                  <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-stone-400 transition group-hover:text-[#174d37]" />
+                                  <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-stone-400 transition group-hover:text-[#25211c]" />
                                 </a>
                               );
                             })}
@@ -429,7 +429,7 @@ export default function SparkyView() {
             {sendError && <p role="alert" className="mb-3 text-sm text-red-700">{sendError}</p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <textarea
-                className="min-h-[56px] flex-1 resize-none rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base outline-none transition focus:border-[#174d37] focus:ring-2 focus:ring-[#174d37]/25 md:min-h-[60px] md:px-5 md:py-3.5 md:text-lg"
+                className="min-h-[56px] flex-1 resize-none rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base outline-none transition focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:min-h-[60px] md:px-5 md:py-3.5 md:text-lg"
                 placeholder={urdu ? "اپنا سوال لکھیں…" : "Ask Sparky anything…"}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -446,7 +446,7 @@ export default function SparkyView() {
                 type="button"
                 onClick={() => void send()}
                 disabled={busy || !input.trim()}
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#174d37] px-6 py-3.5 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#d6d3d1] disabled:text-gray-600 md:px-8 md:text-lg"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#25211c] px-6 py-3.5 text-base font-bold text-white transition hover:opacity-95 disabled:bg-[#d6d3d1] disabled:text-gray-600 md:px-8 md:text-lg"
               >
                 {urdu ? "بھیجیں" : "Send"}
               </button>

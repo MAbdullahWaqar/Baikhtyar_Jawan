@@ -65,7 +65,7 @@ function buildFlatList(data: TocData): FlatSubtopic[] {
   return list;
 }
 
-const FOUNDATION_BROWN = "#174d37";
+const FOUNDATION_BROWN = "#25211c";
 const courseContentPanelClass =
   "rounded-2xl border border-gray-200/70 bg-[#f5f5f4] overflow-hidden shadow-none";
 
@@ -306,11 +306,11 @@ export default function Course1LearnPage() {
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 text-gray-900 leading-tight">
           {urdu ? (
             <>
-              کورس 1 <span className="text-[#174d37]">نصاب کا جائزہ</span>
+              کورس 1 <span className="text-[#25211c]">نصاب کا جائزہ</span>
             </>
           ) : (
             <>
-              Course 1 <span className="text-[#174d37]">Curriculum Explorer</span>
+              Course 1 <span className="text-[#25211c]">Curriculum Explorer</span>
             </>
           )}
         </h1>
@@ -353,7 +353,7 @@ export default function Course1LearnPage() {
                               className="w-full flex items-center gap-2 text-left font-medium text-gray-900 text-base hover:opacity-90 transition-opacity"
                             >
                               <ChevronRight
-                                className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
+                                className={`w-4 h-4 text-[#25211c] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
                               />
                               <TocBilingualLabel
                                 english={topic.title}
@@ -409,7 +409,7 @@ export default function Course1LearnPage() {
                               className="w-full flex items-center gap-2 text-left font-medium text-gray-900 text-base hover:opacity-90 transition-opacity"
                             >
                               <ChevronRight
-                                className={`w-4 h-4 text-[#174d37] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
+                                className={`w-4 h-4 text-[#25211c] shrink-0 transform transition-transform duration-300 ${open ? "rotate-90" : ""}`}
                               />
                               <TocBilingualLabel
                                 english={topic.title}

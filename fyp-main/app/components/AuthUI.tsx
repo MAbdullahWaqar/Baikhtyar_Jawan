@@ -50,7 +50,7 @@ export function AuthShell({
             <path className="draw-line" d="M-20 560 H90 L140 610 H300 L350 560 H620" style={{ animationDelay: "0.6s" }} />
             <path className="draw-line" d="M420 -20 V120 L470 170 V330 L420 380 V620" style={{ animationDelay: "1.1s" }} />
           </g>
-          <g fill="#f59e0b">
+          <g fill="#ee6a28">
             <circle cx="190" cy="650" r="4" opacity="0.9" />
             <circle cx="410" cy="700" r="4" opacity="0.9" />
             <circle cx="140" cy="610" r="4" opacity="0.7" />
@@ -67,7 +67,7 @@ export function AuthShell({
         </div>
 
         <div className="relative max-w-lg">
-          <h2 className="text-4xl font-bold leading-[1.1] tracking-tight xl:text-5xl">{headline}</h2>
+          <h2 className="display text-5xl xl:text-6xl">{headline}</h2>
           <p className="mt-5 text-lg leading-relaxed text-stone-300">{subline}</p>
           <ul className="mt-9 space-y-4">
             {points.map((p) => (

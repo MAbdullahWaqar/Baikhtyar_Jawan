@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { learnerFetch } from "@/lib/backendUrl";
 import type { QuizFeedback } from "@/components/QuizFeedbackRetry";
 
-const HEADER_BROWN = "#174d37";
+const HEADER_BROWN = "#25211c";
 
 type QuizQuestion = { question: string; answer: string; difficulty: string };
 
@@ -222,7 +222,7 @@ export default function QuizModal({
                   value={answers[i]}
                   onChange={(e) => updateAnswer(i, e.target.value)}
                   placeholder={urdu ? "اپنا جواب یہاں لکھیں..." : "Type your answer here..."}
-                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#174d37] focus:ring-2 focus:ring-[#174d37]/25 md:text-lg"
+                  className="w-full min-h-[100px] resize-y rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:text-lg"
                   rows={4}
                   />
                 </motion.div>

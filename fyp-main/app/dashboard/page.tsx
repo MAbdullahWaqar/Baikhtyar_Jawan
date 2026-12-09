@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
+import PageBanner from "@/app/components/PageBanner";
 import { LandingNavbar } from "@/app/components/LandingNavbar";
 import { backendUrl, learnerFetch } from "@/lib/backendUrl";
 
 /** Matches Sparky / assessment brown theme */
-const HEADER_BROWN = "#174d37";
+const HEADER_BROWN = "#25211c";
 
 type User = {
   userId?: string;
@@ -164,7 +165,7 @@ export default function DashboardPage() {
     "";
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-[#fafaf9] via-[#f5f5f4] to-[#e7e5e4] text-gray-900 ${urdu ? "urdu-text" : ""}`}>
+    <div className={`min-h-screen topo bg-[#f6f1e8] text-gray-900 ${urdu ? "urdu-text" : ""}`}>
       <LandingNavbar
         rightPrefix={
           <>
@@ -191,6 +192,14 @@ export default function DashboardPage() {
         }
       />
       <div className="mx-auto max-w-7xl px-5 pb-14 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">
+        <div className="mb-8">
+          <PageBanner
+            top={urdu ? "خوش آمدید" : "Welcome back"}
+            accent={String((userTyped as { firstName?: string }).firstName || getDisplayName(userTyped))}
+            note={urdu ? "آپ جتنا سیکھتے ہیں، نظام اتنا ہی آپ کے مطابق ڈھلتا ہے۔" : "The more you learn, the better the system fits you."}
+          />
+        </div>
+
         {/* Stats */}
         <div className="mb-10 grid grid-cols-2 gap-4 lg:mb-12 lg:grid-cols-4 lg:gap-5">
           <div className="rounded-2xl border border-[#d6d3d1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -358,7 +367,7 @@ export default function DashboardPage() {
                     <dd className="text-sm font-medium tabular-nums text-gray-900">{Math.max(0, Math.min(100, Math.round(summary?.personalizationScore ?? userTyped.personalizationScore ?? 40)))}%</dd>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#174d37] to-amber-400" style={{ width: `${Math.max(0, Math.min(100, Math.round(summary?.personalizationScore ?? userTyped.personalizationScore ?? 40)))}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#25211c] to-amber-400" style={{ width: `${Math.max(0, Math.min(100, Math.round(summary?.personalizationScore ?? userTyped.personalizationScore ?? 40)))}%` }} />
                   </div>
                 </div>
                 <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
@@ -449,7 +458,7 @@ export default function DashboardPage() {
                         ? `/course3/content?semester=1&title=${encodeURIComponent(s.title)}`
                         : `${courseContentBase}?title=${encodeURIComponent(s.title)}`
                     }
-                    className="block truncate rounded-lg border border-[#d6d3d1]/35 bg-[#fafaf9] px-3 py-2.5 text-sm text-gray-900 transition-colors hover:border-[#174d37]/50 hover:bg-[#f5f5f4]"
+                    className="block truncate rounded-lg border border-[#d6d3d1]/35 bg-[#fafaf9] px-3 py-2.5 text-sm text-gray-900 transition-colors hover:border-[#25211c]/50 hover:bg-[#f5f5f4]"
                     title={s.title}
                   >
                     {s.title}

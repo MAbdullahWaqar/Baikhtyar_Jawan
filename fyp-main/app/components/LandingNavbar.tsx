@@ -44,22 +44,46 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
   const isActive = (item: NavItem) => item.match.some((m) => pathname === m || pathname?.startsWith(`${m}/`));
+  const signedIn = !isLoading && isLoggedIn && user;
+
+  const menuLinks = [
+    { href: "/", label: urdu ? "ہوم" : "Home", current: pathname === "/" },
+    ...NAV_ITEMS.map((i) => ({ href: i.href, label: urdu ? i.ur : i.en, current: isActive(i) })),
+    signedIn
+      ? { href: "/tutor?view=chat", label: urdu ? "اسپارکی" : "Sparky", current: false }
+      : { href: "/register", label: urdu ? "رجسٹر" : "Join", current: pathname === "/register" },
+  ];
+
+  const tiles = [
+    { src: "/images/image2.png", href: "/tutor", en: "Lessons", ur: "اسباق" },
+    { src: "/images/image3.png", href: "/tutor?view=chat", en: "Sparky", ur: "اسپارکی" },
+    { src: "/images/image4.png", href: "/assessment", en: "Practice", ur: "پریکٹس" },
+    { src: "/images/image1.png", href: "/dashboard", en: "Progress", ur: "پیش رفت" },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-6 lg:gap-10">
+    <>
+      <header className="sticky top-0 z-50 bg-[#f6f1e8]/85 backdrop-blur-md">
+        <nav className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Teachus home">
-            <LogoMark size={38} className="shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105" />
-            <span className="text-lg font-bold tracking-tight text-brand-900">Teachus</span>
+            <LogoMark size={40} className="shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg]" />
+            <span className="leading-[0.85]" dir="ltr">
+              <span className="serif block text-lg text-brand-900">Teach</span>
+              <span className="display block text-lg text-brand-900">Us</span>
+            </span>
           </Link>
 
-          <div className="hidden items-center gap-1 lg:flex">
+          <div className="hidden items-center gap-8 lg:flex">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item);
               return (
@@ -67,10 +91,8 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                  className={`relative py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-900 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:bg-spark-500 after:transition-transform after:duration-300 hover:after:scale-x-100 ${
+                    active ? "after:scale-x-100" : "after:scale-x-0"
                   }`}
                 >
                   {urdu ? item.ur : item.en}
@@ -78,93 +100,82 @@ export function LandingNavbar({ rightPrefix }: LandingNavbarProps) {
               );
             })}
           </div>
-        </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          {rightPrefix ? <div className="hidden items-center gap-3 lg:flex">{rightPrefix}</div> : null}
-
-          {!isLoading && isLoggedIn && user ? (
-            <Link
-              href="/dashboard"
-              className="flex max-w-[10rem] items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pe-3 ps-1 text-sm font-medium text-stone-800 shadow-sm transition hover:border-brand-200 hover:shadow sm:max-w-none"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+          <div className="flex shrink-0 items-center gap-2">
+            {rightPrefix ? <div className="hidden items-center gap-3 lg:flex">{rightPrefix}</div> : null}
+            {signedIn ? (
+              <Link href="/dashboard" className="btn-volt !py-3">
                 <User className="h-4 w-4" />
-              </span>
-              <span className="hidden max-w-[120px] truncate sm:inline">{getDisplayName(user)}</span>
-            </Link>
-          ) : !isLoading ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/register"
-                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 sm:inline-block"
-              >
-                {urdu ? "رجسٹر" : "Register"}
+                <span className="hidden max-w-[120px] truncate sm:inline">{getDisplayName(user)}</span>
               </Link>
-              <Link
-                href="/login"
-                className="whitespace-nowrap rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-5"
-              >
+            ) : !isLoading ? (
+              <Link href="/login" className="btn-volt !py-3 whitespace-nowrap">
                 {urdu ? "لاگ اِن" : "Login"}
               </Link>
-            </div>
-          ) : (
-            <div className="h-9 w-24 animate-pulse rounded-lg bg-stone-100" aria-hidden="true" />
-          )}
-
-          <button
-            type="button"
-            className="shrink-0 rounded-lg border border-stone-200 p-2 text-stone-700 transition hover:bg-stone-100 lg:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="site-nav-mobile-menu"
-            aria-label={menuOpen ? (urdu ? "مینو بند کریں" : "Close menu") : urdu ? "مینو کھولیں" : "Open menu"}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            {menuOpen ? <X className="h-5 w-5" strokeWidth={2} /> : <Menu className="h-5 w-5" strokeWidth={2} />}
-          </button>
-        </div>
-      </nav>
+            ) : (
+              <div className="h-11 w-24 animate-pulse rounded-lg bg-brand-100" aria-hidden="true" />
+            )}
+            <button
+              type="button"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-brand-900 text-brand-900 transition hover:bg-brand-900 hover:text-spark-400"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              aria-label={urdu ? "مینو کھولیں" : "Open menu"}
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu className="h-5 w-5" strokeWidth={2.4} />
+            </button>
+          </div>
+        </nav>
+      </header>
 
       {menuOpen ? (
-        <div
-          id="site-nav-mobile-menu"
-          className="max-h-[min(70vh,calc(100dvh-5rem))] overflow-y-auto border-t border-stone-100 bg-white px-4 py-3 shadow-lg lg:hidden"
-        >
-          {rightPrefix ? (
-            <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-stone-100 pb-3" onClick={() => setMenuOpen(false)}>
-              {rightPrefix}
-            </div>
-          ) : null}
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item);
-              return (
+        <div id="site-menu" className="menu-panel topo fixed inset-0 z-[80] overflow-y-auto bg-brand-900 text-[#f6f1e8]" role="dialog" aria-modal="true">
+          <div className="flex justify-end px-4 py-3 sm:px-8">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setMenuOpen(false)}
+              className="flex h-11 w-11 items-center justify-center rounded-lg bg-spark-400 text-brand-900"
+              aria-label={urdu ? "مینو بند کریں" : "Close menu"}
+            >
+              <X className="h-5 w-5" strokeWidth={2.6} />
+            </button>
+          </div>
+          <div className="grid items-center gap-10 px-5 pb-10 sm:px-10 lg:min-h-[calc(100vh-80px)] lg:grid-cols-2">
+            <div className="hidden grid-cols-2 gap-4 lg:grid">
+              {tiles.map((tile, i) => (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  key={tile.src}
+                  href={tile.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                    active ? "bg-brand-50 text-brand-700" : "text-stone-700 hover:bg-stone-50"
-                  }`}
+                  className="menu-link group relative aspect-[4/3] overflow-hidden rounded-xl"
+                  style={{ animationDelay: `${i * 70}ms` }}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {urdu ? item.ur : item.en}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.src} alt="" className="h-full w-full object-cover grayscale transition duration-700 group-hover:scale-110 group-hover:grayscale-0" />
+                  <span className="display absolute bottom-3 start-3 text-2xl text-spark-400">{urdu ? tile.ur : tile.en}</span>
                 </Link>
-              );
-            })}
-            {!isLoggedIn && !isLoading ? (
-              <Link
-                href="/register"
-                className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-stone-700 hover:bg-stone-50"
-              >
-                <User className="h-4 w-4 shrink-0" />
-                {urdu ? "رجسٹر" : "Register"}
-              </Link>
-            ) : null}
+              ))}
+            </div>
+            <ul className="flex flex-col items-center gap-2 text-center">
+              {menuLinks.map((l, i) => (
+                <li key={l.href} className="menu-link" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                  <Link
+                    href={l.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`display block text-5xl transition-colors hover:text-spark-400 sm:text-7xl ${
+                      l.current ? "text-spark-400 line-through decoration-4" : ""
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }

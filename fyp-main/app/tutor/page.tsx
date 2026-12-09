@@ -17,7 +17,7 @@ function TutorInner() {
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-brand-50/60 via-[#fbf8f2] to-[#fbf8f2] text-stone-900">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-brand-50/60 via-[#f6f1e8] to-[#f6f1e8] text-stone-900">
       <LandingNavbar />
       <div className="mx-auto mt-6 flex w-fit items-center gap-1 rounded-full border border-stone-200 bg-stone-100/80 p-1">
         <Link href="/tutor" scroll={false} className={tab(view === "learn")}>

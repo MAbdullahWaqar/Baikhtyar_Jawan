@@ -41,7 +41,7 @@ const RESOURCE_HEADINGS_UR = "### ذاتی تجویز کردہ وسائل";
 const RESOURCE_HEADINGS_ROMAN_URDU = "### Tajweez Karda Taleemi Zarae";
 
 /** Table header brown — same as Course 1 learn `FOUNDATION_BROWN` */
-const HEADER_BROWN = "#174d37";
+const HEADER_BROWN = "#25211c";
 
 // ─── Content Section Parser ─────────────────────────────────────────────────
 
@@ -355,7 +355,7 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
       href={resource.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#d6d3d1]/35 bg-[#fafaf9] shadow-sm transition-all duration-200 hover:border-[#174d37]/55 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174d37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e7e5e4]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#d6d3d1]/35 bg-[#fafaf9] shadow-sm transition-all duration-200 hover:border-[#25211c]/55 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25211c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#e7e5e4]"
       title={openLabel}
     >
       {ytId ? (
@@ -369,7 +369,7 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" aria-hidden />
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#174d37] shadow-lg ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-110"
+            className="pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#25211c] shadow-lg ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-110"
             aria-hidden
           >
             <svg className="ml-0.5 h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -389,16 +389,16 @@ function ResourceCard({ resource, isUrdu }: { resource: ResourceItem; isUrdu: bo
       )}
 
       <div className="flex flex-1 flex-col p-4 md:p-5">
-        <p className="text-base font-bold leading-snug text-gray-900 decoration-[#174d37] underline-offset-2 group-hover:underline md:text-lg">
+        <p className="text-base font-bold leading-snug text-gray-900 decoration-[#25211c] underline-offset-2 group-hover:underline md:text-lg">
           {resource.title}
         </p>
         {resource.description && (
           <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-gray-700 md:text-base">{resource.description}</p>
         )}
-        <p className="mt-2 break-all font-mono text-[11px] leading-snug text-[#174d37] underline-offset-2 group-hover:underline md:text-xs" title={resource.url}>
+        <p className="mt-2 break-all font-mono text-[11px] leading-snug text-[#25211c] underline-offset-2 group-hover:underline md:text-xs" title={resource.url}>
           {resource.url}
         </p>
-        <span className="mt-2 inline-block text-xs font-semibold text-[#174d37]">{openLabel} →</span>
+        <span className="mt-2 inline-block text-xs font-semibold text-[#25211c]">{openLabel} →</span>
       </div>
     </a>
   );
@@ -548,7 +548,7 @@ export default function PersonalizedContentRenderer({ content, speechLang = "en-
                   key={`${card.front}-${idx}`}
                   type="button"
                   onClick={() => setFlashModalIndex(idx)}
-                  className="group flex min-h-[10.5rem] flex-col rounded-xl border border-[#d6d3d1]/40 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#174d37] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174d37] md:min-h-[11rem] md:p-5"
+                  className="group flex min-h-[10.5rem] flex-col rounded-xl border border-[#d6d3d1]/40 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25211c] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25211c] md:min-h-[11rem] md:p-5"
                   aria-label={`Open flashcard: ${card.front}`}
                 >
                   <p className="line-clamp-3 text-base font-bold leading-snug text-gray-900 md:text-lg">{card.front}</p>

@@ -14,7 +14,7 @@ import type { JudgeResult } from "@/components/QuizFeedbackRetry";
 const API = getBackendBaseUrl();
 
 /** Matches curriculum / Sparky brown header */
-const HEADER_BROWN = "#174d37";
+const HEADER_BROWN = "#25211c";
 
 type AQ = {
   question: string;
@@ -261,7 +261,7 @@ export default function AssessmentPage() {
                 </div>
                 <p className="mb-3 text-base font-medium leading-relaxed text-gray-900 md:text-lg">{q.question}</p>
                 <textarea
-                  className="w-full min-h-[100px] rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base outline-none transition focus:border-[#174d37] focus:ring-2 focus:ring-[#174d37]/25 md:text-lg"
+                  className="w-full min-h-[100px] rounded-xl border border-[#d6d3d1]/45 bg-[#fafaf9] px-4 py-3 text-base outline-none transition focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:text-lg"
                   placeholder={urdu ? "اپنا جواب لکھیں…" : "Your answer…"}
                   value={answers[i] ?? ""}
                   onChange={(e) => {
