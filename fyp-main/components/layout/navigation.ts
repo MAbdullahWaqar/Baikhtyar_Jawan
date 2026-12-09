@@ -1,31 +1,27 @@
-import type { Bilingual } from "@/hooks/useLanguage";
+import type { Text3 } from "@/hooks/useLanguage";
+import { BRAND } from "@/lib/brand";
 
 export type NavItem = {
   href: string;
-  label: Bilingual;
+  label: Text3;
   /** Path prefixes that mark the item as the current page. */
   match: string[];
   image?: string;
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/pedagogical-demo", label: { en: "Guided Lessons", ur: "رہنمائی شدہ اسباق" }, match: ["/pedagogical-demo"], image: "/images/image1.png" },
-  { href: "/sparky", label: { en: "AI Tutor Chat", ur: "اے آئی ٹیوٹر چیٹ" }, match: ["/sparky"], image: "/images/image3.png" },
-  { href: "/assessment", label: { en: "Automated Assessment", ur: "خودکار اسیسمنٹ" }, match: ["/assessment"], image: "/images/image4.png" },
-  { href: "/#explore-courses", label: { en: "Courses", ur: "کورسز" }, match: ["/course1", "/course2", "/course3"], image: "/images/image2.png" },
-  { href: "/dashboard", label: { en: "User Dashboard", ur: "یوزر ڈیش بورڈ" }, match: ["/dashboard"] },
+  { href: "/sparky", label: BRAND.chatWithTutor, match: ["/sparky"], image: "/images/image3.png" },
+  { href: "/assessment", label: { en: "Automated Assessment", ur: "خودکار اسیسمنٹ", ru: "Khudkar Assessment" }, match: ["/assessment"], image: "/images/image4.png" },
+  { href: "/dashboard", label: { en: "User Dashboard", ur: "یوزر ڈیش بورڈ", ru: "User Dashboard" }, match: ["/dashboard"], image: "/images/image2.png" },
 ];
 
-export const FOOTER_LINKS: { href: string; label: string }[] = [
-  { href: "/#explore-courses", label: "Courses" },
-  { href: "/dashboard", label: "User Dashboard" },
-  { href: "/assessment", label: "Automated Assessment" },
-  { href: "/sparky", label: "AI Tutor Chat" },
+export const FOOTER_LINKS: { href: string; label: Text3 }[] = [
+  { href: "/dashboard", label: { en: "User Dashboard", ur: "یوزر ڈیش بورڈ", ru: "User Dashboard" } },
+  { href: "/assessment", label: { en: "Automated Assessment", ur: "خودکار اسیسمنٹ", ru: "Khudkar Assessment" } },
+  { href: "/sparky", label: BRAND.chatWithTutor },
 ];
 
 export const CONTACT = {
   email: "support@automaahir.com",
-  phone: "+92 300 1234567",
-  phoneHref: "tel:+923001234567",
-  address: "Islamabad, Pakistan",
+  address: { en: "Islamabad, Pakistan", ur: "اسلام آباد، پاکستان", ru: "Islamabad, Pakistan" } satisfies Text3,
 };

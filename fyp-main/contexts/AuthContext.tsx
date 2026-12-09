@@ -17,6 +17,8 @@ export type AuthUser = {
   email: string;
   sessionToken?: string;
   onboardingRequired?: boolean;
+  /** false until the emailed link is opened; accounts older than verification have no value. */
+  emailVerified?: boolean;
   firstName?: string;
   lastName?: string;
   [key: string]: unknown;

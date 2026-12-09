@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
+import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import { NAV_ITEMS, type NavItem } from "@/components/layout/navigation";
 
 /** Full-screen menu with big links and photo tiles. */
 export default function NavMenu({ onClose, isActive }: { onClose: () => void; isActive: (item: NavItem) => boolean }) {
-  const { pick, urdu } = useLanguage();
+  const { pick, t } = useLanguage();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -25,13 +26,14 @@ export default function NavMenu({ onClose, isActive }: { onClose: () => void; is
 
   return (
     <div id="site-menu" className="menu-panel ink-grid fixed inset-0 z-[80] overflow-y-auto text-[#f6f1e8]" role="dialog" aria-modal="true">
-      <div className="flex justify-end px-4 py-3 sm:px-8">
+      <div className="flex items-center justify-between px-4 py-3 sm:px-8">
+        <LanguageSwitch tone="dark" />
         <button
           type="button"
           autoFocus
           onClick={onClose}
           className="flex h-11 w-11 items-center justify-center rounded-lg bg-spark-400 text-brand-900"
-          aria-label={urdu ? "مینو بند کریں" : "Close menu"}
+          aria-label={t("Close menu", "مینو بند کریں", "Menu band karein")}
         >
           <X className="h-5 w-5" strokeWidth={2.6} />
         </button>
@@ -43,7 +45,7 @@ export default function NavMenu({ onClose, isActive }: { onClose: () => void; is
               key={tile.href}
               href={tile.href}
               onClick={onClose}
-              className="menu-link group relative aspect-[4/3] overflow-hidden rounded-xl"
+              className={`menu-link group relative aspect-[4/3] overflow-hidden rounded-xl ${tiles.length % 2 === 1 && i === tiles.length - 1 ? "col-span-2" : ""}`}
               style={{ animationDelay: `${i * 70}ms` }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -10,6 +10,7 @@ import {
   characterLimit, languageOptions, onboardingCopy, wordLimit,
   type StartingPoint, type Step, type TeachingStyle,
 } from "./copy";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useOnboarding } from "./useOnboarding";
 
 const control = fieldControl;
@@ -61,6 +62,7 @@ function TextAnswer({
 
 export default function OnboardingPage() {
   const { draft, phase, busy, error, setError, edit, move, finish, refresh, logout } = useOnboarding();
+  const { setLanguage } = useLanguage();
   const language = draft.preferredLanguage;
   const copy = onboardingCopy[language];
   const rightToLeft = language === "urdu";
@@ -129,7 +131,11 @@ export default function OnboardingPage() {
                         <label htmlFor="learning-language" className="mb-2 block font-medium">{copy.language}</label>
                         <select id="learning-language" className={control} value={language} aria-required="true"
                                 aria-describedby="learning-language-hint"
-                                onChange={(event) => edit("preferredLanguage", event.target.value as UILanguage)}>
+                                onChange={(event) => {
+                                  const next = event.target.value as UILanguage;
+                                  edit("preferredLanguage", next);
+                                  void setLanguage(next); // the rest of the site follows right away
+                                }}>
                           {Object.entries(languageOptions).map(([value, label]) =>
                             <option key={value} value={value}>{label}</option>,
                           )}

@@ -7,7 +7,6 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import HeroSection from "@/components/landing/HeroSection";
 import PartnersSection from "@/components/landing/PartnersSection";
 import ShowcaseSection from "@/components/landing/ShowcaseSection";
-import CoursesSection from "@/components/landing/CoursesSection";
 import FeaturesSection from "@/components/landing/FeaturesSection";
 import WhySection from "@/components/landing/WhySection";
 import TestimonialsSection from "@/components/landing/TestimonialsSection";
@@ -24,7 +23,6 @@ export default function Home() {
       <HeroSection />
       <PartnersSection />
       <ShowcaseSection />
-      <CoursesSection />
       <FeaturesSection />
       <WhySection />
       <TestimonialsSection />

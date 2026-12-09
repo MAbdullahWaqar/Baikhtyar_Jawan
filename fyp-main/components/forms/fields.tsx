@@ -20,27 +20,53 @@ export function FieldHint({ children, id }: { children: ReactNode; id?: string }
   );
 }
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; hint?: ReactNode };
+/** Red outline for a field that failed its check. */
+const fieldInvalid = "!border-red-500 focus:!border-red-600 focus:!ring-red-200";
 
-export function TextField({ label, hint, className = "", ...input }: TextFieldProps) {
+export function FieldError({ children, id }: { children: ReactNode; id?: string }) {
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-xs font-bold text-red-700">
+      {children}
+    </p>
+  );
+}
+
+type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; hint?: ReactNode; error?: ReactNode };
+
+export function TextField({ label, hint, error, className = "", id, ...input }: TextFieldProps) {
+  const errorId = id ? `${id}-error` : undefined;
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
-      <input {...input} className={`${fieldControl} ${className}`} />
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <input
+        {...input}
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`${fieldControl} ${error ? fieldInvalid : ""} ${className}`}
+      />
+      {error ? <FieldError id={errorId}>{error}</FieldError> : hint ? <FieldHint>{hint}</FieldHint> : null}
     </div>
   );
 }
 
-type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & { label: ReactNode };
+type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & { label: ReactNode; error?: ReactNode };
 
-export function SelectField({ label, children, ...select }: SelectFieldProps) {
+export function SelectField({ label, error, children, id, ...select }: SelectFieldProps) {
+  const errorId = id ? `${id}-error` : undefined;
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
-      <select {...select} className={fieldControl}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <select
+        {...select}
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`${fieldControl} ${error ? fieldInvalid : ""}`}
+      >
         {children}
       </select>
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import Wordmark from "@/components/brand/Wordmark";
 import { BRAND } from "@/lib/brand";
 import { ButtonLink } from "@/components/ui/Button";
+import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import NavMenu from "@/components/layout/NavMenu";
 import { NAV_ITEMS, type NavItem } from "@/components/layout/navigation";
 
@@ -53,6 +54,7 @@ export function SiteHeader({ rightPrefix }: SiteHeaderProps) {
 
           <div className="flex shrink-0 items-center gap-2">
             {rightPrefix ? <div className="hidden items-center gap-3 lg:flex">{rightPrefix}</div> : null}
+            <LanguageSwitch className="hidden lg:block" />
             {!isLoading && isLoggedIn && user ? (
               <ButtonLink href="/dashboard" className="!px-4 !py-3">
                 <User className="h-4 w-4" />
@@ -60,7 +62,7 @@ export function SiteHeader({ rightPrefix }: SiteHeaderProps) {
               </ButtonLink>
             ) : !isLoading ? (
               <ButtonLink href="/login" className="whitespace-nowrap !px-5 !py-3">
-                {t("Login", "لاگ اِن")}
+                {t("Login", "لاگ اِن", "Login")}
               </ButtonLink>
             ) : (
               <div className="h-11 w-24 animate-pulse rounded-lg bg-brand-100" aria-hidden="true" />
@@ -70,7 +72,7 @@ export function SiteHeader({ rightPrefix }: SiteHeaderProps) {
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-brand-900 text-brand-900 transition hover:bg-brand-900 hover:text-spark-400"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
-              aria-label={t("Open menu", "مینو کھولیں")}
+              aria-label={t("Open menu", "مینو کھولیں", "Menu kholein")}
               onClick={() => setMenuOpen(true)}
             >
               <Menu className="h-5 w-5" strokeWidth={2.4} />

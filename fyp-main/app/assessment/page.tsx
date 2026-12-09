@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { isUrdu, normalizeLanguage, type UILanguage } from "@/lib/uiLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { learnerFetch } from "@/lib/backendUrl";
@@ -22,10 +23,13 @@ type AQ = {
   sourceUrl: string;
 };
 
+/** Marks "no backend message": shown translated at render time. */
+const GENERIC_ERROR = "__generic__";
+
 export default function AssessmentPage() {
   const router = useRouter();
   const { user, isLoggedIn, isLoading } = useAuth();
-  const urdu = isUrdu((user as { preferredLanguage?: string } | null)?.preferredLanguage);
+  const { urdu, t } = useLanguage();
   const sessionToken = user?.sessionToken;
   const enrolled =
     ((user as { course?: string; courseEnrolled?: string } | null)?.course ??
@@ -58,14 +62,15 @@ export default function AssessmentPage() {
     try {
       const res = await learnerFetch("/api/assessment/random-questions", { sessionToken }, { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((data as { error?: string }).error || "Could not load questions.");
+      if (!res.ok) throw new Error((data as { error?: string }).error || GENERIC_ERROR);
       const q = Array.isArray((data as { questions?: AQ[] }).questions) ? (data as { questions: AQ[] }).questions : [];
       setQuestions(q);
       setAnswers(q.map(() => ""));
       setReviewOpen(q.map(() => false));
     } catch (e) {
       setQuestions([]);
-      setError(e instanceof Error ? e.message : "Failed to load assessment.");
+      // Browser network errors are in English, so they get the translated fallback instead.
+      setError(e instanceof Error && !(e instanceof TypeError) && e.message ? e.message : GENERIC_ERROR);
     } finally {
       setLoadingQuestions(false);
     }
@@ -158,18 +163,16 @@ export default function AssessmentPage() {
         <SiteHeader />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-stone-900 md:text-3xl mb-4">{urdu ? "سب سے پہلے اندراج کریں" : "Enrollment required"}</h1>
+            <h1 className="text-2xl font-bold text-stone-900 md:text-3xl mb-4">{t("Assessment not available yet", "اسیسمنٹ ابھی دستیاب نہیں", "Assessment abhi dastiyab nahin")}</h1>
             <p className="text-base leading-relaxed text-stone-700 mb-8 md:text-lg">
-              {urdu
-                ? "آٹومیٹڈ اسیسمنٹ آپ کے موجودہ کورس سے سوالات کھینچتی ہے۔ براہ کرم پہلے کوئی کورس منتخب کریں۔"
-                : "Automated assessment pulls randomized questions from the course you're enrolled in. Please enroll from a course page first."}
+              {t("Automated assessment isn't set up for your account yet. Please check back soon.", "آپ کے اکاؤنٹ کے لیے خودکار اسیسمنٹ ابھی تیار نہیں ہے۔ براہ کرم بعد میں دوبارہ دیکھیں۔", "Aap ke account ke liye khudkar assessment abhi tayyar nahin hai. Baraye meherbani baad mein dobara dekhein.")}
             </p>
             <Link
               href="/dashboard"
               className="inline-block rounded-xl px-6 py-3 text-base font-bold text-white transition hover:opacity-95"
               style={{ backgroundColor: HEADER_BROWN }}
             >
-              {urdu ? "ڈیش بورڈ پر جائیں" : "Go to dashboard"}
+              {t("Go to dashboard", "ڈیش بورڈ پر جائیں", "Dashboard par jaein")}
             </Link>
           </div>
         </main>
@@ -185,14 +188,9 @@ export default function AssessmentPage() {
       <main className="mx-auto w-full max-w-[min(100%,1100px)] px-4 py-8 sm:px-6 md:px-7 lg:px-8">
         <section className="mb-8 overflow-hidden rounded-2xl border border-[#d9d0c1]/45 bg-white shadow-sm">
           <div className="border-b border-[#d9d0c1]/35 px-5 py-4 text-white sm:px-6 sm:py-5" style={{ backgroundColor: HEADER_BROWN }}>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">{urdu ? "خودکار اسیسمنٹ" : "Automated assessment"}</h1>
-            <p className="mt-2 text-base text-white/95 md:text-lg">
-              {urdu ? "کورس" : "Course"}: <span className="font-semibold text-white">{enrolled}</span>
-            </p>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-4xl">{t("Automated assessment", "خودکار اسیسمنٹ", "Khudkar assessment")}</h1>
             <p className="mt-1 text-sm text-white/90 md:text-base">
-              {urdu
-                ? "پانچ بے ترتیب سوالات — جمع کرانے کے بعد آپ کو اسکور اور جائزہ ملے گا۔"
-                : "Five randomized questions from your course submit for AI feedback like the topic quizzes."}
+              {t("Five randomized questions. Submit them for AI feedback, like the topic quizzes.", "پانچ بے ترتیب سوالات — جمع کرانے کے بعد آپ کو اسکور اور جائزہ ملے گا۔", "Paanch be-tarteeb sawalat — jama karane ke baad aap ko score aur jaiza milega.")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -201,20 +199,20 @@ export default function AssessmentPage() {
                 disabled={loadingQuestions || grading || translating}
                 className="rounded-lg border border-white/35 bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25 disabled:opacity-50 md:text-base"
               >
-                {loadingQuestions ? (urdu ? "لوڈ…" : "Loading…") : urdu ? "نئے سوالات" : "New questions"}
+                {loadingQuestions ? (t("Loading…", "لوڈ…", "Load ho raha hai…")) : t("New questions", "نئے سوالات", "Naye sawalat")}
               </button>
             </div>
           </div>
         </section>
 
         {error ? (
-          <div className="mb-6 rounded-xl border border-red-200/90 bg-red-50 px-4 py-3 text-base text-red-800">{error}</div>
+          <div className="mb-6 rounded-xl border border-red-200/90 bg-red-50 px-4 py-3 text-base text-red-800">{error === GENERIC_ERROR ? t("Could not load the assessment. Please try again.", "اسیسمنٹ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔", "Assessment load nahin ho saki. Dobara koshish karein.") : error}</div>
         ) : null}
 
         {results && totalMarks !== null ? (
           <div className="mb-8 rounded-2xl border border-[#d9d0c1]/40 bg-[#fbf8f2] p-5 shadow-sm sm:p-6">
             <p className="text-xs font-bold uppercase tracking-wide md:text-sm" style={{ color: HEADER_BROWN }}>
-              {urdu ? "نتیجہ" : "Score"}
+              {t("Score", "نتیجہ", "Nateeja")}
             </p>
             <p className="mt-1 text-3xl font-bold text-stone-900 md:text-4xl">
               {totalMarks} / {maxMarks}
@@ -237,7 +235,7 @@ export default function AssessmentPage() {
               <div key={i} className="rounded-2xl border border-[#d9d0c1]/40 bg-white p-5 shadow-sm sm:p-6">
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#4d453a] md:text-sm">
-                    {urdu ? "سوال" : "Q"}
+                    {t("Q", "سوال", "Sawal")}
                     {i + 1} · {q.difficulty}
                   </span>
                   {r ? (
@@ -252,7 +250,7 @@ export default function AssessmentPage() {
                 <p className="mb-3 text-base font-medium leading-relaxed text-stone-900 md:text-lg">{q.question}</p>
                 <textarea
                   className="w-full min-h-[100px] rounded-xl border border-[#d9d0c1]/45 bg-[#fbf8f2] px-4 py-3 text-base outline-none transition focus:border-[#25211c] focus:ring-2 focus:ring-[#25211c]/25 md:text-lg"
-                  placeholder={urdu ? "اپنا جواب لکھیں…" : "Your answer…"}
+                  placeholder={t("Your answer…", "اپنا جواب لکھیں…", "Apna jawab likhein…")}
                   value={answers[i] ?? ""}
                   onChange={(e) => {
                     const next = [...answers];
@@ -275,16 +273,16 @@ export default function AssessmentPage() {
                   }
                 >
                   {open ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-                  {urdu ? "ماڈل جواب اور ویڈیو" : "Review model answer & resource"}
+                  {t("Review model answer & resource", "ماڈل جواب اور ویڈیو", "Model jawab aur video dekhein")}
                 </button>
 
                 {open ? (
                   <div className="mt-3 rounded-xl border border-[#d9d0c1]/35 bg-[#f7f3ea] p-4 text-base leading-relaxed md:p-5">
-                    <p className="mb-2 font-semibold text-stone-900">{urdu ? "ماڈل جواب" : "Model answer"}</p>
+                    <p className="mb-2 font-semibold text-stone-900">{t("Model answer", "ماڈل جواب", "Model jawab")}</p>
                     <p className="mb-4 whitespace-pre-wrap text-stone-800">{q.modelAnswer || "—"}</p>
                     {q.sourceUrl ? (
                       <p>
-                        <span className="font-semibold text-stone-900">{urdu ? "وسیلہ (ویڈیو)" : "Resource (video)"}: </span>
+                        <span className="font-semibold text-stone-900">{t("Resource (video)", "وسیلہ (ویڈیو)", "Wasila (video)")}: </span>
                         <a
                           href={q.sourceUrl}
                           target="_blank"
@@ -296,14 +294,14 @@ export default function AssessmentPage() {
                         </a>
                       </p>
                     ) : (
-                      <p className="text-stone-500">{urdu ? "کوئی لنک دستیاب نہیں۔" : "No source URL for this item."}</p>
+                      <p className="text-stone-500">{t("No source URL for this item.", "کوئی لنک دستیاب نہیں۔", "Koi link dastiyab nahin.")}</p>
                     )}
                   </div>
                 ) : null}
 
                 {r?.suggestion ? (
                   <div className="mt-4 rounded-xl border border-[#d9d0c1]/35 bg-[#ece5d8]/60 px-4 py-3 text-base md:px-5 md:py-4">
-                    <p className="mb-1 font-semibold text-stone-900">{urdu ? "تجاویز" : "Feedback"}</p>
+                    <p className="mb-1 font-semibold text-stone-900">{t("Feedback", "تجاویز", "Tajaweez")}</p>
                     <p dir={isUrdu(feedbackLanguage) ? "rtl" : "ltr"} className="text-stone-800">{r.suggestion}</p>
                   </div>
                 ) : null}
@@ -322,7 +320,7 @@ export default function AssessmentPage() {
               style={{ backgroundColor: HEADER_BROWN }}
             >
               {grading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
-              {grading ? (urdu ? "چیک ہو رہا ہے…" : "Grading…") : urdu ? "جمع کروائیں" : "Submit for grading"}
+              {grading ? (t("Grading…", "چیک ہو رہا ہے…", "Check ho raha hai…")) : t("Submit for grading", "جمع کروائیں", "Jama karwayein")}
             </button>
           </div>
         ) : null}

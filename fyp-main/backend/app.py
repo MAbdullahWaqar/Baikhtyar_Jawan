@@ -34,6 +34,11 @@ from language_layer import (
 from learner_session import issue_session, learner_key, signed_in_user
 from local_inference import LLAMA_CPP_BASE_URL
 from onboarding import DEFAULT_ONBOARDING_LANGUAGE, LearnerOnboarding, OnboardingDraft
+from auth_security import AttemptLimiter, verify_or_burn_time
+from auth_validation import AuthError, phone_variants, validate_registration
+from email_verification import (
+  hash_token, new_token, send_verification_email, verification_link, verification_required,
+)
 from tutor_archive import TutorArchive
 from tutor_history import day_messages, english_day_context, session_summaries
 from tutor_memory import configured as memory_configured, tutor_memory
@@ -84,6 +89,30 @@ sparky_sessions: Collection = db["sparky_sessions"]
 sparky_turns: Collection = db["sparky_turns"]
 tutor_archive = TutorArchive(sparky_turns)
 learner_onboarding = LearnerOnboarding(users)
+
+# Sign-in and sign-up protection. Counts live in MongoDB (with expiry), so a restart does not reset them.
+LOGIN_FAILURES_PER_EMAIL = 5      # per 15 minutes
+LOGIN_FAILURES_PER_IP = 30        # per 15 minutes
+SIGNUPS_PER_IP = 10               # per hour
+RESENDS_PER_EMAIL = 3             # per hour
+login_limiter = AttemptLimiter(db["auth_login_attempts"], window_seconds=15 * 60)
+hourly_limiter = AttemptLimiter(db["auth_hourly_attempts"], window_seconds=60 * 60)
+
+
+def _ensure_user_indexes() -> None:
+  """One account per email, CNIC and phone number. Fields that are missing are ignored."""
+  for field in ("email", "cnic", "phone"):
+    try:
+      users.create_index(
+        field, unique=True, name=f"uniq_user_{field}",
+        partialFilterExpression={field: {"$type": "string"}},
+      )
+    except Exception as error:  # existing duplicates (or MongoDB offline) must not stop the server
+      print(f"[Auth] Unique index on users.{field} not created ({type(error).__name__}). "
+            "If duplicate accounts exist, remove them and restart; sign-up still checks for duplicates.")
+
+
+_ensure_user_indexes()
 
 # Single source of truth for per-user subtopic learning artifacts & durable Sparky turns.
 # Non-fatal when MongoDB is offline so standalone pedagogical endpoints still boot cleanly.
@@ -232,29 +261,6 @@ def _subtopic_query(user_id: str, email: str, course: str, subtopic: str) -> dic
 def hash_password(password: str) -> bytes:
   return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
 
-def verify_password(password: str, hashed: bytes) -> bool:
-  try:
-    return bcrypt.checkpw(password.encode("utf-8"), hashed)
-  except ValueError:
-    return False
-
-def validate_register_payload(body: dict) -> Tuple[bool, str]:
-  first_name = body.get("firstName", "").strip()
-  last_name = body.get("lastName", "").strip()
-  city = body.get("city", "").strip()
-  phone = body.get("phone", "").strip()
-  email = body.get("email", "").strip()
-  cnic = body.get("cnic", "").strip()
-  password = body.get("password", "")
-  if not first_name or not last_name or not city or not phone or not email or not password or not cnic:
-    return False, "First name, last name, city, phone, CNIC, email, and password are required."
-  if len(password) < 6:
-    return False, "Password must be at least 6 characters long."
-  if len(cnic) != 13 or not cnic.isdigit():
-    return False, "CNIC must be exactly 13 digits (numbers only)."
-  return True, ""
-
-
 _DATE_KEY_OK = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -375,74 +381,140 @@ def _session_user(user: dict, preferred_language: Language) -> dict:
     "personalizationScore": user.get("personalizationScore", 40),
     "preferredLanguage": preferred_language,
     "onboardingRequired": bool(user.get("onboardingRequired")),
+    "emailVerified": user.get("emailVerified", True),  # accounts made before verification existed
     "lastSubTopicStudied": user.get("lastSubTopicStudied"),
     "currentTopic": user.get("currentTopic"),
     "createdAt": user.get("createdAt").isoformat() if user.get("createdAt") else None,
   }
 
 
+def _auth_error(error: AuthError):
+  return jsonify({"error": error.message, "code": error.code, "field": error.field}), error.status
+
+
+def _too_many(seconds: int):
+  minutes = max(1, -(-seconds // 60))
+  response = jsonify({
+    "error": f"Too many attempts. Please try again in about {minutes} minute{'s' if minutes != 1 else ''}.",
+    "code": "too_many_attempts", "retryAfter": seconds,
+  })
+  response.status_code = 429
+  response.headers["Retry-After"] = str(seconds)
+  return response
+
+
+def _client_ip() -> str:
+  return request.remote_addr or "unknown"
+
+
+def _ensure_account_is_new(clean: dict) -> None:
+  if users.find_one({"email": clean["email"]}, {"_id": 1}):
+    raise AuthError("email_taken", "email", "An account with this email already exists.", 409)
+  if users.find_one({"cnic": clean["cnic"]}, {"_id": 1}):
+    raise AuthError("cnic_taken", "cnic", "An account with this CNIC already exists.", 409)
+  if users.find_one({"phone": {"$in": phone_variants(clean["phone"])}}, {"_id": 1}):
+    raise AuthError("phone_taken", "phone", "An account with this phone number already exists.", 409)
+
+
+def _issue_verification(user_id, email: str) -> bool:
+  """Create a fresh one-time link for the account and send it. Returns whether an email went out."""
+  raw, token_hash, expires = new_token()
+  users.update_one({"_id": user_id}, {"$set": {"emailVerification": {"tokenHash": token_hash, "expiresAt": expires}}})
+  return send_verification_email(email, verification_link(raw))
+
+
 @app.route("/api/register", methods=["POST"])
 def register():
-  body = request.get_json(silent=True) or {}
-  valid, error = validate_register_payload(body)
-  if not valid:
-    return jsonify({"error": error}), 400
+  try:
+    clean = validate_registration(request.get_json(silent=True))
+  except AuthError as error:
+    return _auth_error(error)
 
-  first_name = body["firstName"].strip()
-  last_name = body["lastName"].strip()
-  city = body["city"].strip()
-  phone = body["phone"].strip()
-  cnic = body["cnic"].strip()
-  email = normalize_email(body["email"])
-  password = body["password"]
-  preferred_language = reply_language(body.get("preferredLanguage"), DEFAULT_ONBOARDING_LANGUAGE)
-  user_id = str(random.randint(10_000_000, 99_999_999))
+  # Counted once the data is well formed, so typos never lock anyone out but mass sign-up and
+  # "does this CNIC exist?" probing are slowed down.
+  signup_key = f"signup:{_client_ip()}"
+  wait = hourly_limiter.retry_after(signup_key, SIGNUPS_PER_IP)
+  if wait:
+    return _too_many(wait)
+  hourly_limiter.record(signup_key)
 
-  existing = users.find_one({"email": email})
-  if existing:
-    return jsonify({"error": "An account with this email already exists."}), 409
+  try:
+    _ensure_account_is_new(clean)
+  except AuthError as error:
+    return _auth_error(error)
 
-  password_hash = hash_password(password)
+  preferred_language = reply_language(request.get_json(silent=True).get("preferredLanguage"), DEFAULT_ONBOARDING_LANGUAGE)
   user = {
-    "name": f"{first_name} {last_name}".strip(),
-    "firstName": first_name,
-    "lastName": last_name,
-    "city": city,
-    "region": city,  # region/city in Pakistan
-    "cnic": cnic,
-    "phone": phone,
+    "name": f"{clean['firstName']} {clean['lastName']}".strip(),
+    "firstName": clean["firstName"],
+    "lastName": clean["lastName"],
+    "city": clean["city"],
+    "region": clean["city"],  # region/city in Pakistan
+    "cnic": clean["cnic"],
+    "phone": clean["phone"],
     "course": None,
     "courseEnrolled": None,
     "level": "easy",
     "personalizationScore": 40,
     "preferredLanguage": preferred_language,
     "onboardingRequired": True,
+    "emailVerified": False,
     "lastSubTopicStudied": None,
     "currentTopic": None,
-    "userId": user_id,
-    "email": email,
-    "passwordHash": password_hash,
+    "userId": str(random.randint(10_000_000, 99_999_999)),
+    "email": clean["email"],
+    "passwordHash": hash_password(clean["password"]),
     "createdAt": datetime.now(UTC),
   }
-  user["_id"] = users.insert_one(user).inserted_id
-  return jsonify({"message": "Account created successfully.", "user": _session_user(user, preferred_language)}), 201
+  try:
+    user["_id"] = users.insert_one(user).inserted_id
+  except DuplicateKeyError as error:
+    # Two sign-ups raced past the checks above; the unique index caught the second.
+    taken = next((f for f in ("email", "cnic", "phone") if f in str((error.details or {}).get("keyPattern", error))), "email")
+    return _auth_error(AuthError(f"{taken}_taken", taken, f"An account with this {taken} already exists.", 409))
+
+  emailed = _issue_verification(user["_id"], user["email"])
+  return jsonify({
+    "message": "Account created successfully.",
+    "emailVerificationSent": emailed,
+    "user": _session_user(user, preferred_language),
+  }), 201
+
 
 @app.route("/api/login", methods=["POST"])
 def login():
   body = request.get_json(silent=True) or {}
-  email = normalize_email(body.get("email", ""))
-  password = body.get("password", "")
-  preferred_language = (body.get("preferredLanguage") or "").strip().lower()
+  email_value, password = body.get("email", ""), body.get("password", "")
+  if not isinstance(email_value, str) or not isinstance(password, str):
+    return _auth_error(AuthError("invalid_payload", None, "Email and password must be text."))
+  email = normalize_email(email_value)
+  preferred_language = (body.get("preferredLanguage") or "").strip().lower() if isinstance(body.get("preferredLanguage"), str) else ""
 
   if not email or not password:
-    return jsonify({"error": "Email and password are required."}), 400
+    return jsonify({"error": "Email and password are required.", "code": "missing_field"}), 400
+  if len(email) > 254 or len(password) > 200:
+    return jsonify({"error": "Invalid email or password.", "code": "invalid_credentials"}), 401
+
+  email_key, ip_key = f"login:{email}", f"login-ip:{_client_ip()}"
+  wait = max(
+    login_limiter.retry_after(email_key, LOGIN_FAILURES_PER_EMAIL),
+    login_limiter.retry_after(ip_key, LOGIN_FAILURES_PER_IP),
+  )
+  if wait:
+    return _too_many(wait)
 
   user = users.find_one({"email": email})
-  if not user:
-    return jsonify({"error": "Invalid email or password."}), 401
+  if not verify_or_burn_time(password, user):
+    login_limiter.record(email_key)
+    login_limiter.record(ip_key)
+    return jsonify({"error": "Invalid email or password.", "code": "invalid_credentials"}), 401
+  login_limiter.clear(email_key)
 
-  if not verify_password(password, user["passwordHash"]):
-    return jsonify({"error": "Invalid email or password."}), 401
+  if verification_required() and user.get("emailVerified") is False:
+    return jsonify({
+      "error": "Please verify your email address before signing in. Check your inbox for the link.",
+      "code": "email_not_verified",
+    }), 403
 
   if preferred_language in {"english", "urdu", "roman_urdu"}:
     _save_language_preference(user, preferred_language, datetime.now(UTC))
@@ -450,6 +522,42 @@ def login():
     preferred_language = _learner_language(user)
 
   return jsonify({"message": "Login successful.", "user": _session_user(user, preferred_language)}), 200
+
+
+@app.route("/api/verify-email", methods=["POST"])
+def verify_email():
+  token = (request.get_json(silent=True) or {}).get("token")
+  if not isinstance(token, str) or not 20 <= len(token) <= 200:
+    return jsonify({"error": "This verification link is not valid.", "code": "invalid_token"}), 400
+  now = datetime.now(UTC)
+  user = users.find_one({
+    "emailVerification.tokenHash": hash_token(token),
+    "emailVerification.expiresAt": {"$gt": now},
+  })
+  if not user:
+    return jsonify({"error": "This verification link is invalid or has expired.", "code": "invalid_token"}), 400
+  users.update_one({"_id": user["_id"]}, {"$set": {"emailVerified": True, "emailVerifiedAt": now}, "$unset": {"emailVerification": ""}})
+  return jsonify({"message": "Email verified."}), 200
+
+
+@app.route("/api/resend-verification", methods=["POST"])
+def resend_verification():
+  value = (request.get_json(silent=True) or {}).get("email", "")
+  if not isinstance(value, str) or not value.strip() or len(value) > 254:
+    return _auth_error(AuthError("invalid_email", "email", "Enter a valid email address, like name@example.com."))
+  email = normalize_email(value)
+  for key in (f"resend:{email}", f"resend-ip:{_client_ip()}"):
+    wait = hourly_limiter.retry_after(key, RESENDS_PER_EMAIL if key.startswith("resend:") else 10)
+    if wait:
+      return _too_many(wait)
+  hourly_limiter.record(f"resend:{email}")
+  hourly_limiter.record(f"resend-ip:{_client_ip()}")
+
+  user = users.find_one({"email": email})
+  if user and user.get("emailVerified") is False:
+    _issue_verification(user["_id"], email)
+  # The same answer either way, so this cannot be used to find out which emails have accounts.
+  return jsonify({"message": "If that account needs verification, a new link has been sent."}), 200
 
 
 def _onboarding_status(user, *, retry=False):
@@ -1497,7 +1605,7 @@ def sparky_chat(user):
         raise RuntimeError("Empty tutor reply")
     except Exception as e:
       _mark_llm_unavailable(e)
-      return jsonify({"error": "Sparky is busy or unavailable. Please try again shortly."}), 503
+      return jsonify({"error": "Ustaad is busy or unavailable. Please try again shortly.", "code": "tutor_unavailable"}), 503
 
     now = datetime.now(UTC)
     target = result.get("reply_language") or "english"

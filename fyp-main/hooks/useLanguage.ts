@@ -1,17 +1,19 @@
 "use client";
 
-import { useAuth } from "@/contexts/AuthContext";
-import { isUrdu } from "@/lib/uiLanguage";
+import { useLanguageContext } from "@/contexts/LanguageContext";
+import { pickText, type Text3 } from "@/lib/i18n/text";
 
-export type Bilingual = { en: string; ur: string };
+export type { Text3 };
 
-/** The signed-in learner's display language and the helpers every page needs for it. */
+/** The site language and the helpers every page needs for it. */
 export function useLanguage() {
-  const { user } = useAuth();
-  const urdu = isUrdu((user as { preferredLanguage?: string } | null)?.preferredLanguage);
-  const t = (en: string, ur: string) => (urdu ? ur : en);
-  const pick = (text: Bilingual) => (urdu ? text.ur : text.en);
+  const { language, setLanguage } = useLanguageContext();
+  const urdu = language === "urdu";
+  const roman = language === "roman_urdu";
+  /** All three languages are required, so a missing Roman Urdu string fails type-checking. */
+  const t = (en: string, ur: string, ru: string) => (urdu ? ur : roman ? ru : en);
+  const pick = (text: Text3) => pickText(text, language);
   /** Mirrors a forward arrow icon for right-to-left layouts. */
   const arrow = `h-4 w-4 transition-transform group-hover:translate-x-0.5 ${urdu ? "rotate-180 group-hover:-translate-x-0.5" : ""}`;
-  return { urdu, t, pick, arrow };
+  return { language, setLanguage, urdu, roman, t, pick, arrow };
 }

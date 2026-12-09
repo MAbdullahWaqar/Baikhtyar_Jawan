@@ -27,7 +27,7 @@ export default function PartnersSection() {
     <section className="border-y-2 border-brand-900 bg-white px-5 py-14 sm:px-10">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <SectionHeading top={t("Our", "ہمارے")} accent={t("partners", "شراکت دار")} />
+          <SectionHeading top={t("Our", "ہمارے", "Hamare")} accent={t("partners", "شراکت دار", "shuraka")} />
         </Reveal>
         <div className="mt-10 grid w-full grid-cols-5 items-center gap-6 sm:gap-10 lg:gap-14">
           {logos.map((logo, index) => (

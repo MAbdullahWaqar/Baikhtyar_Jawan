@@ -3,11 +3,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Wordmark from "@/components/brand/Wordmark";
+import LanguageSwitch from "@/components/layout/LanguageSwitch";
+import { useLanguage } from "@/hooks/useLanguage";
 import { BRAND } from "@/lib/brand";
 
 type Props = {
   children: ReactNode;
-  urdu?: boolean;
   /** Left-hand panel copy. */
   headline: ReactNode;
   blurb: ReactNode;
@@ -18,7 +19,8 @@ type Props = {
 };
 
 /** Two-panel layout shared by login and register. */
-export default function AuthShell({ children, urdu = false, headline, blurb, eyebrow, title, subtitle }: Props) {
+export default function AuthShell({ children, headline, blurb, eyebrow, title, subtitle }: Props) {
+  const { urdu } = useLanguage();
   return (
     <div className={`paper-grid flex min-h-screen items-center justify-center px-4 py-10 text-brand-900 sm:px-6 ${urdu ? "urdu-text" : ""}`}>
       <div className="grid w-full max-w-5xl items-stretch gap-5 lg:grid-cols-[0.85fr_1.15fr]">
@@ -33,6 +35,7 @@ export default function AuthShell({ children, urdu = false, headline, blurb, eye
         </aside>
 
         <main className="rounded-3xl border-2 border-brand-900 bg-white p-6 shadow-[8px_8px_0_0_rgba(24,21,18,0.9)] sm:p-8">
+          <LanguageSwitch className="mb-5 flex justify-end" />
           <Link href="/" className="mb-6 inline-block lg:hidden" aria-label={`${BRAND.name} home`}>
             <Wordmark />
           </Link>
