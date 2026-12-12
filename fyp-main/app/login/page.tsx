@@ -120,9 +120,9 @@ function LoginForm() {
     <AuthShell
       headline={t("Welcome back to your personalized learning space", "اپنے ذاتی تعلیمی پورٹل میں خوش آمدید", "Apne zaati taleemi portal mein khush aamdeed")}
       blurb={t(
-        "Access your lessons, track assessments, and continue your AI-personalized journey. Login to pick up where you left off.",
-        "اپنے اسباق تک رسائی حاصل کریں، اسیسمنٹس دیکھیں اور اپنی اے آئی ذاتی تعلیمی پیش رفت جاری رکھیں۔",
-        "Apne sabaq tak rasai hasil karein, assessments dekhein aur apni AI zaati taleemi pesh-raft jari rakhein."
+        "Access your lessons, chat with Ustaad, and continue your AI-personalized journey. Login to pick up where you left off.",
+        "اپنے اسباق تک رسائی حاصل کریں، استاد سے چیٹ کریں اور اپنی اے آئی ذاتی تعلیمی پیش رفت جاری رکھیں۔",
+        "Apne sabaq tak rasai hasil karein, Ustaad se chat karein aur apni AI zaati taleemi pesh-raft jari rakhein."
       )}
       eyebrow={t("Welcome back", "خوش آمدید", "Khush aamdeed")}
       title={t("Login", "لاگ اِن", "Login")}

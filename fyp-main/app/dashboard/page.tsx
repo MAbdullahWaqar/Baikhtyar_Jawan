@@ -7,13 +7,11 @@ import { useEffect, useState } from "react";
 import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import type { UILanguage } from "@/lib/uiLanguage";
 import { useLanguage } from "@/hooks/useLanguage";
-import { levelText } from "@/lib/i18n/levels";
 import { BRAND } from "@/lib/brand";
 import EmailVerificationNotice from "@/components/auth/EmailVerificationNotice";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { learnerFetch } from "@/lib/backendUrl";
 
-/** Matches Sparky / assessment brown theme */
 
 type User = {
   userId?: string;
@@ -30,8 +28,6 @@ type User = {
   level?: string;
   preferredLanguage?: UILanguage;
   personalizationScore?: number;
-  lastSubTopicStudied?: string | null;
-  currentTopic?: string | null;
   createdAt?: string;
   [key: string]: unknown;
 };
@@ -42,32 +38,16 @@ export default function DashboardPage() {
   const userTyped = user as User | null;
   const sessionToken = user?.sessionToken;
   const { urdu, t, pick } = useLanguage();
-  const [summary, setSummary] = useState<{
-    quizzesAttempted: number;
-    studiedSubtopics: { title: string }[];
-    averageQuizScore: number;
-    personalizationScore: number;
-    level: string;
-  } | null>(null);
+  /** Number of days the learner has chatted with Ustaad (each calendar day is one chat), or null while loading. */
+  const [chatCount, setChatCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (!sessionToken) return;
-    learnerFetch("/api/user/dashboard-summary", { sessionToken }, { method: "POST" })
+    // The same list the chat page uses for its history, so both always agree.
+    learnerFetch("/api/sparky/sessions", { sessionToken })
       .then((r) => (r.ok ? r.json() : Promise.resolve(null)))
-      .then((d) => {
-        if (!d) return;
-        setSummary({
-          quizzesAttempted: d.quizzesAttempted || 0,
-          studiedSubtopics: d.studiedSubtopics || [],
-          averageQuizScore: typeof d.averageQuizScore === "number" ? d.averageQuizScore : 0,
-          personalizationScore:
-            typeof d.personalizationScore === "number"
-              ? d.personalizationScore
-              : 40,
-          level: typeof d.level === "string" ? d.level : "easy",
-        });
-      })
-      .catch(() => {});
+      .then((d) => setChatCount(d && Array.isArray(d.sessions) ? d.sessions.length : null))
+      .catch(() => setChatCount(null));
   }, [sessionToken]);
 
   if (loading) {
@@ -148,58 +128,7 @@ export default function DashboardPage() {
         <EmailVerificationNotice />
 
         {/* Stats */}
-        <div className="mb-10 grid grid-cols-2 gap-4 lg:mb-12 lg:grid-cols-4 lg:gap-5">
-          <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
-                style={{ backgroundColor: HEADER_BROWN }}
-              >
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xl font-bold tabular-nums sm:text-2xl">{pick(levelText(summary?.level || userTyped.level))}</p>
-                <p className="text-xs text-stone-600 sm:text-sm">{t("Your level", "آپ کا لیول", "Aap ka level")}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
-                style={{ backgroundColor: HEADER_BROWN }}
-              >
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xl font-bold tabular-nums sm:text-2xl">{summary?.quizzesAttempted ?? 0}</p>
-                <p className="text-xs text-stone-600 sm:text-sm">{t("Quizzes Completed", "مکمل کوئزز", "Mukammal Quizzes")}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white sm:h-12 sm:w-12"
-                style={{ backgroundColor: HEADER_BROWN }}
-              >
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xl font-bold tabular-nums sm:text-2xl">{Math.round((summary?.averageQuizScore ?? 0) * 10)}%</p>
-                <p className="text-xs text-stone-600 sm:text-sm">{t("Progress", "پیش رفت", "Pesh-raft")}</p>
-              </div>
-            </div>
-          </div>
-
+        <div className="mb-10 grid grid-cols-1 gap-4 sm:max-w-sm lg:mb-12 lg:gap-5">
           <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <div
@@ -211,7 +140,7 @@ export default function DashboardPage() {
                 </svg>
               </div>
               <div className="min-w-0">
-                <p className="text-xl font-bold tabular-nums sm:text-2xl">0</p>
+                <p className="text-xl font-bold tabular-nums sm:text-2xl">{chatCount ?? "–"}</p>
                 <p className="text-xs text-stone-600 sm:text-sm">{t("Ustaad Chats", "استاد چیٹس", "Ustaad Chats")}</p>
               </div>
             </div>
@@ -261,26 +190,6 @@ export default function DashboardPage() {
                     {typeof userTyped.cnic === "string" ? userTyped.cnic.replace(/(\d{5})(\d{7})(\d{1})/, "$1-$2-$3") : "—"}
                   </dd>
                 </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-stone-600">{t("Level", "لیول", "Level")}</dt>
-                  <dd className="text-sm font-medium text-stone-900">{pick(levelText(summary?.level || userTyped.level))}</dd>
-                </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-stone-600">{t("Personalization Score", "پرسنلائزیشن اسکور", "Personalization Score")}</dt>
-                  <dd className="text-sm font-medium tabular-nums text-stone-900">{summary?.personalizationScore ?? userTyped.personalizationScore ?? 40}</dd>
-                </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-stone-600">{t("Last Subtopic Studied", "آخری پڑھے گئے سب ٹاپک", "Aakhri parha gaya sub-topic")}</dt>
-                  <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-stone-900" title={typeof userTyped.lastSubTopicStudied === "string" ? userTyped.lastSubTopicStudied : ""}>
-                    <span className="break-words">{typeof userTyped.lastSubTopicStudied === "string" ? userTyped.lastSubTopicStudied : "—"}</span>
-                  </dd>
-                </div>
-                <div className="flex gap-3 py-3 sm:items-start sm:justify-between">
-                  <dt className="shrink-0 text-sm text-stone-600">{t("Current Topic", "موجودہ ٹاپک", "Mojooda topic")}</dt>
-                  <dd className="min-w-0 max-w-[58%] text-right text-sm font-medium text-stone-900" title={typeof userTyped.currentTopic === "string" ? userTyped.currentTopic : ""}>
-                    <span className="break-words">{typeof userTyped.currentTopic === "string" ? userTyped.currentTopic : "—"}</span>
-                  </dd>
-                </div>
               </dl>
             </div>
           </div>
@@ -309,43 +218,6 @@ export default function DashboardPage() {
                   </div>
                 </Link>
 
-                <Link
-                  href="/assessment"
-                  className="group flex w-full items-center gap-3 rounded-xl border border-transparent p-3 text-left transition hover:border-[#d9d0c1]/50 hover:bg-[#f7f3ea]/80"
-                >
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition group-hover:opacity-90"
-                    style={{ backgroundColor: HEADER_BROWN }}
-                  >
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-stone-900">{t("Take Assessment", "اسیسمنٹ دیں", "Assessment dein")}</p>
-                    <p className="text-xs text-stone-500">{t("Test your knowledge", "اپنا علم جانچیں", "Apna ilm jaanchein")}</p>
-                  </div>
-                </Link>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#d9d0c1]/45 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="mb-4 text-lg font-bold" style={{ color: HEADER_BROWN }}>
-                {t("Studied Subtopics", "پڑھے گئے سب ٹاپکس", "Parhe gaye Sub-topics")}
-              </h3>
-              <div className="max-h-[min(22rem,55vh)] space-y-2 overflow-y-auto pr-1">
-                {(summary?.studiedSubtopics?.length ?? 0) === 0 && (
-                  <p className="text-sm text-stone-600">{t("No studied subtopics yet.", "ابھی تک کوئی سب ٹاپک نہیں پڑھا گیا۔", "Abhi tak koi sub-topic nahin parha gaya.")}</p>
-                )}
-                {(summary?.studiedSubtopics || []).slice(0, 20).map((s) => (
-                  <p
-                    key={s.title}
-                    className="truncate rounded-lg border border-[#d9d0c1]/35 bg-[#fbf8f2] px-3 py-2.5 text-sm text-stone-900"
-                    title={s.title}
-                  >
-                    {s.title}
-                  </p>
-                ))}
               </div>
             </div>
           </aside>

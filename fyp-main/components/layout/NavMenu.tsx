@@ -39,18 +39,19 @@ export default function NavMenu({ onClose, isActive }: { onClose: () => void; is
         </button>
       </div>
       <div className="grid items-center gap-10 px-5 pb-10 sm:px-10 lg:min-h-[calc(100vh-80px)] lg:grid-cols-2">
-        <div className="hidden grid-cols-2 gap-4 lg:grid">
+        <div className="hidden h-[calc(100vh-150px)] min-h-[420px] flex-col gap-4 lg:flex">
           {tiles.map((tile, i) => (
             <Link
               key={tile.href}
               href={tile.href}
               onClick={onClose}
-              className={`menu-link group relative aspect-[4/3] overflow-hidden rounded-xl ${tiles.length % 2 === 1 && i === tiles.length - 1 ? "col-span-2" : ""}`}
+              className="menu-link group relative min-h-0 flex-1 overflow-hidden rounded-2xl"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={tile.image} alt="" className="h-full w-full object-cover grayscale transition duration-700 group-hover:scale-110 group-hover:grayscale-0" />
-              <span className="display absolute bottom-3 start-3 text-xl text-spark-400">{pick(tile.label)}</span>
+              <img src={tile.image} alt="" className="absolute inset-0 h-full w-full object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0" />
+              <span className="absolute inset-0 bg-gradient-to-t from-brand-900/80 via-transparent to-transparent" aria-hidden="true" />
+              <span className="display absolute bottom-5 start-6 text-3xl text-spark-400 xl:text-4xl">{pick(tile.label)}</span>
             </Link>
           ))}
         </div>

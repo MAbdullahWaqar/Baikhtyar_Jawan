@@ -135,7 +135,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       headline={t("Join the Multilingual Personalized Vocational Training Platform", "کثیر لسانی اور ذاتی نوعیت کے ووکیشنل ٹریننگ پلیٹ فارم میں شامل ہوں", "Kasir-lisani aur zaati nauiyat ke Vocational Training platform mein shamil hon")}
-      blurb={t("Build job-ready skills with AI-personalized learning paths. Register now to unlock lessons, assessments, and your tailored dashboard.", "اے آئی سے ترتیب دیے گئے سیکھنے کے راستوں کے ساتھ جاب ریڈی مہارتیں حاصل کریں۔ اسباق، اسیسمنٹس اور اپنے ذاتی ڈیش بورڈ کے لیے ابھی رجسٹر کریں۔", "AI se tarteeb diye gaye seekhne ke raaston ke saath job-ready maharatein hasil karein. Sabaq, assessments aur apne zaati dashboard ke liye abhi register karein.")}
+      blurb={t("Build job-ready skills with AI-personalized learning paths. Register now to unlock your lessons, your AI tutor and your tailored dashboard.", "اے آئی سے ترتیب دیے گئے سیکھنے کے راستوں کے ساتھ جاب ریڈی مہارتیں حاصل کریں۔ اسباق، اپنے اے آئی ٹیوٹر اور اپنے ذاتی ڈیش بورڈ کے لیے ابھی رجسٹر کریں۔", "AI se tarteeb diye gaye seekhne ke raaston ke saath job-ready maharatein hasil karein. Sabaq, apne AI tutor aur apne zaati dashboard ke liye abhi register karein.")}
       eyebrow={t("Create Account", "اکاؤنٹ بنائیں", "Account Banayein")}
       title={t("Register", "رجسٹر کریں", "Register Karein")}
       subtitle={t("Start your learning journey in minutes.", "چند منٹ میں اپنا تعلیمی سفر شروع کریں۔", "Chand minute mein apna taleemi safar shuru karein.")}
