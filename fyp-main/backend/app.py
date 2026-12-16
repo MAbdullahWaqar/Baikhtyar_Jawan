@@ -40,7 +40,7 @@ from email_verification import (
   hash_token, new_token, send_verification_email, verification_link, verification_required,
 )
 from tutor_archive import TutorArchive
-from tutor_history import day_messages, english_day_context, session_summaries
+from tutor_history import day_messages, english_day_context, session_summaries, without_evidence_labels
 from tutor_memory import configured as memory_configured, tutor_memory
 
 # Availability is established per request, not gated by a hosted-provider API key.
@@ -1598,7 +1598,7 @@ def sparky_chat(user):
         "strengths": user.get("strengths") or [],
         "weaknesses": [str(user["lastTopicJudgeSummary"])]
                       if user.get("lastTopicJudgeSummary") else [],
-        "include_resources": False,
+        "include_resources": True,
       })
       native_reply = (result.get("response") or "").strip()
       if not native_reply:
@@ -1652,7 +1652,7 @@ def _localize_sparky_turn(turn):
 def _sparky_reply_response(turn, learner_id, legacy_id):
   if turn.get("reply") is not None:
     tutor_archive.notify()
-  return jsonify(reply=turn.get("reply"), dateKey=turn["dateKey"], sparkyFallback=False,
+  return jsonify(reply=without_evidence_labels(turn.get("reply")), dateKey=turn["dateKey"], sparkyFallback=False,
                  messages=day_messages(sparky_turns, sparky_sessions, learner_id, legacy_id, turn["dateKey"]))
 
 

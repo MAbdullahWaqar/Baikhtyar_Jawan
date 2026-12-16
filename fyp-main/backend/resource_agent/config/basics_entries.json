@@ -1,0 +1,14 @@
+{
+  "alternator": "alternator",
+  "alternator belt": "drive-belt",
+  "voltage regulator": "voltage-regulator",
+  "charging system": "charging-system",
+  "starter": "starting-system",
+  "starter motor": "starting-system",
+  "starting system": "starting-system",
+  "starter solenoid": "starter-solenoid",
+  "battery": "battery",
+  "relay": "relays-fuses-components",
+  "fuse": "relays-fuses-components",
+  "ignition system": "ignition-system"
+}

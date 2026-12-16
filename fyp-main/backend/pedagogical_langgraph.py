@@ -371,14 +371,14 @@ def route_resources(state: TutoringState) -> Literal["coordinate_resources", "ge
     """Conditional edge: invoke Uswa's Resource Agent BEFORE synthesis ONLY when requested or needed."""
     if state.get("allow_resources") is False:
         return "generate_dynamic_response"
-    is_follow = bool(state.get("is_follow_up")) or state.get("intent") == "follow_up"
-    explicitly_asked = user_asked_for_resources(state.get("query") or "")
-    include_flag = bool(state.get("include_resources"))
-    if is_follow and not explicitly_asked:
+    if user_asked_for_resources(state.get("query") or ""):
+        return "coordinate_resources"
+    if not state.get("include_resources"):
         return "generate_dynamic_response"
-    if not include_flag and not explicitly_asked:
-        return "generate_dynamic_response"
-    return "coordinate_resources"
+    from resource_agent_bridge import is_topic_question
+
+    topic_query = state.get("english_query") or state.get("query") or state.get("topic") or ""
+    return "coordinate_resources" if is_topic_question(topic_query) else "generate_dynamic_response"
 
 
 def node_coordinate_resources(state: TutoringState) -> Dict[str, Any]:

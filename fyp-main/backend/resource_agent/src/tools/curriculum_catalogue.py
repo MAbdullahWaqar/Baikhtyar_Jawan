@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..models.resource_search import ResourceType, SearchResult, Source
+from .question_intent import basics_concept_id
 from .resource_ranking import QueryConcepts, tokens
 
 PROVIDER = "curriculum_catalogue"
@@ -119,27 +120,42 @@ class CurriculumCatalogue:
             scores.append(round(got / total, 4))
         return scores
 
-    def search(self, query: str, concepts: QueryConcepts, resource_type: ResourceType = ResourceType.any,
-               scorer=None) -> list[SearchResult]:
-        """The best-matching concept's resources, or nothing when no concept is a clear match."""
+    def mentions_topic(self, concepts: QueryConcepts) -> bool:
+        """True when the query shares a word with any concept name or topic label."""
+        return any(self.weighted_coverage(concepts))
+
+    def _basics_match(self, query: str, concepts: QueryConcepts) -> tuple[float, CatalogueConcept] | None:
+        """A "what is X" question goes straight to the reviewed introduction to X."""
+        wanted = basics_concept_id(query, concepts)
+        return next(((1.0, c) for c in self.concepts if c.id == wanted), None)
+
+    def _scored_match(self, query: str, concepts: QueryConcepts, scorer) -> tuple[float, CatalogueConcept] | None:
         scores = self.match_scores(query, concepts, scorer)
         if not scores:
-            return []
+            return None
         best = max(range(len(scores)), key=lambda i: scores[i][0])
         match, sem, lex = scores[best]
         threshold = MIN_MATCH if sem >= 0 else MIN_LEXICAL_ONLY
         if match < threshold or lex <= 0:
+            return None
+        return match, self.concepts[best]
+
+    def search(self, query: str, concepts: QueryConcepts, resource_type: ResourceType = ResourceType.any,
+               scorer=None) -> list[SearchResult]:
+        """The best-matching concept's resources, or nothing when no concept is a clear match."""
+        best = self._basics_match(query, concepts) or self._scored_match(query, concepts, scorer)
+        if best is None:
             return []
+        match, concept = best
         results = []
-        for score, concept in [(match, self.concepts[best])]:
-            snippet = f"{concept.name}. Curriculum topics: " + "; ".join(concept.topics)[:400]
-            for rtype, url, title in concept.items:
-                if resource_type not in (ResourceType.any, rtype):
-                    continue
-                results.append(SearchResult(
-                    title=title, url=url, snippet=snippet, provider=PROVIDER, resource_type=rtype,
-                    source=Source.local, relevance_score=score,
-                    classification_basis=f"catalogue:{concept.id}"))
+        snippet = f"{concept.name}. Curriculum topics: " + "; ".join(concept.topics)[:400]
+        for rtype, url, title in concept.items:
+            if resource_type not in (ResourceType.any, rtype):
+                continue
+            results.append(SearchResult(
+                title=title, url=url, snippet=snippet, provider=PROVIDER, resource_type=rtype,
+                source=Source.local, relevance_score=match,
+                classification_basis=f"catalogue:{concept.id}"))
         return results
 
 

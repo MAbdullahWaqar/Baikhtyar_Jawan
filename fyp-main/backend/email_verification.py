@@ -40,11 +40,11 @@ def send_verification_email(to_address: str, link: str) -> bool:
         print(f"[Mail] SMTP is not configured. Verification link for {to_address}: {link}", flush=True)
         return False
     message = EmailMessage()
-    message["Subject"] = "Verify your AutoMaahir email"
+    message["Subject"] = "Verify your AutoUstaad email"
     message["From"] = os.environ["SMTP_FROM"]
     message["To"] = to_address
     message.set_content(
-        "Welcome to AutoMaahir.\n\nConfirm your email address by opening this link "
+        "Welcome to AutoUstaad.\n\nConfirm your email address by opening this link "
         f"(it works for 24 hours):\n\n{link}\n\nIf you did not create an account, ignore this email."
     )
     try:

@@ -1,11 +1,22 @@
 """Durable Sparky exchanges, with read access to earlier daily chat history."""
 
+import re
+
 from pymongo import DESCENDING
 
 from language_layer import LanguageLayerError, has_arabic_letters, normalize_inputs
 
 
 _MAX_MESSAGES = 42
+# Internal retrieval labels such as "[Evidence 1]" or "[Evidence 1, 5]" that the model copies into replies.
+_EVIDENCE_LABEL = re.compile(
+    r"[ \t]*\[\s*Evidence\s*\d+(?:\s*(?:,|and|&)\s*(?:Evidence\s*)?\d+)*\s*\]", re.IGNORECASE,
+)
+
+
+def without_evidence_labels(reply):
+    """The reply as the learner should see it; None stays None."""
+    return None if reply is None else _EVIDENCE_LABEL.sub("", reply)
 
 
 def turn_messages(turn):
@@ -13,7 +24,7 @@ def turn_messages(turn):
     ready = turn.get("reply") is not None
     return [
         {"role": "user", "content": turn["question"], "at": at, "sourceLanguage": turn.get("sourceLanguage")},
-        {"role": "assistant", "content": turn.get("reply") or "", "at": at, "turnId": turn["turnId"],
+        {"role": "assistant", "content": without_evidence_labels(turn.get("reply")) or "", "at": at, "turnId": turn["turnId"],
          "replyLanguage": turn.get("replyLanguage"), "translationPending": not ready,
          "resources": turn.get("resources", []) if ready else [], "contextStatus": turn.get("contextStatus", {})},
     ]

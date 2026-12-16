@@ -35,7 +35,10 @@ from src.agent.resource_agent import (
     is_shop_or_buy_page,
 )
 from src.models.resource_search import SearchResult, Source
+from src.tools.curriculum_catalogue import shared_catalogue
 from src.tools.ddgs_provider import SearchProvider
+from src.tools.resource_ranking import load_alias_groups, query_concepts
+from src.utils.resource_search_config import load_resource_search_settings
 
 _SEARCH_TYPE_MAP = {"video": "Video", "pdf": "PDF", "book": "Book", "webpage": "Article"}
 LOCAL_FIRST_LIMIT = 3  # one video + one article + one PDF
@@ -43,6 +46,13 @@ EXCERPT_CHARS = 650
 
 # None means the web chain from environment settings; tests inject a fake provider here.
 _web_provider: Optional[SearchProvider] = None
+
+
+def is_topic_question(query: str) -> bool:
+    """True when the message names something in the curriculum, so small talk gets no resources."""
+    settings = load_resource_search_settings()
+    concepts = query_concepts(query or "", load_alias_groups(settings.alias_file))
+    return shared_catalogue(settings.catalogue_path).mentions_topic(concepts)
 
 
 def search_result_to_handoff(result: SearchResult) -> Optional[Dict[str, str]]:
